@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Simulador de tienda e idle",
+  "promo": "Llena los estantes, escanea la compra en la caja, contrata cajeras y convierte la tienda polvorienta de la abuela Hilda en el supermercado más acogedor del pueblo.",
+  "description": "¡Bienvenido a Plumbrook! La abuela Hilda te ha dejado su tiendita polvorienta de la calle mayor. Los estantes están medio vacíos, la caja pita y los habituales ya hacen cola. Llena los estantes, escanea la compra y haz crecer la tienda hasta el supermercado más acogedor del pueblo.\n\nESCANEA EN LA CAJA\nLos clientes llenan sus cestas y hacen cola en la caja. Toca la caja para escanear cada artículo, pitido a pitido. La cola serpentea por el pasillo, y los clientes no esperan para siempre.\n\nMANTÉN LOS ESTANTES LLENOS Y FRESCOS\nCada sección tiene su estante: cajas de fruta, un expositor de pan, una nevera de lácteos, un congelador, un mostrador de carnicería, tarros de golosinas, cubos de flores, una cafetería, un estante de dietética y una charcutería. Lo fresco envejece y llegan las moscas, así que cámbialo antes de que los habituales lo noten.\n\nDIEZ SECCIONES, CUATRO TIENDAS\nRetira las cajas polvorientas de la abuela y construye las secciones una a una. Después abre el Mercado del puerto, la Plaza gourmet y el Súper de la estación, cada uno con precios más altos. Tus tiendas anteriores siguen ganando dinero para ti.\n\nCONTRATA A TU EQUIPO\nMira y Tove atienden las cajas, Olle repone los estantes y Greta retira lo viejo. Entrénalos para que trabajen más rápido, construye más cajas y consigue una autocaja que escanea sola.\n\nHABITUALES CON HISTORIAS\nOcho habituales, desde Bertil, que sueña con pan fresco, hasta Doris, que necesita su leche, pasan con cotilleos, deseos y tres encargos diarios. Un camión trae una caja cada día y una campaña nueva llena el escaparate cada semana.\n\nHORA DE CERRAR\nA las 8 de la tarde la caja imprime el ticket del día con tus ventas y un bono de cierre. La tienda sigue vendiendo lo que hay en los estantes mientras no estás, hasta 8 horas.\n\nJUEGA CON AMIGOS\nIntercambia un código de amigo de seis cifras en el tablón y mira qué tienda atiende a más clientes esta semana. Sin cuentas, sin chat.\n\nPixel art cálido hecho a mano, una melodía jazzy y partidas cortas que caben en una pausa para el café.\n\nGratis, sin anuncios, sin temporizadores de energía y sin rastreo. Todo se consigue con las monedas de la caja; las compras solo acortan el camino. Compras opcionales: la Cesta de inicio, los Bolsillos, Sacos y Cofres de gemas, la Autocaja, los Ingresos dobles y el Pack Gerente.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
+  "keywords": "supermercado,compras,caja,mercado,gestión,negocio,ventas,pixel,relajante,cajero",
+  "whatsNew": "¡La tienda está abierta! Bienvenido a Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Cesta de inicio",
+   "5000 monedas, 30 gemas, Carrito Dorado"
+  ],
+  "gemficka": [
+   "Bolsillo de gemas",
+   "25 gemas"
+  ],
+  "gemsack": [
+   "Saco de gemas",
+   "120 gemas para construir más rápido"
+  ],
+  "extrakassa": [
+   "Autocaja",
+   "Una caja que escanea sola, en todas"
+  ],
+  "dubbla": [
+   "Ingresos dobles",
+   "Cada venta paga el doble, para siempre"
+  ],
+  "chef": [
+   "Pack Gerente",
+   "Ingresos dobles, autocaja, 300 gemas"
+  ],
+  "gemkista": [
+   "Cofre de gemas",
+   "1000 gemas"
+  ]
+ }
+}

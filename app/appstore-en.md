@@ -10,54 +10,54 @@ Supermarket Tycoon: Grocery
 
 **Subtitle** (max 30)
 ```
-Scrub, foam & grow your garage
+Grocery shop simulator & idle
 ```
 
 **Promotional Text** (max 170)
 ```
-Scrub muddy cars shiny with your finger, open new wash lanes, hire staff and grow a shabby wash bay into the biggest car wash chain in town.
+Stock the shelves, scan the shopping at the till, hire cashiers and grow Grandma Hilda's dusty corner shop into the cosiest supermarket in town.
 ```
 
 **Description** (max 4,000)
 ```
-Welcome to Glimmersby! Uncle Bengt has handed you the keys to his shabby little wash bay by the country road. Muddy pickups, rally cars, ice cream vans and even a fire engine roll in and want to shine. Scrub them clean with your finger and grow the bay into the biggest car wash chain in town.
+Welcome to Plumbrook! Grandma Hilda has left you her dusty little corner shop on the high street. The shelves are half empty, the till beeps and the regulars are already queueing. Stock the shelves, scan the shopping and grow the shop into the cosiest supermarket in town.
 
-SCRUB WITH YOUR FINGER
-Every car is covered in real pixel mud. Spray foam over it, scrub the dirt away, rinse, blow it dry and polish the wax until it sparkles. The cleaner and faster you wash, the more stars and tips you get.
+SCAN AT THE TILL
+Customers fill their baskets and line up at the checkout. Tap the till to scan every item, beep by beep. The queue snakes up the lane, and customers do not wait forever.
 
-OPEN MORE LANES
-Customers queue on the road, and they do not wait forever. Open new wash lanes, hire Majken, Uncle Bengt and the rally fan Sigge, and they wash cars on their own, even while you are away.
+KEEP THE SHELVES FULL AND FRESH
+Every department has its own shelf: crates of fruit, a bread rack, a dairy fridge, a freezer, a butcher's counter, sweet jars, flower buckets, a coffee bar, a health food shelf and a deli. Fresh goods get old after a while and flies start buzzing, so swap in fresh stock before the regulars notice.
 
-UPGRADE THE GEAR
-Foam cannons, rotating brushes, pressure washers, air dryers and a wax robot make every wash quicker. Build a big sign, a coffee corner and finally a real wash tunnel.
+TEN DEPARTMENTS, FOUR SHOPS
+Clear away Grandma's dusty boxes and build new departments one by one. Then open the Harbour Grocer, the Market Hall and the Station Superstore, each with bigger prices. Your old shops keep earning money for you.
 
-FIVE PLACES IN TOWN
-Happy customers give stars, and stars open new places: the Town Square, the Harbour, the Rally Track and Luxury Lane, each with new cars and bigger prices. Your old car washes keep earning money for you.
+HIRE YOUR TEAM
+Mira and Tove work the tills, Olle restocks the shelves and Greta clears out old goods. Train them to work faster, build more checkouts and get a self-checkout that scans on its own.
 
-COLLECT THE CAR BOOK
-15 original cars, from the Tiny Hatch to the Limousine. Every full page gives a reward, and the first one gives the Golden Brush. A special car visits every day and pays three times the price.
+REGULARS WITH STORIES
+Eight regulars, from Bertil who dreams of fresh bread to Doris who needs her milk, drop by with gossip, wishes and three daily jobs. A delivery truck brings a crate every day, and a new campaign fills the window every week.
 
-A GIFT EVERY DAY
-A daily gift with bigger rewards through the week, daily goals and a forgiving streak.
+CLOSING TIME
+At 8 pm the till prints the day's receipt with your sales and a closing bonus. The shop keeps selling what is on the shelves while you are away, for up to 8 hours.
 
 PLAY WITH FRIENDS
-Swap a six-digit friend code and see who washes the most cars this week on the weekly top list. No accounts, no chat.
+Swap a six-digit friend code on the notice board and see whose shop serves the most customers this week. No accounts, no chat.
 
-Warm hand-made pixel art, cheerful garage music and short sessions that fit a coffee break.
+Warm hand-made pixel art, a jazzy shop tune and short sessions that fit a coffee break.
 
-Free to play, with no ads, no energy timers and no tracking. Everything can be earned with coins from washing cars; purchases only make the road shorter. Optional purchases: the Starter Pack, Golden Foam, the Extra Wash Lane, the Deluxe Bay, the Car Wash King bundle and a Coin Bucket.
+Free to play, with no ads, no energy timers and no tracking. Everything can be earned with coins from the till; purchases only make the road shorter. Optional purchases: the Starter Basket, Pockets, Bags and Chests of Gems, the Self-Checkout, Double Takings and the Store Manager Pack.
 
 15 languages: English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Finnish, Polish, Turkish, Indonesian and Malay.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-car wash,cleaning,idle,simulator,satisfying,clean,wash,business,manager,cars,asmr,relax
+grocery store,store tycoon,shop,market,cashier,idle tycoon,manager,business,retail,checkout,cozy
 ```
 
 **What's New**
 ```
-The car wash is open! Welcome to Glimmersby.
+The shop is open! Welcome to Plumbrook.
 ```
 
 **Support URL**
@@ -77,15 +77,15 @@ https://8bitcat.github.io/supermarket-tycoon-grocery/
 
 **Notes**
 ```
-1) No account or login. The game opens in the wash bay with the first muddy car. A short guide points at the real buttons and areas (the player does the action to continue) and can be skipped; it can be started again under "Menu" (top right) → "How to play".
+1) No account or login. The game opens in Grandma Hilda's corner shop. A short guide points at the real till, shelf and buttons (the player does the action to continue) and can be skipped; it can be started again under "Menu" (top right) → "Tutorial".
 
-2) How to play (portrait, one hand): drag a finger over the car in the wash bay. The tool changes by itself: foam, brush, rinse, dry and (for "Wash + Wax") wax. When the car is clean it drives out and pays. The bottom row has "Equipment" (upgrades), "Staff" (open wash lanes and hire staff who wash cars automatically), "Places" (move to new places with stars), "Car Book" (collection) and "Shop". The bar at the top shows the day goal.
+2) How to play (portrait, one hand): customers walk in, pick goods from the shelves and queue at the till at the bottom left. Tap the till to scan their items and get paid. Tap a shelf to refill it from the stockroom. The bottom row has "Stock" (refill all shelves), "Staff" (build checkouts and hire staff who work on their own), "Build" (new departments, shop upgrades and new shops), "Goals" (shop level and daily jobs) and "Shop". The bar above the buttons shows the next department.
 
-3) Purpose and audience: a cosy car wash tycoon game for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads.
+3) Purpose and audience: a cosy supermarket tycoon game for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads.
 
-4) In-app purchases: the "Shop" button (far right at the bottom; the coin counter at the top also opens it). Starter Pack (non-consumable: 5,000 coins, Majken hired and a foam cannon; always in the shop, and offered once after day 1 is finished from the third session, valid 72 hours). Golden Foam (non-consumable: double coins from every car). Extra Wash Lane (non-consumable: one more lane at every place, with Kalle who washes on his own). Deluxe Bay (non-consumable, cosmetic: neon signs, checkered floor and rally music). Car Wash King (non-consumable bundle: Golden Foam, Extra Wash Lane, Deluxe Bay and 100,000 coins). Coin Bucket (consumable: 3,000 coins). "Restore purchases" is in the Shop and in the Menu.
+4) In-app purchases: the "Shop" button (far right at the bottom; the coin and gem tags at the top also open it). Starter Basket (non-consumable: 5,000 coins, 30 gems and a golden cart so every customer buys one more item; always in the shop, and offered once from the third session, valid 72 hours). Self-Checkout (non-consumable: one more till that scans on its own in every shop). Double Takings (non-consumable: all sales give double, also while away). Store Manager Pack (non-consumable bundle: Double Takings, Self-Checkout, 300 gems and the coffee bar opened in every shop). Pocket of Gems (25), Bag of Gems (120) and Chest of Gems (1,000) (consumable gems that speed up building, restock everything or put up a sale sign). "Restore purchases" is in the Shop and in the Menu.
 
-5) Friends (optional, "Friends" button at the top right of the day goal bar): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's place and cars washed this week. The weekly top list shows the built-in nicknames only. Data is stored on the game's own server grocery.8bitcat.io.
+5) Friends (optional, the notice board on the shop wall or "Friends" in the Menu): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's shop level and customers this week. The weekly top list shows the built-in nicknames only. Data is stored on the game's own server grocery.8bitcat.io.
 
-6) Notifications: after the first finished day the game asks with its own explanation first, then Apple's prompt. Local reminders (the cash register is full after staff have washed for 8 hours, today's special car) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to grocery.8bitcat.io, which can send "your friend washed 30 cars this week" and a reminder after 3, 7 and 14 days away. Turned off in the Menu.
+6) Notifications: after the first finished day the game asks with its own explanation first, then Apple's prompt. Local reminders (the till is full after the staff have worked for 8 hours, today's delivery) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to grocery.8bitcat.io, which can send "your friend served 30 customers this week" and a reminder after 3, 7 and 14 days away. Turned off in the Menu.
 ```

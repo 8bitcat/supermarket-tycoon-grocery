@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Købmandssimulator",
+  "promo": "Fyld hylderne, scan varerne ved kassen, ansæt ekspedienter og lad Bedstemor Hildas støvede købmand vokse til byens hyggeligste supermarked.",
+  "description": "Velkommen til Plumbrook! Bedstemor Hilda har efterladt dig sin støvede lille købmand på hovedgaden. Hylderne er halvtomme, kassen bipper, og stamkunderne står allerede i kø. Fyld hylderne, scan varerne og lad butikken vokse til byens hyggeligste supermarked.\n\nSCAN VED KASSEN\nKunderne fylder deres kurve og stiller sig i kø ved kassen. Tryk på kassen for at scanne hver eneste vare, bip for bip. Køen snor sig ned ad gaden, og kunderne venter ikke for evigt.\n\nHOLD HYLDERNE FULDE OG FRISKE\nHver afdeling har sin egen hylde: kasser med frugt, et brødstativ, et mejerikøleskab, en fryser, en slagterdisk, slikglas, blomsterspande, en kaffebar, en hylde med helsekost og en delikatesse. Friske varer bliver gamle efter et stykke tid, og fluerne begynder at summe, så skift til friske varer, før stamkunderne opdager det.\n\nTI AFDELINGER, FIRE BUTIKKER\nRyd bedstemors støvede kasser væk og byg nye afdelinger, én ad gangen. Åbn derefter Havnemarkedet, Pladshallen og Stationssupermarkedet, hver med højere priser. Dine gamle butikker bliver ved med at tjene penge til dig.\n\nANSÆT DIT HOLD\nMira og Tove passer kasserne, Olle fylder hylderne op, og Greta rydder gamle varer ud. Træn dem til at arbejde hurtigere, byg flere kasser og få en selvbetjening, der scanner af sig selv.\n\nSTAMKUNDER MED HISTORIER\nOtte stamkunder, fra Bertil, der drømmer om friskbagt brød, til Doris, der skal bruge sin mælk, kigger forbi med sladder, ønsker og tre daglige opgaver. En lastbil bringer en kasse hver dag, og en ny kampagne fylder vinduet hver uge.\n\nLUKKETID\nKlokken 20 printer kassen dagens kvittering med dit salg og en lukkebonus. Butikken bliver ved med at sælge det, der står på hylderne, mens du er væk, i op til 8 timer.\n\nSPIL MED VENNER\nByt en sekscifret vennekode på opslagstavlen og se, hvis butik betjener flest kunder denne uge. Ingen konti, ingen chat.\n\nVarm, håndlavet pixelkunst, en jazzet butiksmelodi og korte spil, der passer til en kaffepause.\n\nGratis at spille, uden reklamer, uden energitimere og uden sporing. Alt kan optjenes med mønter fra kassen; køb gør kun vejen kortere. Valgfrie køb: Startkurven, Lommer, Poser og Kister med Ædelsten, Selvbetjeningen, Dobbelt Indtjening og Butikschef-pakken.\n\n15 sprog: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malajisk.",
+  "keywords": "butik,marked,kasserer,idle,leder,forretning,detail,hyggelig,iværksætter,clicker,salg,indkøb",
+  "whatsNew": "Butikken er åben! Velkommen til Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Startkurv",
+   "5.000 mønter, 30 ædelsten, Gyldne Vogn"
+  ],
+  "gemficka": [
+   "Lomme med Ædelsten",
+   "25 ædelsten"
+  ],
+  "gemsack": [
+   "Pose med Ædelsten",
+   "120 ædelsten til hurtigere byggeri"
+  ],
+  "extrakassa": [
+   "Selvbetjening",
+   "En kasse der scanner selv, i alle butikker"
+  ],
+  "dubbla": [
+   "Dobbelt Indtjening",
+   "Hvert salg giver dobbelt, for altid"
+  ],
+  "chef": [
+   "Butikschef-pakke",
+   "Dobbelt Indtjening, Selvbetj., 300 ædelsten"
+  ],
+  "gemkista": [
+   "Kiste med Ædelsten",
+   "1.000 ædelsten"
+  ]
+ }
+}

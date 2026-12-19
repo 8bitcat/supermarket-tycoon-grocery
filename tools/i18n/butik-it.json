@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Simulatore di negozio e idle",
+  "promo": "Riempi gli scaffali, scansiona la spesa, assumi cassiere e fai crescere il polveroso negozietto della nonna Hilda fino al supermercato più accogliente del paese.",
+  "description": "Benvenuto a Plumbrook! La nonna Hilda ti ha lasciato il suo polveroso negozietto sulla via principale. Gli scaffali sono mezzi vuoti, la cassa fa bip e i clienti abituali sono già in coda. Riempi gli scaffali, scansiona la spesa e fai crescere il negozio fino al supermercato più accogliente del paese.\n\nSCANSIONA ALLA CASSA\nI clienti riempiono i cestini e fanno la fila alla cassa. Tocca la cassa per scansionare ogni articolo, bip dopo bip. La coda serpeggia lungo il vicolo, e i clienti non aspettano all’infinito.\n\nTIENI GLI SCAFFALI PIENI E FRESCHI\nOgni reparto ha il suo scaffale: casse di frutta, un espositore del pane, un frigo dei latticini, un freezer, un banco della macelleria, barattoli di caramelle, secchi di fiori, una caffetteria, uno scaffale bio e una gastronomia. Il fresco invecchia e arrivano le mosche, quindi cambialo prima che i clienti abituali se ne accorgano.\n\nDIECI REPARTI, QUATTRO NEGOZI\nLibera le scatole polverose della nonna e costruisci i reparti uno alla volta. Poi apri il Mercato del porto, il Mercato coperto e il Supermercato della stazione, ognuno con prezzi più alti. I tuoi vecchi negozi continuano a farti guadagnare.\n\nASSUMI IL TUO TEAM\nMira e Tove lavorano alle casse, Olle rifornisce gli scaffali e Greta toglie la merce vecchia. Allenali per farli lavorare più in fretta, costruisci più casse e prendi una cassa automatica che scansiona da sola.\n\nCLIENTI ABITUALI CON LE LORO STORIE\nOtto clienti abituali, da Bertil che sogna il pane fresco a Doris che ha bisogno del suo latte, passano con pettegolezzi, desideri e tre incarichi al giorno. Un camion porta una cassa ogni giorno, e ogni settimana una nuova campagna riempie la vetrina.\n\nORA DI CHIUSURA\nAlle 20 la cassa stampa lo scontrino del giorno con le tue vendite e un bonus di chiusura. Il negozio continua a vendere ciò che c’è sugli scaffali mentre sei via, fino a 8 ore.\n\nGIOCA CON GLI AMICI\nScambia un codice amico di sei cifre alla bacheca e guarda il negozio di chi serve più clienti questa settimana. Niente account, niente chat.\n\nPixel art calda fatta a mano, una musichetta jazz e partite brevi perfette per la pausa caffè.\n\nGratis, senza pubblicità, senza timer di energia e senza tracciamento. Tutto si guadagna con le monete della cassa; gli acquisti accorciano solo la strada. Acquisti facoltativi: il Cesto iniziale, le Tasche, i Sacchi e gli Scrigni di gemme, la Cassa automatica, l’Incasso doppio e il Pacchetto Direttore.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese.",
+  "keywords": "supermercato,spesa,cassa,mercato,gestionale,negozio,vendite,pixel,cassiere",
+  "whatsNew": "Il negozio è aperto! Benvenuto a Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Cesto iniziale",
+   "5.000 monete, 30 gemme, Carrello d'Oro"
+  ],
+  "gemficka": [
+   "Tasca di gemme",
+   "25 gemme"
+  ],
+  "gemsack": [
+   "Sacco di gemme",
+   "120 gemme per costruire più in fretta"
+  ],
+  "extrakassa": [
+   "Cassa automatica",
+   "Una cassa che scansiona da sola, ovunque"
+  ],
+  "dubbla": [
+   "Incasso doppio",
+   "Ogni vendita rende il doppio, per sempre"
+  ],
+  "chef": [
+   "Pacchetto Direttore",
+   "Incasso doppio, cassa automatica, 300 gemme"
+  ],
+  "gemkista": [
+   "Scrigno di gemme",
+   "1.000 gemme"
+  ]
+ }
+}

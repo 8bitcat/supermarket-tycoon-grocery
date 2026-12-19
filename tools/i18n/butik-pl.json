@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Symulator sklepu spożywczego",
+  "promo": "Uzupełniaj półki, skanuj zakupy przy kasie, zatrudniaj kasjerów i rozbuduj zakurzony sklepik babci Hildy w najprzytulniejszy supermarket w mieście.",
+  "keywords": "sklep,market,kasjer,kasa,idle,biznes,zarządzanie,półki,handel,zakupy,relaks,pikselart",
+  "description": "Witaj w Plumbrook! Babcia Hilda zostawiła ci swój mały, zakurzony sklepik na głównej ulicy. Półki są w połowie puste, kasa pika, a stali klienci już stoją w kolejce. Uzupełniaj półki, skanuj zakupy i rozbuduj sklep w najprzytulniejszy supermarket w mieście.\n\nSKANUJ PRZY KASIE\nKlienci napełniają koszyki i ustawiają się w kolejce. Dotykaj kasy, by zeskanować każdy towar, pik po piku. Kolejka wije się wzdłuż ulicy, a klienci nie czekają w nieskończoność.\n\nDBAJ O PEŁNE I ŚWIEŻE PÓŁKI\nKażdy dział ma własną półkę: skrzynki z owocami i warzywami, regał z chlebem, lodówkę z nabiałem, zamrażarkę, ladę rzeźniczą, słoje ze słodyczami, wiaderka z kwiatami, kawiarenkę, półkę ze zdrową żywnością i delikatesy. Świeże towary z czasem się starzeją i zlatują się muchy, więc wymieniaj je, zanim stali klienci zauważą.\n\nDZIESIĘĆ DZIAŁÓW, CZTERY SKLEPY\nUprzątnij zakurzone pudła babci i buduj nowe działy jeden po drugim. Potem otwórz Targ Portowy, Halę Targową i Hipermarket Dworcowy, każdy z wyższymi cenami. Twoje stare sklepy dalej na ciebie zarabiają.\n\nZATRUDNIJ ZESPÓŁ\nMira i Tove obsługują kasy, Olle uzupełnia półki, a Greta wymienia stare towary. Szkol ich, by pracowali szybciej, buduj kolejne kasy i zdobądź kasę samoobsługową, która skanuje sama.\n\nSTALI KLIENCI Z HISTORIAMI\nOśmioro stałych klientów, od Bertila marzącego o świeżym chlebie po Doris, której potrzebne jest mleko, wpada z plotkami, życzeniami i trzema codziennymi zadaniami. Ciężarówka codziennie przywozi skrzynię, a nowa kampania co tydzień zdobi witrynę.\n\nGODZINA ZAMKNIĘCIA\nO 20:00 kasa drukuje paragon dnia ze sprzedażą i premią zamknięcia. Sklep sprzedaje to, co stoi na półkach, także pod twoją nieobecność, do 8 godzin.\n\nGRAJ ZE ZNAJOMYMI\nWymieńcie się sześciocyfrowym kodem znajomego na tablicy ogłoszeń i zobaczcie, czyj sklep obsłuży w tym tygodniu najwięcej klientów. Bez kont, bez czatu.\n\nCiepła, ręcznie rysowana pikselartowa grafika, jazzowa melodia sklepu i krótkie sesje w sam raz na przerwę na kawę.\n\nDarmowa gra, bez reklam, bez liczników energii i bez śledzenia. Wszystko można zdobyć za monety z kasy; zakupy tylko skracają drogę. Opcjonalne zakupy: Koszyk startowy, Kieszenie, Woreczki i Skrzynie klejnotów, Kasa samoobsługowa, Podwójny utarg i Pakiet kierownika.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
+  "whatsNew": "Sklep jest otwarty! Witaj w Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Koszyk startowy",
+   "5000 monet, 30 klejnotów, Złoty Wózek"
+  ],
+  "gemficka": [
+   "Kieszeń klejnotów",
+   "25 klejnotów"
+  ],
+  "gemsack": [
+   "Woreczek klejnotów",
+   "120 klejnotów na szybszą budowę"
+  ],
+  "extrakassa": [
+   "Kasa samoobsługowa",
+   "Kasa skanująca sama, w każdym sklepie"
+  ],
+  "dubbla": [
+   "Podwójny utarg",
+   "Każda sprzedaż daje podwójnie, na zawsze"
+  ],
+  "chef": [
+   "Pakiet kierownika",
+   "Podwójny utarg, kasa samoobsł., 300 klejnotów"
+  ],
+  "gemkista": [
+   "Skrzynia klejnotów",
+   "1000 klejnotów"
+  ]
+ }
+}

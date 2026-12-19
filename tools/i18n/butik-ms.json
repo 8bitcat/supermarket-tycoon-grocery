@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Simulator kedai & idle",
+  "promo": "Isi rak, imbas barangan di kaunter, upah juruwang dan jadikan kedai sudut Nenek Hilda yang berhabuk pasar raya paling mesra di bandar.",
+  "keywords": "kedai runcit,pasar raya,juruwang,beli-belah,perniagaan,pasar,minimarket,urus,santai,runcit",
+  "whatsNew": "Kedai sudah dibuka! Selamat datang ke Plumbrook.",
+  "description": "Selamat datang ke Plumbrook! Nenek Hilda mewariskan kedai sudutnya yang kecil dan berhabuk di jalan utama. Rak separuh kosong, kaunter berbunyi bip dan pelanggan tetap sudah beratur. Isi rak, imbas barangan dan kembangkan kedai menjadi pasar raya paling mesra di bandar.\n\nIMBAS DI KAUNTER\nPelanggan memenuhkan bakul dan beratur di kaunter. Ketik kaunter untuk mengimbas setiap barang, bip demi bip. Barisan memanjang hingga ke lorong, dan pelanggan tidak menunggu selama-lamanya.\n\nKEKALKAN RAK PENUH DAN SEGAR\nSetiap bahagian ada rak sendiri: peti buah, rak roti, peti sejuk tenusu, peti beku, kaunter daging, balang gula-gula, baldi bunga, bar kopi, rak makanan sihat dan deli. Barang segar jadi lama selepas seketika dan lalat mula berdengung, jadi tukar dengan stok segar sebelum pelanggan tetap perasan.\n\nSEPULUH BAHAGIAN, EMPAT KEDAI\nAlihkan kotak berhabuk Nenek dan bina bahagian baharu satu demi satu. Kemudian buka Kedai Pelabuhan, Dewan Pasar dan Pasar Raya Stesen dengan harga lebih tinggi. Kedai lama awak terus menjana wang untuk awak.\n\nUPAH PASUKAN AWAK\nMira dan Tove menjaga kaunter, Olle mengisi rak dan Greta membuang barang lama. Latih mereka bekerja lebih pantas, bina lebih banyak kaunter dan dapatkan kaunter layan diri yang mengimbas sendiri.\n\nPELANGGAN TETAP DENGAN KISAH\nLapan pelanggan tetap, daripada Bertil yang mengidamkan roti segar hingga Doris yang perlukan susunya, datang membawa gosip, hajat dan tiga tugasan harian. Lori hantaran membawa satu peti setiap hari, dan kempen baharu memenuhi tingkap kedai setiap minggu.\n\nWAKTU TUTUP\nPada pukul 8 malam kaunter mencetak resit hari itu dengan jualan dan bonus tutup. Kedai terus menjual barang di rak semasa awak tiada, sehingga 8 jam.\n\nMAIN BERSAMA KAWAN\nTukar kod kawan enam digit di papan kenyataan dan lihat kedai siapa layan paling ramai pelanggan minggu ini. Tiada akaun, tiada sembang.\n\nSeni piksel buatan tangan yang mesra, muzik kedai yang ceria dan sesi singkat yang sesuai untuk waktu rehat minum kopi.\n\nPercuma, tanpa iklan, tanpa pemasa tenaga, tanpa penjejakan. Semuanya boleh diperoleh dengan syiling dari kaunter; pembelian hanya memendekkan perjalanan. Pembelian pilihan: Bakul Permulaan, Poket, Beg dan Peti Permata, Layan Diri, Hasil Berganda dan Pek Pengurus.\n\n15 bahasa: Inggeris, Sweden, Jerman, Perancis, Sepanyol, Itali, Portugis, Belanda, Denmark, Norway, Finland, Poland, Turki, Indonesia dan Melayu."
+ },
+ "iap": {
+  "startkorg": [
+   "Bakul Permulaan",
+   "5,000 syiling, 30 permata, Troli Emas"
+  ],
+  "gemficka": [
+   "Poket Permata",
+   "25 permata"
+  ],
+  "gemsack": [
+   "Beg Permata",
+   "120 permata untuk mempercepat pembinaan"
+  ],
+  "extrakassa": [
+   "Layan Diri",
+   "Kaunter yang imbas sendiri, di semua kedai"
+  ],
+  "dubbla": [
+   "Hasil Berganda",
+   "Setiap jualan bayar dua kali ganda, selamanya"
+  ],
+  "chef": [
+   "Pek Pengurus",
+   "Hasil Berganda, Layan Diri, 300 permata"
+  ],
+  "gemkista": [
+   "Peti Permata",
+   "1,000 permata"
+  ]
+ }
+}

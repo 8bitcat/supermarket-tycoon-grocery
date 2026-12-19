@@ -41,39 +41,39 @@ const TITEL = 'Supermarket Tycoon';
 const SPRAK = new Set(['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms']);
 const TEXT = {
   van: {
-    en: (n, t) => `${n} has washed ${t} cars this week. Can you beat that?`,
-    sv: (n, t) => `${n} har tvättat ${t} bilar den här veckan. Kan du slå det?`,
-    de: (n, t) => `${n} hat diese Woche ${t} Autos gewaschen. Schaffst du mehr?`,
-    fr: (n, t) => `${n} a lavé ${t} voitures cette semaine. Tu fais mieux ?`,
-    es: (n, t) => `${n} ha lavado ${t} coches esta semana. ¿Puedes superarlo?`,
-    it: (n, t) => `${n} ha lavato ${t} auto questa settimana. Riesci a fare di meglio?`,
-    pt: (n, t) => `${n} lavou ${t} carros nesta semana. Você consegue superar?`,
-    nl: (n, t) => `${n} heeft deze week ${t} auto's gewassen. Kun jij dat verslaan?`,
-    da: (n, t) => `${n} har vasket ${t} biler i denne uge. Kan du slå det?`,
-    nb: (n, t) => `${n} har vasket ${t} biler denne uken. Klarer du å slå det?`,
-    fi: (n, t) => `${n} on pessyt tällä viikolla ${t} autoa. Pystytkö parempaan?`,
-    pl: (n, t) => `${n}: ${t} umytych aut w tym tygodniu. Pobijesz to?`,
-    tr: (n, t) => `${n} bu hafta ${t} araba yıkadı. Geçebilir misin?`,
-    id: (n, t) => `${n} sudah mencuci ${t} mobil minggu ini. Bisa kalahkan?`,
-    ms: (n, t) => `${n} telah mencuci ${t} kereta minggu ini. Boleh kamu atasi?`,
+    en: (n, t) => `${n} has served ${t} customers this week. Can you beat that?`,
+    sv: (n, t) => `${n} har tagit emot ${t} kunder den här veckan. Kan du slå det?`,
+    de: (n, t) => `${n} hat diese Woche ${t} Kunden bedient. Schaffst du mehr?`,
+    fr: (n, t) => `${n} a servi ${t} clients cette semaine. Tu fais mieux ?`,
+    es: (n, t) => `${n} ha atendido a ${t} clientes esta semana. ¿Puedes superarlo?`,
+    it: (n, t) => `${n} ha servito ${t} clienti questa settimana. Riesci a fare di meglio?`,
+    pt: (n, t) => `${n} atendeu ${t} clientes nesta semana. Você consegue superar?`,
+    nl: (n, t) => `${n} heeft deze week ${t} klanten geholpen. Kun jij dat verslaan?`,
+    da: (n, t) => `${n} har ekspederet ${t} kunder i denne uge. Kan du slå det?`,
+    nb: (n, t) => `${n} har ekspedert ${t} kunder denne uken. Klarer du å slå det?`,
+    fi: (n, t) => `${n} on palvellut tällä viikolla ${t} asiakasta. Pystytkö parempaan?`,
+    pl: (n, t) => `${n}: ${t} obsłużonych klientów w tym tygodniu. Pobijesz to?`,
+    tr: (n, t) => `${n} bu hafta ${t} müşteriye hizmet verdi. Geçebilir misin?`,
+    id: (n, t) => `${n} sudah melayani ${t} pelanggan minggu ini. Bisa kalahkan?`,
+    ms: (n, t) => `${n} telah melayan ${t} pelanggan minggu ini. Boleh kamu atasi?`,
   },
   // «vi saknar dig» (grundregel 15): steg 1 efter 3 dagar, 2 efter 7, 3 efter 14. Spelet ger en välkommen-tillbaka-gåva.
   tillbaka: {
-    en: () => 'The muddy cars are lining up, and a welcome-back gift is waiting at your car wash!',
-    sv: () => 'De leriga bilarna står i kö, och en välkommen tillbaka-gåva väntar på din biltvätt!',
-    de: () => 'Die schlammigen Autos stehen Schlange, und in deiner Waschanlage wartet ein Willkommensgeschenk!',
-    fr: () => 'Les voitures boueuses font la queue, et un cadeau de retour t\'attend à ta station de lavage !',
-    es: () => 'Los coches embarrados hacen cola, ¡y te espera un regalo de bienvenida en tu lavadero!',
-    it: () => 'Le auto infangate sono in fila e un regalo di bentornato ti aspetta al tuo autolavaggio!',
-    pt: () => 'Os carros enlameados estão na fila, e um presente de volta espera no seu lava-rápido!',
-    nl: () => 'De modderige auto\'s staan in de rij, en er wacht een welkom-terug-cadeau bij je wasstraat!',
-    da: () => 'De mudrede biler står i kø, og en velkommen-tilbage-gave venter i din bilvask!',
-    nb: () => 'De gjørmete bilene står i kø, og en velkommen-tilbake-gave venter i bilvasken din!',
-    fi: () => 'Mutaiset autot jonottavat, ja tervetuliaislahja odottaa autopesulassasi!',
-    pl: () => 'Zabłocone auta czekają w kolejce, a w twojej myjni czeka prezent na powrót!',
-    tr: () => 'Çamurlu arabalar sırada, oto yıkamanda bir dönüş hediyesi bekliyor!',
-    id: () => 'Mobil-mobil berlumpur sudah antre, dan hadiah selamat datang kembali menunggu di cucian mobilmu!',
-    ms: () => 'Kereta berlumpur sedang beratur, dan hadiah selamat kembali menanti di cucian kereta kamu!',
+    en: () => 'The regulars are asking for you, and a welcome-back gift is waiting at your shop!',
+    sv: () => 'Stamkunderna frågar efter dig, och en välkommen tillbaka-gåva väntar i din butik!',
+    de: () => 'Die Stammkunden fragen nach dir, und in deinem Laden wartet ein Willkommensgeschenk!',
+    fr: () => 'Les habitués te réclament, et un cadeau de retour t\'attend dans ta boutique !',
+    es: () => 'Los clientes habituales preguntan por ti, ¡y te espera un regalo de bienvenida en tu tienda!',
+    it: () => 'I clienti abituali chiedono di te e un regalo di bentornato ti aspetta nel tuo negozio!',
+    pt: () => 'Os clientes fiéis estão perguntando por você, e um presente de volta espera na sua loja!',
+    nl: () => 'De vaste klanten vragen naar je, en er wacht een welkom-terug-cadeau in je winkel!',
+    da: () => 'Stamkunderne spørger efter dig, og en velkommen-tilbage-gave venter i din butik!',
+    nb: () => 'Stamkundene spør etter deg, og en velkommen-tilbake-gave venter i butikken din!',
+    fi: () => 'Kanta-asiakkaat kyselevät sinua, ja tervetuliaislahja odottaa kaupassasi!',
+    pl: () => 'Stali klienci pytają o ciebie, a w twoim sklepie czeka prezent na powrót!',
+    tr: () => 'Müdavimler seni soruyor, dükkânında bir dönüş hediyesi bekliyor!',
+    id: () => 'Pelanggan setia menanyakanmu, dan hadiah selamat datang kembali menunggu di tokomu!',
+    ms: () => 'Pelanggan tetap bertanyakan kamu, dan hadiah selamat kembali menanti di kedai kamu!',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -201,7 +201,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Supermarket Tycoon – the car wash is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Supermarket Tycoon – the shop is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -422,7 +422,7 @@ export class Hub extends DurableObject {
     this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
     if (jag.dag && p.dag <= jag.dag) return { ok: true, namn: jag.namn, push: [] };
     this.sql.exec('UPDATE spelare SET dag = ?, stjarnor = ?, tips = ?, ledtradar = ?, dag_t = ? WHERE id = ?', p.dag, p.stjarnor, p.tips, p.ledtradar, nu, id);
-    // veckans flest tvättade bilar (sedan totalt tvättade bilar)
+    // veckans flest kunder (sedan totalt antal kunder)
     const v = veckaAv(p.dag);
     if (jag.vecka !== v || p.stjarnor > (jag.vlager || 0) || (p.stjarnor === jag.vlager && p.tips > (jag.vpoang || 0)))
       this.sql.exec('UPDATE spelare SET vecka = ?, vlager = ?, vpoang = ? WHERE id = ?', v, p.stjarnor, p.tips, id);

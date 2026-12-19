@@ -9,54 +9,54 @@ Supermarket Tycoon: Grocery
 
 **Subtitle** (högst 30)
 ```
-Skrubba, skumma och bygg ut
+Mataffär, kassa och idle
 ```
 
 **Promotional Text** (högst 170)
 ```
-Skrubba leriga bilar blanka med fingret, öppna nya tvättgator, anställ personal och bygg ut en sjaskig tvättbox till stadens största biltvättkedja.
+Fyll hyllorna, scanna varorna i kassan, anställ kassörer och bygg ut mormor Hildas dammiga hörnbutik till stadens mysigaste stormarknad.
 ```
 
 **Description** (högst 4 000)
 ```
-Välkommen till Glimmersby! Farbror Bengt har gett dig nycklarna till sin sjaskiga lilla tvättbox vid landsvägen. Leriga pickuper, rallybilar, glassbilar och till och med en brandbil rullar in och vill bli skinande rena. Skrubba dem rena med fingret och bygg ut boxen till stadens största biltvättkedja.
+Välkommen till Plumbrook! Mormor Hilda har lämnat sin dammiga lilla hörnbutik på storgatan till dig. Hyllorna är halvtomma, kassan piper och stamkunderna står redan i kö. Fyll hyllorna, scanna varorna och bygg ut butiken till stadens mysigaste stormarknad.
 
-SKRUBBA MED FINGRET
-Varje bil är täckt av riktig pixellera. Spruta skum över den, skrubba bort smutsen, skölj, blås den torr och polera vaxet tills den glittrar. Ju renare och snabbare du tvättar, desto fler stjärnor och mer dricks.
+SCANNA I KASSAN
+Kunderna fyller sina korgar och ställer sig i kö. Tryck på kassan och scanna varje vara, pip för pip. Kön ringlar sig uppåt längs bandet, och kunderna väntar inte hur länge som helst.
 
-ÖPPNA FLER GATOR
-Kunderna köar på vägen, och de väntar inte hur länge som helst. Öppna nya tvättgator, anställ Majken, farbror Bengt och rallyfantasten Sigge, så tvättar de bilar själva, även när du är borta.
+HÅLL HYLLORNA FULLA OCH FÄRSKA
+Varje avdelning har sin egen hylla: fruktlådor, brödhylla, mejerikyl, frysbox, chark, godisburkar, blomsterhinkar, kaffebar, hälsokost och delikatess. Färskvaror blir gamla efter en stund och flugorna börjar surra, så byt till färska varor innan stamkunderna märker det.
 
-UPPGRADERA UTRUSTNINGEN
-Skumkanoner, roterande borstar, högtryck, fläktar och en vaxrobot gör varje tvätt snabbare. Bygg en reklamskylt, en kaffehörna och till sist en riktig tvättunnel.
+TIO AVDELNINGAR, FYRA BUTIKER
+Röj undan mormors dammiga kartonger och bygg nya avdelningar en i taget. Öppna sedan Hamnens livs, Torgets saluhall och Stationens stormarknad, med högre priser i varje. De gamla butikerna fortsätter tjäna pengar åt dig.
 
-FEM PLATSER I STAN
-Nöjda kunder ger stjärnor, och stjärnor öppnar nya platser: Centrum, Hamnen, Rallybanan och Lyxgatan, med nya bilar och högre priser. Dina gamla biltvättar fortsätter att tjäna pengar åt dig.
+ANSTÄLL DITT LAG
+Mira och Tove sitter i kassan, Olle fyller på hyllorna och Greta rensar ut gamla varor. Träna dem så att de blir snabbare, bygg fler kassor och skaffa en självscanningskassa som scannar själv.
 
-SAMLA BILBOKEN
-15 egna bilar, från den lilla halvkombin till limousinen. Varje full sida ger en belöning, och den första ger Gyllene borsten. Varje dag kommer en specialbil som betalar tre gånger så mycket.
+STAMKUNDER MED HISTORIER
+Åtta stamkunder, från Bertil som drömmer om nybakat bröd till Doris som behöver sin mjölk, kommer förbi med skvaller, önskningar och tre uppdrag om dagen. Lastbilen kommer med en låda varje dag, och varje vecka fyller en ny kampanj skyltfönstret.
 
-EN GÅVA VARJE DAG
-Dagens gåva med större belöningar genom veckan, dagens mål och en förlåtande svit.
+STÄNGNINGSDAGS
+Klockan 20 skriver kassan ut dagens kvitto med försäljningen och en bonus. Butiken säljer det som står på hyllorna medan du är borta, i upp till 8 timmar.
 
 SPELA MED KOMPISAR
-Byt en sexsiffrig kompiskod och se vem som tvättar flest bilar den här veckan på veckans topplista. Inga konton, ingen chatt.
+Byt en sexsiffrig kompiskod på anslagstavlan och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt.
 
-Varm handgjord pixelgrafik, glad garagemusik och korta pass som passar en kaffepaus.
+Varm handgjord pixelgrafik, jazzig butiksmusik och korta pass som passar en fikapaus.
 
-Gratis att spela, utan reklam, utan energitimer och utan spårning. Allt går att tjäna ihop med mynt från bilarna; köpen gör bara vägen kortare. Valfria köp: Startpaketet, Gyllene skum, Extra tvättgata, Lyxboxen, paketet Biltvättskung och ett Myntspann.
+Gratis att spela, utan reklam, utan energitimer och utan spårning. Allt går att nå med mynt från kassan; köpen gör bara vägen kortare. Valfria köp: Startkorgen, gemfickor, gemsäckar och gemkistor, Självscanning, Dubbla intäkter och Butikschefspaketet.
 
 15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
 
 **Keywords** (högst 100, komma utan mellanslag)
 ```
-biltvätt,tvätta bil,bilar,städa,rengöring,idle,simulator,företag,tycoon,avslappnande,garage
+mataffär,matbutik,butik,affär,kassa,livsmedel,stormarknad,handla,idle,tycoon,simulator,mysig
 ```
 
 **What's New**
 ```
-Biltvätten är öppen! Välkommen till Glimmersby.
+Butiken har öppnat! Välkommen till Plumbrook.
 ```
 
 **Support URL**

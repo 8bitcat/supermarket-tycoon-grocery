@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Simulador de mercearia",
+  "promo": "Reponha as prateleiras, escaneie as compras no caixa, contrate atendentes e transforme a mercearia empoeirada da vovó Hilda no supermercado mais aconchegante da cidade.",
+  "description": "Bem-vindo a Plumbrook! A vovó Hilda deixou para você sua velha mercearia de esquina na rua principal. As prateleiras estão meio vazias, o caixa apita e os clientes fiéis já estão na fila. Reponha as prateleiras, escaneie as compras e transforme a lojinha no supermercado mais aconchegante da cidade.\n\nESCANEIE NO CAIXA\nOs clientes enchem as cestas e entram na fila do caixa. Toque no caixa para escanear cada item, bipe por bipe. A fila serpenteia pela rua, e os clientes não esperam para sempre.\n\nMANTENHA AS PRATELEIRAS CHEIAS E FRESCAS\nCada seção tem a sua prateleira: caixotes de frutas, uma estante de pães, uma geladeira de laticínios, um freezer, um balcão de açougue, potes de doces, baldes de flores, uma cafeteria, uma prateleira de produtos naturais e um empório. Produtos frescos envelhecem com o tempo e as moscas aparecem, então troque por estoque novo antes que os clientes percebam.\n\nDEZ SEÇÕES, QUATRO LOJAS\nTire as caixas empoeiradas da vovó e construa novas seções, uma a uma. Depois abra a Mercearia do Porto, o Mercado da Praça e a Superloja da Estação, cada uma com preços maiores. Suas lojas antigas continuam rendendo dinheiro para você.\n\nCONTRATE SUA EQUIPE\nMira e Tove cuidam dos caixas, Olle repõe as prateleiras e Greta tira os produtos velhos. Treine todos para trabalhar mais rápido, construa mais caixas e ganhe um autoatendimento que escaneia sozinho.\n\nCLIENTES FIÉIS COM HISTÓRIAS\nOito clientes fiéis, do Bertil que sonha com pão fresco à Doris que precisa do seu leite, aparecem com fofocas, desejos e três tarefas por dia. Um caminhão de entrega traz uma caixa todo dia, e uma nova campanha enche a vitrine toda semana.\n\nHORA DE FECHAR\nÀs 20h o caixa imprime o recibo do dia com suas vendas e um bônus de fechamento. A loja continua vendendo o que está nas prateleiras enquanto você está fora, por até 8 horas.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos no mural de avisos e veja quem atende mais clientes esta semana. Sem contas, sem chat.\n\nPixel art feita à mão e cheia de charme, uma musiquinha de jazz na loja e partidas curtas que cabem numa pausa para o café.\n\nGrátis para jogar, sem anúncios, sem temporizadores de energia e sem rastreamento. Tudo pode ser conquistado com as moedas do caixa; as compras só encurtam o caminho. Compras opcionais: a Cesta Inicial, Bolsos, Sacolas e Baús de Gemas, o Autoatendimento, os Ganhos em Dobro e o Pacote Gerente.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio.",
+  "keywords": "mercado,loja,caixa,ocioso,gerente,negócio,varejo,compras,empresário,aconchegante,clicker,vendas",
+  "whatsNew": "A loja está aberta! Bem-vindo a Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Cesta Inicial",
+   "5.000 moedas, 30 gemas, Carrinho Dourado"
+  ],
+  "gemficka": [
+   "Bolso de Gemas",
+   "25 gemas"
+  ],
+  "gemsack": [
+   "Sacola de Gemas",
+   "120 gemas para construir mais rápido"
+  ],
+  "extrakassa": [
+   "Autoatendimento",
+   "Um caixa que escaneia sozinho, em toda loja"
+  ],
+  "dubbla": [
+   "Ganhos em Dobro",
+   "Cada venda paga em dobro, para sempre"
+  ],
+  "chef": [
+   "Pacote Gerente",
+   "Ganhos em Dobro, Autoatendimento, 300 gemas"
+  ],
+  "gemkista": [
+   "Baú de Gemas",
+   "1.000 gemas"
+  ]
+ }
+}

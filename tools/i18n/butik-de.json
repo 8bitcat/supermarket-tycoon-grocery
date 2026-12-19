@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Tante-Emma-Laden Simulator",
+  "promo": "Regale füllen, Einkäufe an der Kasse scannen, Kassiererinnen einstellen und Omas Hildas verstaubten Laden zum gemütlichsten Supermarkt der Stadt machen.",
+  "description": "Willkommen in Plumbrook! Oma Hilda hat dir ihren verstaubten kleinen Tante-Emma-Laden in der Hauptstraße hinterlassen. Die Regale sind halb leer, die Kasse piept und die Stammkunden stehen schon Schlange. Füll die Regale, scanne die Einkäufe und mach aus dem Laden den gemütlichsten Supermarkt der Stadt.\n\nAN DER KASSE SCANNEN\nKunden füllen ihre Körbe und stellen sich an der Kasse an. Tipp die Kasse an, um jeden Artikel zu scannen, Piep für Piep. Die Schlange windet sich durch die Gasse, und Kunden warten nicht ewig.\n\nREGALE VOLL UND FRISCH HALTEN\nJede Abteilung hat ihr eigenes Regal: Obstkisten, ein Brotregal, eine Kühltheke für Milchprodukte, eine Tiefkühltruhe, eine Fleischtheke, Bonbongläser, Blumeneimer, eine Kaffeebar, ein Reformhausregal und eine Feinkosttheke. Frische Ware wird mit der Zeit alt und die Fliegen summen, also tausch sie gegen frische aus, bevor es die Stammkunden merken.\n\nZEHN ABTEILUNGEN, VIER LÄDEN\nRäum Omas verstaubte Kisten weg und bau eine Abteilung nach der anderen. Danach eröffnest du den Hafenmarkt, die Markthalle und den Bahnhofs-Markt, jeweils mit höheren Preisen. Deine alten Läden verdienen weiter Geld für dich.\n\nSTELL DEIN TEAM EIN\nMira und Tove arbeiten an den Kassen, Olle füllt die Regale auf und Greta räumt alte Ware weg. Trainiere sie, damit sie schneller arbeiten, bau mehr Kassen und hol dir eine Selbstbedienungskasse, die allein scannt.\n\nSTAMMKUNDEN MIT GESCHICHTEN\nAcht Stammkunden, von Bertil, der von frischem Brot träumt, bis zu Doris, die ihre Milch braucht, kommen mit Klatsch, Wünschen und drei täglichen Aufträgen vorbei. Ein Lieferwagen bringt jeden Tag eine Kiste, und jede Woche füllt eine neue Aktion das Schaufenster.\n\nLADENSCHLUSS\nUm 20 Uhr druckt die Kasse den Tagesbon mit deinen Verkäufen und einem Schlussbonus. Der Laden verkauft weiter, was in den Regalen steht, während du weg bist, bis zu 8 Stunden.\n\nMIT FREUNDEN SPIELEN\nTausch am Schwarzen Brett einen sechsstelligen Freundescode und schau, wessen Laden diese Woche die meisten Kunden bedient. Keine Konten, kein Chat.\n\nWarme, handgemachte Pixelgrafik, eine jazzige Ladenmelodie und kurze Runden, die in jede Kaffeepause passen.\n\nKostenlos spielbar, ohne Werbung, ohne Energie-Timer und ohne Tracking. Alles lässt sich mit Münzen von der Kasse verdienen; Käufe machen den Weg nur kürzer. Optionale Käufe: Starterkorb, Edelstein-Täschchen, -Beutel und -Truhen, Selbstbedienungskasse, Doppelte Einnahmen und Filialleiter-Paket.\n\n15 Sprachen: Englisch, Schwedisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Dänisch, Norwegisch, Finnisch, Polnisch, Türkisch, Indonesisch und Malaiisch.",
+  "keywords": "Supermarkt,Einkaufen,Kasse,Markt,Spiel,Händler,Manager,Geschäft,Verkauf,Idle,Cozy,Pixel,Tycoon",
+  "whatsNew": "Der Laden ist geöffnet! Willkommen in Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Starterkorb",
+   "5.000 Münzen, 30 Edelsteine, Goldener Wagen"
+  ],
+  "gemficka": [
+   "Edelstein-Täschchen",
+   "25 Edelsteine"
+  ],
+  "gemsack": [
+   "Edelstein-Beutel",
+   "120 Edelsteine zum schnelleren Bauen"
+  ],
+  "extrakassa": [
+   "Selbstbedienungskasse",
+   "Eine Kasse, die selbst scannt, überall"
+  ],
+  "dubbla": [
+   "Doppelte Einnahmen",
+   "Jeder Verkauf zahlt doppelt, für immer"
+  ],
+  "chef": [
+   "Filialleiter-Paket",
+   "Doppelte Einnahmen, SB-Kasse, 300 Edelsteine"
+  ],
+  "gemkista": [
+   "Edelstein-Truhe",
+   "1.000 Edelsteine"
+  ]
+ }
+}

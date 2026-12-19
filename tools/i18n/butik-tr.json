@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Market simülasyonu & idle",
+  "promo": "Rafları doldur, alışverişi kasada tara, kasiyer tut ve Hilda Nine’nin tozlu bakkalını kasabanın en sıcak süpermarketine dönüştür.",
+  "keywords": "bakkal,dükkan,market,kasiyer,işletme,yönetim,alışveriş,kasa,pazar,tycoon oyunu,rahat,kurma",
+  "whatsNew": "Dükkan açıldı! Plumbrook’a hoş geldin.",
+  "description": "Plumbrook’a hoş geldin! Hilda Nine sana ana caddedeki tozlu küçük bakkalını bıraktı. Raflar yarı boş, kasa bip bip ötüyor ve müdavimler şimdiden kuyrukta. Rafları doldur, alışverişi tara ve dükkanı kasabanın en sıcak süpermarketine dönüştür.\n\nKASADA TARA\nMüşteriler sepetlerini doldurup kasada sıraya girer. Her ürünü bip bip taramak için kasaya dokun. Kuyruk sokağa kadar uzanır ve müşteriler sonsuza dek beklemez.\n\nRAFLAR DOLU VE TAZE KALSIN\nHer reyonun kendi rafı var: meyve kasaları, ekmek rafı, süt dolabı, dondurucu, kasap tezgahı, şeker kavanozları, çiçek kovaları, kahve bar, sağlıklı gıda rafı ve şarküteri. Taze ürünler zamanla eskir ve sinekler vızıldamaya başlar. Müdavimler fark etmeden taze ürünle değiştir.\n\nON REYON, DÖRT DÜKKAN\nHilda Nine’nin tozlu kutularını kaldır ve yeni reyonları tek tek inşa et. Sonra daha yüksek fiyatlı Liman Bakkalı’nı, Pazar Salonu’nu ve İstasyon Süpermarketi’ni aç. Eski dükkanların senin için para kazanmaya devam eder.\n\nEKİBİNİ KUR\nMira ve Tove kasada çalışır, Olle rafları doldurur, Greta eski ürünleri ayıklar. Onları daha hızlı çalışmaları için eğit, daha çok kasa kur ve kendi kendine tarayan bir self servis kasa edin.\n\nHİKAYELİ MÜDAVİMLER\nTaze ekmek hayal eden Bertil’den sütü lazım olan Doris’e kadar sekiz müdavim dedikodu, dilek ve üç günlük işle uğrar. Teslimat kamyonu her gün bir kasa getirir, yeni bir kampanya her hafta vitrini doldurur.\n\nKAPANIŞ VAKTİ\nAkşam 8’de kasa, satışların ve kapanış primiyle günün fişini basar. Sen yokken dükkan raflardaki ürünleri en fazla 8 saat satmaya devam eder.\n\nARKADAŞLARLA OYNA\nİlan panosunda altı haneli bir arkadaş kodu değiş ve bu hafta kimin dükkanının en çok müşteriye hizmet ettiğini gör. Hesap yok, sohbet yok.\n\nSıcak, elle çizilmiş piksel sanat, cıvıl cıvıl bir dükkan müziği ve kahve molasına sığan kısa oyunlar.\n\nÜcretsiz, reklamsız, enerji sayacı yok, takip yok. Her şey kasadan kazandığın jetonlarla alınabilir; satın alımlar sadece yolu kısaltır. İsteğe bağlı satın alımlar: Başlangıç Sepeti, Elmas Cebi, Çantası ve Sandığı, Self Servis Kasa, Çifte Kazanç ve Müdür Paketi.\n\n15 dil: İngilizce, İsveççe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Danca, Norveççe, Fince, Lehçe, Türkçe, Endonezce ve Malayca."
+ },
+ "iap": {
+  "startkorg": [
+   "Başlangıç Sepeti",
+   "5.000 jeton, 30 elmas, Altın Araba"
+  ],
+  "gemficka": [
+   "Elmas Cebi",
+   "25 elmas"
+  ],
+  "gemsack": [
+   "Elmas Çantası",
+   "İnşaatı hızlandırmak için 120 elmas"
+  ],
+  "extrakassa": [
+   "Self Servis Kasa",
+   "Kendi tarayan kasa, her mağazada"
+  ],
+  "dubbla": [
+   "Çifte Kazanç",
+   "Her satış sonsuza dek iki kat öder"
+  ],
+  "chef": [
+   "Müdür Paketi",
+   "Çifte Kazanç, Self Servis Kasa, 300 elmas"
+  ],
+  "gemkista": [
+   "Elmas Sandığı",
+   "1.000 elmas"
+  ]
+ }
+}

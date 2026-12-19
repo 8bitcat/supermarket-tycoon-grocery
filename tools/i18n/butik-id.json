@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Simulator toko & idle",
+  "promo": "Isi rak, pindai belanjaan di kasa, sewa kasir, dan ubah toko sudut Nenek Hilda yang berdebu jadi supermarket paling hangat di kota.",
+  "keywords": "toko kelontong,minimarket,kasir,belanja,bisnis,pasar,supermarket,game kasir,manajemen,santai,warung",
+  "whatsNew": "Toko sudah buka! Selamat datang di Plumbrook.",
+  "description": "Selamat datang di Plumbrook! Nenek Hilda mewariskan toko sudut kecilnya yang berdebu di jalan utama. Rak setengah kosong, kasa berbunyi bip, dan para langganan sudah mengantre. Isi rak, pindai belanjaan, dan kembangkan toko jadi supermarket paling hangat di kota.\n\nPINDAI DI KASA\nPelanggan mengisi keranjang dan mengantre di kasa. Ketuk kasa untuk memindai setiap barang, bip demi bip. Antrean mengular sampai ke gang, dan pelanggan tidak menunggu selamanya.\n\nJAGA RAK TETAP PENUH DAN SEGAR\nSetiap bagian punya rak sendiri: peti buah, rak roti, lemari susu, freezer, meja tukang daging, toples permen, ember bunga, kedai kopi, rak makanan sehat, dan deli. Barang segar jadi lama setelah beberapa waktu dan lalat mulai berdengung, jadi ganti dengan stok segar sebelum para langganan sadar.\n\nSEPULUH BAGIAN, EMPAT TOKO\nSingkirkan kardus berdebu Nenek dan bangun bagian baru satu per satu. Lalu buka Toko Pelabuhan, Aula Pasar, dan Supermarket Stasiun dengan harga lebih tinggi. Toko lamamu tetap menghasilkan uang untukmu.\n\nSEWA TIMMU\nMira dan Tove menjaga kasa, Olle mengisi rak, dan Greta menyingkirkan barang lama. Latih mereka agar bekerja lebih cepat, bangun lebih banyak kasa, dan pasang kasa swalayan yang memindai sendiri.\n\nLANGGANAN DENGAN CERITA\nDelapan langganan, dari Bertil yang mendambakan roti segar sampai Doris yang butuh susunya, datang membawa gosip, permintaan, dan tiga tugas harian. Truk kiriman membawa satu peti setiap hari, dan kampanye baru mengisi etalase setiap pekan.\n\nWAKTU TUTUP\nPukul 8 malam kasa mencetak struk hari itu berisi penjualan dan bonus tutup. Toko terus menjual barang di rak saat kamu pergi, hingga 8 jam.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit di papan pengumuman dan lihat toko siapa yang melayani paling banyak pelanggan pekan ini. Tanpa akun, tanpa chat.\n\nPixel art buatan tangan yang hangat, musik toko yang riang, dan sesi singkat yang pas untuk jeda kopi.\n\nGratis, tanpa iklan, tanpa timer energi, tanpa pelacakan. Semuanya bisa didapat dengan koin dari kasa; pembelian hanya mempersingkat jalan. Pembelian opsional: Keranjang Pemula, Saku, Tas, dan Peti Permata, Kasa Swalayan, Pendapatan Ganda, dan Paket Manajer.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu."
+ },
+ "iap": {
+  "startkorg": [
+   "Keranjang Pemula",
+   "5.000 koin, 30 permata, Kereta Emas"
+  ],
+  "gemficka": [
+   "Saku Permata",
+   "25 permata"
+  ],
+  "gemsack": [
+   "Tas Permata",
+   "120 permata untuk mempercepat pembangunan"
+  ],
+  "extrakassa": [
+   "Kasa Swalayan",
+   "Kasa yang memindai sendiri, di semua toko"
+  ],
+  "dubbla": [
+   "Pendapatan Ganda",
+   "Setiap penjualan bayar dua kali lipat, abadi"
+  ],
+  "chef": [
+   "Paket Manajer",
+   "Pendapatan Ganda, Kasa Swalayan, 300 permata"
+  ],
+  "gemkista": [
+   "Peti Permata",
+   "1.000 permata"
+  ]
+ }
+}

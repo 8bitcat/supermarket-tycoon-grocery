@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Ruokakauppa-simulaattori",
+  "promo": "Täytä hyllyt, skannaa ostokset kassalla, palkkaa kassanhoitajia ja kasvata mummo Hildan pölyinen kulmakauppa kaupungin viihtyisimmäksi supermarketiksi.",
+  "keywords": "kauppa,ruokakauppa,kassa,kauppias,idle,johtaja,hyllyt,myymälä,rento,pikseli,yrittäjä,pelit",
+  "description": "Tervetuloa Plumbrookiin! Mummo Hilda on jättänyt sinulle pienen, pölyisen kulmakauppansa pääkadun varrelta. Hyllyt ovat puolityhjät, kassa piippaa ja kanta-asiakkaat jonottavat jo. Täytä hyllyt, skannaa ostokset ja kasvata kauppa kaupungin viihtyisimmäksi supermarketiksi.\n\nSKANNAA KASSALLA\nAsiakkaat täyttävät korinsa ja asettuvat jonoon. Napauta kassaa skannataksesi jokaisen tuotteen, piippaus kerrallaan. Jono kiemurtelee pitkin katua, eivätkä asiakkaat odota ikuisesti.\n\nPIDÄ HYLLYT TÄYNNÄ JA TUOREINA\nJokaisella osastolla on oma hyllynsä: hedelmä- ja vihanneslaatikot, leipätelineet, maitokaappi, pakastin, lihatiski, karkkipurkit, kukkaämpärit, kahvibaari, luontaistuotehylly ja herkkutiski. Tuoretuotteet vanhenevat ajan myötä ja kärpäset alkavat surista, joten vaihda tuotteet ennen kuin kanta-asiakkaat huomaavat.\n\nKYMMENEN OSASTOA, NELJÄ KAUPPAA\nRaivaa pois mummon pölyiset laatikot ja rakenna uusia osastoja yksi kerrallaan. Avaa sitten Satamatori, Kauppahalli ja Asemamarket, joissa jokaisessa hinnat ovat korkeammat. Vanhat kauppasi tuottavat sinulle rahaa edelleen.\n\nPALKKAA TIIMISI\nMira ja Tove hoitavat kassat, Olle täyttää hyllyt ja Greta siivoaa vanhat tuotteet pois. Kouluta heitä työskentelemään nopeammin, rakenna lisää kassoja ja hanki itsepalvelukassa, joka skannaa itse.\n\nKANTA-ASIAKKAITA JA TARINOITA\nKahdeksan kanta-asiakasta, Bertilistä, joka unelmoi tuoreesta leivästä, Doris-rouvaan, joka tarvitsee maitonsa, pistäytyy luonasi juorujen, toiveiden ja kolmen päivittäisen tehtävän kanssa. Rekka tuo laatikon joka päivä, ja uusi kampanja täyttää näyteikkunan joka viikko.\n\nSULKEMISAIKA\nKello 20 kassa tulostaa päivän kuitin myynteinesi ja sulkemisbonuksen. Kauppa jatkaa hyllyillä olevan myymistä poissaollessasi jopa 8 tuntia.\n\nPELAA KAVEREIDEN KANSSA\nVaihda kuusinumeroinen kaverikoodi ilmoitustaululla ja katso, kenen kauppa palvelee eniten asiakkaita tällä viikolla. Ei tilejä, ei chattia.\n\nLämmintä käsintehtyä pikselitaidetta, svengaava kauppasävelmä ja lyhyitä pelihetkiä, jotka sopivat kahvitaukoon.\n\nIlmainen pelata, ei mainoksia, ei energiaajastimia eikä seurantaa. Kaiken voi ansaita kassan kolikoilla; ostokset vain lyhentävät matkaa. Valinnaiset ostokset: Aloituskori, jalokivitaskut, -pussit ja -arkut, Itsepalvelukassa, Tuplatulot ja Kauppiaan paketti.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
+  "whatsNew": "Kauppa on auki! Tervetuloa Plumbrookiin."
+ },
+ "iap": {
+  "startkorg": [
+   "Aloituskori",
+   "5 000 kolikkoa, 30 jalokiveä, Kultakärryt"
+  ],
+  "gemficka": [
+   "Taskullinen jalokiviä",
+   "25 jalokiveä"
+  ],
+  "gemsack": [
+   "Pussillinen jalokiviä",
+   "120 jalokiveä rakentamisen nopeuttamiseen"
+  ],
+  "extrakassa": [
+   "Itsepalvelukassa",
+   "Kassa, joka skannaa itse, joka kaupassa"
+  ],
+  "dubbla": [
+   "Tuplatulot",
+   "Jokainen myynti tuottaa tuplasti, ikuisesti"
+  ],
+  "chef": [
+   "Kauppiaan paketti",
+   "Tuplatulot, itsepalvelukassa, 300 jalokiveä"
+  ],
+  "gemkista": [
+   "Jalokiviarkku",
+   "1 000 jalokiveä"
+  ]
+ }
+}

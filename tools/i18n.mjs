@@ -14,7 +14,7 @@ const avEsc = (s) => s.replace(/\\'/g, "'").replace(/\\\\/g, '\\').replace(/\\n/
 
 function samla() {
   const ut = new Map();
-  for (const f of fs.readdirSync(JS).filter((f) => f.endsWith('.js') && !['stats8.js', 'flerspel8.js', 'kit.js', 'font.js', 'i18n'].includes(f))) {
+  for (const f of fs.readdirSync(JS).filter((f) => f.endsWith('.js') && !['stats8.js', 'flerspel8.js', 'kit.js', 'typsnitt.js', 'i18n'].includes(f))) {
     const src = fs.readFileSync(path.join(JS, f), 'utf8');
     for (const m of src.matchAll(PAR)) {
       const en = avEsc(m[1]), sv = avEsc(m[2]);
@@ -41,7 +41,7 @@ if (cmd === 'ut') {
   fs.writeFileSync(path.join(UT, 'butik-kalla.json'), JSON.stringify({ store: butik() }, null, 1));
   console.log(`${l.length} texter → tools/i18n/kalla.json, butik → tools/i18n/butik-kalla.json`);
 } else {
-  const { known } = await import('../js/font.js');
+  const { finns: known } = await import('../js/typsnitt.js');
   const l = samla();
   let fel = 0;
   for (const k of SPRAK) {

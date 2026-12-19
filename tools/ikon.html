@@ -1,56 +1,73 @@
 <!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
 <script src="../js/kit.js"></script>
-<script type="module">
-// Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
-// Drömgården-stilen: ikonen är 128×128 bildpunkter som förstoras ×8 (startbilden ×16) med heltal och utan utjämning.
-// Motivet: den röda pickupen, till vänster fortfarande lerig och till höger skinande ren, med skumbubblor över taket
-// mot himmelsblå strålar.
-import { bil } from '../js/bilar.js';
+<script>
+// Appikonen och startbilden ritas i kod med Drömgårdens ritverktyg (tools/ikon.mjs sparar dem).
+// 64×64 bildpunkter som förstoras ×16 (startbilden ×24) med heltal och utan utjämning.
+// Motivet: en röd kundkorg full med varor (baguette, mjölk, äpple, apelsin, sallad) och en gul prislapp, på disken
+// under hörnbutikens randiga markis. Ljuset kommer uppifrån vänster.
 function motiv() {
-  const N = 128, P = window.ARK.Pix(N, N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const dx = x - 64, dy = y - 70, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
-    const s = Math.floor((a + Math.PI) / (Math.PI / 9)) % 2 === 0;
-    let c = s ? 0x4fb3d9 : 0x2f80b0;
-    if (r < 52) c = s ? 0x7ccbe6 : 0x4fb3d9;
-    if (r < 34) c = s ? 0xc4ecf8 : 0x7ccbe6;
-    P.px(x, y, c);
+  const N = 64, A = window.ARK;
+  // bakgrunden: väggens gröna ränder, markisen och disken (ingen kontur på marken)
+  const bg = A.Pix(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) bg.px(x, y, (x >> 2) % 2 ? 0x6fae4a : 0x62a040);
+  for (let x = 0; x < N; x++) {
+    const rod = (x >> 3) % 2 === 0, mitt = (x & 7) - 3.5;
+    for (let y = 0; y < 11; y++) bg.px(x, y, rod ? (y < 2 ? 0xf07a58 : 0xe2563a) : (y < 2 ? 0xfff8ec : 0xfbeed6));
+    const djup = 11 + Math.round(Math.sqrt(Math.max(0, 16 - mitt * mitt)) * 0.75);
+    for (let y = 11; y < djup; y++) bg.px(x, y, rod ? 0xe2563a : 0xfbeed6);
+    bg.px(x, djup, rod ? 0xb83e28 : 0xd8c8a8);
+    if ((x & 7) === 0) for (let y = 0; y < djup; y++) bg.px(x, y, rod ? 0xc84a30 : 0xe8d8b8);
   }
-  // golvet: blanka kakelplattor och en vattenpöl
-  for (let y = 96; y < N; y++) for (let x = 0; x < N; x++) P.px(x, y, (y === 96) ? 0x5a3a2c : ((x >> 3) + (y >> 3)) % 2 ? 0xb08a72 : 0x9a7460);
-  for (let x = 14; x < 114; x++) for (let y = 99; y < 104; y++) if (Math.hypot((x - 64) / 50, (y - 101.5) / 2.6) < 1) P.px(x, y, (x + y) % 5 ? 0x7ccbe6 : 0xc4ecf8);
-  const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
-  g.drawImage(P.canvas(), 0, 0);
-  // pickupen, vänstra halvan lerig
-  const b = bil(0, 112), bx = Math.round(64 - b.w / 2), by = 99 - b.h;
-  const bc = document.createElement('canvas'); bc.width = b.w; bc.height = b.h; const gc = bc.getContext('2d');
-  gc.drawImage(b.c, 0, 0);
-  const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  // fläckig lera: mjukt brus i grovt rutnät, mer nedtill och längre åt vänster, aldrig på konturen
-  const brus = (x, y) => { const X = x / 6, Y = y / 6, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0;
-    const l = (a, c, t) => a + (c - a) * t; return l(l(hash(x0, y0), hash(x0 + 1, y0), fx), l(hash(x0, y0 + 1), hash(x0 + 1, y0 + 1), fx), fy); };
-  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
-    const m = b.mask[y * b.w + x];
-    if (m !== 1 && m !== 3) continue;
-    const kvar = 1 - x / (b.w * 0.55);
-    if (kvar <= 0) continue;
-    const d = brus(x, y) * 0.9 + (y / b.h) * 0.45 + kvar * 0.35 + (hash(x, y) - 0.5) * 0.12;
-    if (d > 0.95) { gc.fillStyle = hash(x, y) < 0.3 ? '#6e4428' : '#8a5a34'; gc.fillRect(x, y, 1, 1); }
+  for (let x = 0; x < N; x++) bg.px(x, 15, 0x4e8a34, 0.5);
+  for (let y = 47; y < N; y++) for (let x = 0; x < N; x++) {
+    let c = y < 49 ? 0xe0a868 : y === 49 ? 0xc98e52 : 0x8a5a3c;
+    if (y > 50 && (y - 51) % 5 === 4) c = 0x6e442a;
+    if (y > 50 && (x + (Math.floor((y - 51) / 5) % 2) * 9) % 18 === 0) c = 0x6e442a;
+    bg.px(x, y, c);
   }
-  // markskugga och bilen
-  g.fillStyle = '#5a3a2c'; g.fillRect(bx + 6, 98, b.w - 12, 2);
-  g.drawImage(bc, bx, by);
-  // skumbubblor över den smutsiga halvan
-  const bubbla = (x, y, r) => {
-    for (let yy = -r - 1; yy <= r + 1; yy++) for (let xx = -r - 1; xx <= r + 1; xx++) {
-      const d = Math.hypot(xx, yy);
-      if (d <= r + 0.5) { g.fillStyle = d > r - 0.6 ? '#7ccbe6' : (xx < 0 && yy < 0 && d < r * 0.6 ? '#ffffff' : '#fff8ec'); g.fillRect(x + xx, y + yy, 1, 1); }
+  bg.skugga(32, 50, 22, 2, 0.35);
+
+  // förgrunden: korgen med varorna, med sel-out-kontur
+  const fg = A.Pix(N, N);
+  // handtaget bakom varorna
+  for (let t = 0; t <= 60; t++) { const a = Math.PI * t / 60, x = 32 - Math.cos(a) * 17, y = 33 - Math.sin(a) * 17; fg.px(x, y, 0xb83e28); fg.px(x, y - 1, 0xe2563a); }
+  // baguetten snett bakåt
+  for (let i = 0; i <= 22; i++) { const x = 15 + i * 0.55, y = 34 - i; for (let k = -2; k <= 2; k++) fg.px(x + k, y, k < 0 ? 0xf0c878 : k > 1 ? 0xb07830 : 0xd8a050); if (i % 5 === 2 && i < 20) { fg.px(x, y, 0xb07830); fg.px(x + 1, y - 1, 0xf0c878); } }
+  // mjölkpaketet med gavel
+  fg.rect(35, 17, 9, 19, 0xfff8ec); fg.rect(42, 17, 2, 19, 0xd8d0c0); fg.rect(35, 24, 9, 5, 0x4a8ad0); fg.rect(42, 24, 2, 5, 0x3a6aa8); fg.rect(37, 25, 3, 2, 0xfff8ec);
+  for (let j = 0; j < 4; j++) { fg.rect(35 + j, 16 - j, 9 - 2 * j, 1, j === 3 ? 0xd8d0c0 : 0xfff8ec); }
+  fg.rect(38, 11, 3, 2, 0xd8d0c0);
+  // salladen till höger
+  [[47, 30, 5, 0x6fae4a], [50, 27, 4, 0x8ccc5a], [45, 26, 3, 0x8ccc5a], [52, 31, 3, 0x5a9a3a]].forEach(([x, y, r, c]) => fg.ellips(x, y, r, r - 1, c));
+  for (let i = 0; i < 4; i++) fg.px(48 + i, 25 + i, 0xc4e88a);
+  // apelsinen och äpplet framför
+  fg.ellips(39, 34, 4, 4, 0xf09a30); fg.px(37, 32, 0xffc870); fg.px(38, 32, 0xffc870); fg.px(37, 33, 0xffc870); fg.px(39, 30, 0x5a9a3a);
+  fg.ellips(25, 33, 5, 5, 0xd83a2a); fg.rect(22, 30, 2, 2, 0xff7a5a); fg.px(24, 29, 0xff7a5a); fg.rect(25, 26, 1, 3, 0x6e442a); fg.rect(26, 26, 3, 2, 0x6fae4a);
+  // korgen: kant och flätade ribbor, smalare nedtill
+  for (let y = 36; y <= 50; y++) {
+    const in_ = Math.round((y - 36) * 0.3), x0 = 12 + in_, x1 = 52 - in_;
+    for (let x = x0; x < x1; x++) {
+      let c = 0xe2563a;
+      if (y <= 38) c = y === 36 ? 0xf07a58 : 0xc84a30;
+      else if ((y - 39) % 4 === 3) c = 0xb83e28;
+      else if ((x + Math.floor((y - 39) / 4) * 3) % 6 === 0) c = 0xb83e28;
+      else if ((y - 39) % 4 === 0) c = 0xf07a58;
+      if (x >= x1 - 3 && y > 38) c = A.mul ? c : c;
+      fg.px(x, y, c);
     }
-  };
-  [[20, by + 6, 6], [31, by - 2, 8], [44, by + 2, 5], [12, by + 16, 4], [26, by + 14, 5], [40, by - 14, 4], [52, by - 6, 3], [18, by - 8, 3]].forEach(([x, y, r]) => bubbla(x, y, r));
-  // gnistor över den rena halvan
-  const gn = (x, y, s, f) => { g.fillStyle = f; g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); };
-  gn(92, by + 2, 4, '#fff8ec'); gn(108, by + 18, 3, '#fff0a0'); gn(80, by - 10, 2, '#fff8ec'); gn(114, by - 4, 2, '#fff8ec'); gn(100, by + 30, 2, '#fff0a0');
+    if (y > 38) { fg.px(x1 - 1, y, 0xa83420); fg.px(x1 - 2, y, 0xb83e28); }
+  }
+  // prislappen som hänger i handtaget
+  fg.linje(47, 21, 51, 35, 0x8a5a3c);
+  fg.rect(49, 35, 8, 6, 0xf2c94c); fg.rect(49, 35, 8, 1, 0xffe890); fg.rect(56, 36, 1, 5, 0xd8a830); fg.px(50, 37, 0x8a5a3c);
+  fg.rect(52, 37, 3, 1, 0xb07830); fg.rect(52, 39, 2, 1, 0xb07830);
+  fg.kontur();
+  // gnistor: nyss påfyllt
+  const gn = (x, y, s, f) => { for (let i = -s; i <= s; i++) { bg.px(x + i, y, f); bg.px(x, y + i, f); } };
+  gn(8, 24, 2, 0xfff8ec); gn(57, 20, 1, 0xfff8ec); gn(12, 41, 1, 0xfff0a0);
+
+  const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
+  g.drawImage(bg.canvas(), 0, 0); g.drawImage(fg.canvas(), 0, 0);
   return k;
 }
 function upp(src, skala, W, H, bg) {
@@ -61,7 +78,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(motiv(), 8, 1024, 1024, '#2f80b0'),
-  splash: () => upp(motiv(), 16, 2732, 2732, '#2f80b0'),
+  ikon: () => upp(motiv(), 16, 1024, 1024, '#6fae4a'),
+  splash: () => upp(motiv(), 24, 2732, 2732, '#3a2422'),
 };
 </script></body></html>

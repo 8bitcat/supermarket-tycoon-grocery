@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.supermarkettycoongrocery",
   "appName": "Supermarket Tycoon",
   "webDir": "www",
-  "backgroundColor": "#2f80b0",
+  "backgroundColor": "#3a2422",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#2f80b0"
+    "backgroundColor": "#3a2422"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#f2b134"
+      "iconColor": "#e2563a"
     }
   }
 }

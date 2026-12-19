@@ -1,0 +1,1154 @@
+[
+ {
+  "en": "olle",
+  "sv": "greta"
+ },
+ {
+  "en": "Fruit & Veg",
+  "sv": "Frukt & grönt"
+ },
+ {
+  "en": "Bakery",
+  "sv": "Bageri"
+ },
+ {
+  "en": "Dairy",
+  "sv": "Mejeri"
+ },
+ {
+  "en": "Freezer",
+  "sv": "Frysgång"
+ },
+ {
+  "en": "Butcher",
+  "sv": "Charkdisk"
+ },
+ {
+  "en": "Sweets",
+  "sv": "Godis"
+ },
+ {
+  "en": "Flowers",
+  "sv": "Blommor"
+ },
+ {
+  "en": "Coffee Bar",
+  "sv": "Kaffebar"
+ },
+ {
+  "en": "Health Food",
+  "sv": "Hälsokost"
+ },
+ {
+  "en": "Delicatessen",
+  "sv": "Delikatess"
+ },
+ {
+  "en": "Hilda's Corner Shop",
+  "sv": "Hildas hörnbutik"
+ },
+ {
+  "en": "Old Town",
+  "sv": "Gamla stan"
+ },
+ {
+  "en": "Harbour Market",
+  "sv": "Hamnens livs"
+ },
+ {
+  "en": "The Harbour",
+  "sv": "Hamnen"
+ },
+ {
+  "en": "Square Food Hall",
+  "sv": "Torgets saluhall"
+ },
+ {
+  "en": "Market Square",
+  "sv": "Torget"
+ },
+ {
+  "en": "Station Superstore",
+  "sv": "Stationens stormarknad"
+ },
+ {
+  "en": "Station Hill",
+  "sv": "Stationsbacken"
+ },
+ {
+  "en": "Shop Window",
+  "sv": "Skyltfönster"
+ },
+ {
+  "en": "+15% customers",
+  "sv": "+15 % kunder"
+ },
+ {
+  "en": "Shopping Carts",
+  "sv": "Kundvagnar"
+ },
+ {
+  "en": "Customers buy 1 more item",
+  "sv": "Kunderna köper en vara till"
+ },
+ {
+  "en": "Bigger Shelves",
+  "sv": "Större hyllor"
+ },
+ {
+  "en": "+2 items per shelf",
+  "sv": "+2 varor per hylla"
+ },
+ {
+  "en": "Cool Counters",
+  "sv": "Kyldiskar"
+ },
+ {
+  "en": "Fresh goods last 40% longer",
+  "sv": "Färskvaror håller 40 % längre"
+ },
+ {
+  "en": "Shop Radio",
+  "sv": "Butiksradio"
+ },
+ {
+  "en": "Customers wait 25% longer",
+  "sv": "Kunderna väntar 25 % längre"
+ },
+ {
+  "en": "Price Labels",
+  "sv": "Prislappar"
+ },
+ {
+  "en": "+10% on every sale",
+  "sv": "+10 % på allt som säljs"
+ },
+ {
+  "en": "Cashier at till 1",
+  "sv": "Kassörska i kassa 1"
+ },
+ {
+  "en": "Restocks the shelves",
+  "sv": "Fyller på hyllorna"
+ },
+ {
+  "en": "Cashier at till 2",
+  "sv": "Kassörska i kassa 2"
+ },
+ {
+  "en": "Swaps old fresh goods",
+  "sv": "Byter ut gamla färskvaror"
+ },
+ {
+  "en": "Cashier at till 3",
+  "sv": "Kassör i kassa 3"
+ },
+ {
+  "en": "Fresh bread would make my morning!",
+  "sv": "Nybakat bröd skulle göra min morgon!"
+ },
+ {
+  "en": "I need milk for my coffee, dear.",
+  "sv": "Jag behöver mjölk till kaffet, kära du."
+ },
+ {
+  "en": "Ice cream! Please, ice cream!",
+  "sv": "Glass! Snälla, glass!"
+ },
+ {
+  "en": "A proper steak for Sunday dinner, yes?",
+  "sv": "En riktig stek till söndagsmiddagen, va?"
+ },
+ {
+  "en": "Can you sell sweets? Pretty please?",
+  "sv": "Kan du sälja godis? Snälla?"
+ },
+ {
+  "en": "Flowers for my sweetheart, that's all I ask.",
+  "sv": "Blommor till min käresta, det är allt jag ber om."
+ },
+ {
+  "en": "A coffee bar would be the town's new heart!",
+  "sv": "En kaffebar skulle bli stadens nya hjärta!"
+ },
+ {
+  "en": "I'm running a marathon. I need oat bars!",
+  "sv": "Jag ska springa maraton. Jag behöver havrebars!"
+ },
+ {
+  "en": "Olives, fine ham, a real cheese counter. Dreamy.",
+  "sv": "Oliver, fin skinka och en riktig ostdisk. Ljuvligt."
+ },
+ {
+  "en": "The mayor's goat ate the parade flags again.",
+  "sv": "Borgmästarens get åt upp paradflaggorna igen."
+ },
+ {
+  "en": "Did you hear? The baker's cat has a girlfriend.",
+  "sv": "Har du hört? Bagarens katt har fått flickvän."
+ },
+ {
+  "en": "Hilda used to give me a free plum. Just saying.",
+  "sv": "Hilda brukade ge mig ett gratis plommon. Bara så du vet."
+ },
+ {
+  "en": "The church bell rang thirteen times last night!",
+  "sv": "Kyrkklockan slog tretton slag i natt!"
+ },
+ {
+  "en": "Someone painted the harbour crane pink.",
+  "sv": "Någon har målat hamnkranen rosa."
+ },
+ {
+  "en": "My grandson says your shop is the best in town.",
+  "sv": "Mitt barnbarn säger att din butik är stadens bästa."
+ },
+ {
+  "en": "The fire brigade rescued the same cat twice today.",
+  "sv": "Brandkåren räddade samma katt två gånger i dag."
+ },
+ {
+  "en": "Rumour has it the postman is learning the tuba.",
+  "sv": "Det sägs att brevbäraren lär sig spela tuba."
+ },
+ {
+  "en": "The ducks in the park are on strike. No bread, no quack.",
+  "sv": "Ankorna i parken strejkar. Inget bröd, inget kvack."
+ },
+ {
+  "en": "I won the pumpkin contest! Second year running!",
+  "sv": "Jag vann pumpatävlingen! Andra året i rad!"
+ },
+ {
+  "en": "The new librarian whistles. All. Day. Long.",
+  "sv": "Den nya bibliotekarien visslar. Hela. Dagen."
+ },
+ {
+  "en": "Plumbrook is busier than ever since you took over.",
+  "sv": "Plumbrook har aldrig varit livligare sedan du tog över."
+ },
+ {
+  "en": "Fruit Week",
+  "sv": "Fruktvecka"
+ },
+ {
+  "en": "Baking Week",
+  "sv": "Bakvecka"
+ },
+ {
+  "en": "Cheese Week",
+  "sv": "Ostvecka"
+ },
+ {
+  "en": "Ice Cream Week",
+  "sv": "Glassvecka"
+ },
+ {
+  "en": "Barbecue Week",
+  "sv": "Grillvecka"
+ },
+ {
+  "en": "Candy Week",
+  "sv": "Godisvecka"
+ },
+ {
+  "en": "Flower Week",
+  "sv": "Blomstervecka"
+ },
+ {
+  "en": "Coffee Week",
+  "sv": "Fikavecka"
+ },
+ {
+  "en": "Christmas Feast",
+  "sv": "Julbord"
+ },
+ {
+  "en": "Starter Basket",
+  "sv": "Startkorgen"
+ },
+ {
+  "en": "5,000 coins, 30 gems and the Golden Cart: every customer buys one more item.",
+  "sv": "5 000 mynt, 30 gem och guldkundvagnen: varje kund köper en vara till."
+ },
+ {
+  "en": "Pocket of Gems",
+  "sv": "Gemficka"
+ },
+ {
+  "en": "25 gems",
+  "sv": "25 gem"
+ },
+ {
+  "en": "Bag of Gems",
+  "sv": "Gemsäck"
+ },
+ {
+  "en": "120 gems to speed up building",
+  "sv": "120 gem att snabba upp bygget med"
+ },
+ {
+  "en": "Popular",
+  "sv": "Populärast"
+ },
+ {
+  "en": "Self-Checkout",
+  "sv": "Självscanning"
+ },
+ {
+  "en": "A self-checkout till that scans on its own, in every shop, forever.",
+  "sv": "En självscanningskassa som scannar själv, i alla butiker, för alltid."
+ },
+ {
+  "en": "Double Takings",
+  "sv": "Dubbla intäkter"
+ },
+ {
+  "en": "Every sale pays double, forever, even while you are away.",
+  "sv": "All försäljning ger dubbelt, för alltid, även när du är borta."
+ },
+ {
+  "en": "Store Manager Pack",
+  "sv": "Butikschefspaketet"
+ },
+ {
+  "en": "Double Takings, Self-Checkout, 300 gems and the Coffee Bar right away.",
+  "sv": "Dubbla intäkter, självscanning, 300 gem och kaffebaren direkt."
+ },
+ {
+  "en": "Best value",
+  "sv": "Bäst värde"
+ },
+ {
+  "en": "Chest of Gems",
+  "sv": "Gemkista"
+ },
+ {
+  "en": "1,000 gems",
+  "sv": "1 000 gem"
+ },
+ {
+  "en": "A customer is waiting at the till! Tap the till to scan her shopping.",
+  "sv": "En kund väntar i kassan! Tryck på kassan för att scanna varorna."
+ },
+ {
+  "en": "The fruit shelf is almost empty. Tap it to refill it from the stockroom.",
+  "sv": "Frukthyllan är nästan tom. Tryck på den för att fylla på från lagret."
+ },
+ {
+  "en": "Bertil wants fresh bread. Tap Build.",
+  "sv": "Bertil vill ha nybakat bröd. Tryck på Bygg."
+ },
+ {
+  "en": "Build the bakery. More departments bring more customers.",
+  "sv": "Bygg bageriet. Fler avdelningar ger fler kunder."
+ },
+ {
+  "en": "The regulars give you jobs every day. Tap Goals.",
+  "sv": "Stamkunderna ger dig uppdrag varje dag. Tryck på Mål."
+ },
+ {
+  "en": "Skip",
+  "sv": "Hoppa över"
+ },
+ {
+  "en": "Stockroom",
+  "sv": "Lagret"
+ },
+ {
+  "en": "Customers take goods from the shelves. Tap a shelf in the shop, or fill it here. Fresh goods go old after a while: old goods sell for half price and annoy customers.",
+  "sv": "Kunderna tar varor ur hyllorna. Tryck på en hylla i butiken, eller fyll på här. Färskvaror blir gamla efter en stund: gamla varor säljs för halva priset och kunderna blir sura."
+ },
+ {
+  "en": "Old! Swap them",
+  "sv": "Gammalt! Byt ut"
+ },
+ {
+  "en": "Fresh {0}",
+  "sv": "Färskt {0}"
+ },
+ {
+  "en": "Keeps",
+  "sv": "Håller"
+ },
+ {
+  "en": "{0} each",
+  "sv": "{0} st"
+ },
+ {
+  "en": "Full",
+  "sv": "Full"
+ },
+ {
+  "en": "Fill all shelves · {0}",
+  "sv": "Fyll alla hyllor · {0}"
+ },
+ {
+  "en": "Express delivery: fill all free · {0}",
+  "sv": "Expressleverans: fyll allt gratis · {0}"
+ },
+ {
+  "en": "Sale sign up: {0}",
+  "sv": "Reaskylten sitter uppe: {0}"
+ },
+ {
+  "en": "Sale sign: 2× customers 5 min · {0}",
+  "sv": "Reaskylt: 2× kunder i 5 min · {0}"
+ },
+ {
+  "en": "Staff & tills",
+  "sv": "Personal och kassor"
+ },
+ {
+  "en": "Till {0}",
+  "sv": "Kassa {0}"
+ },
+ {
+  "en": "Built. Hire a cashier to open it.",
+  "sv": "Byggd. Anställ en kassör så öppnar den."
+ },
+ {
+  "en": "More tills, shorter queues.",
+  "sv": "Fler kassor, kortare köer."
+ },
+ {
+  "en": "Opens at level {0}",
+  "sv": "Öppnar på nivå {0}"
+ },
+ {
+  "en": "Level {0}",
+  "sv": "Nivå {0}"
+ },
+ {
+  "en": "Needs till {0}",
+  "sv": "Behöver kassa {0}"
+ },
+ {
+  "en": "level {0}",
+  "sv": "nivå {0}"
+ },
+ {
+  "en": "Train",
+  "sv": "Träna"
+ },
+ {
+  "en": "Hire {0}",
+  "sv": "Anställ {0}"
+ },
+ {
+  "en": "Build",
+  "sv": "Bygg"
+ },
+ {
+  "en": "Departments",
+  "sv": "Avdelningar"
+ },
+ {
+  "en": "Shop",
+  "sv": "Butiken"
+ },
+ {
+  "en": "Town",
+  "sv": "Stan"
+ },
+ {
+  "en": "{0} per item",
+  "sv": "{0} per vara"
+ },
+ {
+  "en": "fresh goods",
+  "sv": "färskvaror"
+ },
+ {
+  "en": "Being built…",
+  "sv": "Byggs …"
+ },
+ {
+  "en": "Lv {0}",
+  "sv": "Nv {0}"
+ },
+ {
+  "en": "You are here.",
+  "sv": "Du är här."
+ },
+ {
+  "en": "Earns money for you all the time.",
+  "sv": "Tjänar pengar åt dig hela tiden."
+ },
+ {
+  "en": "Build all ten departments, then open: prices ×{0}.",
+  "sv": "Bygg alla tio avdelningar och öppna sedan: priser ×{0}."
+ },
+ {
+  "en": "Later",
+  "sv": "Senare"
+ },
+ {
+  "en": "Go",
+  "sv": "Åk dit"
+ },
+ {
+  "en": "Your other shops earn {0} coins a minute.",
+  "sv": "Dina andra butiker tjänar {0} mynt i minuten."
+ },
+ {
+  "en": "Goals",
+  "sv": "Mål"
+ },
+ {
+  "en": "Shop level {0}",
+  "sv": "Butikens nivå {0}"
+ },
+ {
+  "en": "Every happy customer gives experience.",
+  "sv": "Varje nöjd kund ger erfarenhet."
+ },
+ {
+  "en": "Next: {0}. Cost {1}, needs level {2}.",
+  "sv": "Nästa: {0}. Kostar {1} och kräver nivå {2}."
+ },
+ {
+  "en": "Today's jobs from the regulars",
+  "sv": "Dagens uppdrag från stamkunderna"
+ },
+ {
+  "en": "Sell {0} × {1}",
+  "sv": "Sälj {0} × {1}"
+ },
+ {
+  "en": "Serve {0} customers",
+  "sv": "Ta betalt av {0} kunder"
+ },
+ {
+  "en": "Fill {0} shelves",
+  "sv": "Fyll på {0} hyllor"
+ },
+ {
+  "en": "Earn {0} coins",
+  "sv": "Tjäna {0} mynt"
+ },
+ {
+  "en": "reward {0} gems + {1}",
+  "sv": "belöning {0} gem + {1}"
+ },
+ {
+  "en": "Collect",
+  "sv": "Hämta"
+ },
+ {
+  "en": "Delivery streak: {0} days. A missed day is forgiven.",
+  "sv": "Leveranser i rad: {0} dagar. En missad dag förlåts."
+ },
+ {
+  "en": "Restore purchases",
+  "sv": "Återställ köp"
+ },
+ {
+  "en": "Everything in the game can be reached with coins you earn. Purchases only make it faster.",
+  "sv": "Allt i spelet går att nå med mynt du tjänar själv. Köpen gör det bara snabbare."
+ },
+ {
+  "en": "Menu",
+  "sv": "Meny"
+ },
+ {
+  "en": "Music",
+  "sv": "Musik"
+ },
+ {
+  "en": "on",
+  "sv": "på"
+ },
+ {
+  "en": "off",
+  "sv": "av"
+ },
+ {
+  "en": "Sound",
+  "sv": "Ljud"
+ },
+ {
+  "en": "Alerts",
+  "sv": "Notiser"
+ },
+ {
+  "en": "Tutorial",
+  "sv": "Guiden"
+ },
+ {
+  "en": "Friends",
+  "sv": "Kompisar"
+ },
+ {
+  "en": "More games",
+  "sv": "Fler spel"
+ },
+ {
+  "en": "Rate the game",
+  "sv": "Betygsätt"
+ },
+ {
+  "en": "Restore",
+  "sv": "Återställ"
+ },
+ {
+  "en": "Privacy",
+  "sv": "Integritet"
+ },
+ {
+  "en": "Support",
+  "sv": "Hjälp"
+ },
+ {
+  "en": "Erase my friend code",
+  "sv": "Radera min kompiskod"
+ },
+ {
+  "en": "Language",
+  "sv": "Språk"
+ },
+ {
+  "en": "Closing time!",
+  "sv": "Stängningsdags!"
+ },
+ {
+  "en": "Day {0}",
+  "sv": "Dag {0}"
+ },
+ {
+  "en": "Customers",
+  "sv": "Kunder"
+ },
+ {
+  "en": "Items sold",
+  "sv": "Sålda varor"
+ },
+ {
+  "en": "Customers who left",
+  "sv": "Kunder som gick"
+ },
+ {
+  "en": "Sales",
+  "sv": "Försäljning"
+ },
+ {
+  "en": "Closing bonus",
+  "sv": "Bonus vid stängning"
+ },
+ {
+  "en": "TOTAL",
+  "sv": "SUMMA"
+ },
+ {
+  "en": "Thank you, see you tomorrow!",
+  "sv": "Tack och välkommen åter!"
+ },
+ {
+  "en": "Open day {0}",
+  "sv": "Öppna dag {0}"
+ },
+ {
+  "en": "While you were away",
+  "sv": "Medan du var borta"
+ },
+ {
+  "en": "The shop was open for {0}. {1} items were sold and the till holds {2} coins.",
+  "sv": "Butiken var öppen i {0}. {1} varor såldes och kassan rymmer {2} mynt."
+ },
+ {
+  "en": "Nobody was at the till, so nothing was sold. Hire Mira and the shop sells while you are away.",
+  "sv": "Ingen stod i kassan, så inget såldes. Anställ Mira så säljer butiken medan du är borta."
+ },
+ {
+  "en": "The shelves were empty. Hire Olle to restock while you are away.",
+  "sv": "Hyllorna var tomma. Anställ Olle så fyller han på medan du är borta."
+ },
+ {
+  "en": "Your other shops earned {0} coins.",
+  "sv": "Dina andra butiker tjänade {0} mynt."
+ },
+ {
+  "en": "Only what stood on the shelves was sold. Olle refills them while you are away.",
+  "sv": "Bara det som stod på hyllorna såldes. Olle fyller på medan du är borta."
+ },
+ {
+  "en": "The shop sells for at most {0} hours.",
+  "sv": "Butiken säljer i högst {0} timmar."
+ },
+ {
+  "en": "Collect {0}",
+  "sv": "Hämta {0}"
+ },
+ {
+  "en": "Today's delivery",
+  "sv": "Dagens leverans"
+ },
+ {
+  "en": "The truck brings a crate every day. Days in a row give bigger crates, and one missed day is forgiven.",
+  "sv": "Lastbilen kommer med en låda varje dag. Dagar i rad ger större lådor, och en missad dag förlåts."
+ },
+ {
+  "en": "Unpack the crate",
+  "sv": "Packa upp lådan"
+ },
+ {
+  "en": "Come back tomorrow",
+  "sv": "Kom tillbaka i morgon"
+ },
+ {
+  "en": "The builders are working. Ready in {0}.",
+  "sv": "Byggarna jobbar. Klart om {0}."
+ },
+ {
+  "en": "Finish now · {0}",
+  "sv": "Bli klar nu · {0}"
+ },
+ {
+  "en": "Notice board",
+  "sv": "Anslagstavlan"
+ },
+ {
+  "en": "This week",
+  "sv": "Veckans topp"
+ },
+ {
+  "en": "Your code",
+  "sv": "Din kod"
+ },
+ {
+  "en": "Invite",
+  "sv": "Bjud in"
+ },
+ {
+  "en": "Add code",
+  "sv": "Lägg till kod"
+ },
+ {
+  "en": "Swap codes with a friend and see whose shop serves the most customers this week. No accounts, no chat.",
+  "sv": "Byt kod med en kompis och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt."
+ },
+ {
+  "en": "Level {0} · {1} days in a row",
+  "sv": "Nivå {0} · {1} dagar i rad"
+ },
+ {
+  "en": "playing now",
+  "sv": "spelar nu"
+ },
+ {
+  "en": "Loading…",
+  "sv": "Hämtar …"
+ },
+ {
+  "en": "No one on the board yet. Add friends to compete!",
+  "sv": "Ingen på tavlan än. Lägg till kompisar och tävla!"
+ },
+ {
+  "en": "{0} customers",
+  "sv": "{0} kunder"
+ },
+ {
+  "en": "Friend code",
+  "sv": "Kompiskod"
+ },
+ {
+  "en": "More games from 8bitcat",
+  "sv": "Fler spel från 8bitcat"
+ },
+ {
+  "en": "Get",
+  "sv": "Hämta"
+ },
+ {
+  "en": "Shall I tell you?",
+  "sv": "Ska jag säga till?"
+ },
+ {
+  "en": "May I tell you when the shelves are empty, when the delivery truck arrives and when a friend opens a new department? Never more than twice a day.",
+  "sv": "Får jag säga till när hyllorna är tomma, när leveransen kommer och när en kompis öppnar en ny avdelning? Aldrig mer än två gånger om dagen."
+ },
+ {
+  "en": "Yes, tell me",
+  "sv": "Ja, säg till"
+ },
+ {
+  "en": "Not now",
+  "sv": "Inte nu"
+ },
+ {
+  "en": "Offer ends in {0}",
+  "sv": "Erbjudandet slutar om {0}"
+ },
+ {
+  "en": "No thanks",
+  "sv": "Nej tack"
+ },
+ {
+  "en": "Great!",
+  "sv": "Toppen!"
+ },
+ {
+  "en": "Level {0}! +{1} gems",
+  "sv": "Nivå {0}! +{1} gem"
+ },
+ {
+  "en": "{0} can now be built!",
+  "sv": "{0} kan byggas nu!"
+ },
+ {
+  "en": "A customer got tired of queueing and left!",
+  "sv": "En kund tröttnade på kön och gick!"
+ },
+ {
+  "en": "The queues are long and customers are leaving. A self-checkout scans on its own, forever.",
+  "sv": "Köerna är långa och kunderna går. En självscanningskassa scannar själv, för alltid."
+ },
+ {
+  "en": "The {0} shelf is empty! Tap it to refill.",
+  "sv": "Hyllan med {0} är tom! Tryck på den och fyll på."
+ },
+ {
+  "en": "Old {0}! Tap the shelf to swap in fresh goods.",
+  "sv": "Gammal {0}! Tryck på hyllan och byt till färska varor."
+ },
+ {
+  "en": "A new record day!",
+  "sv": "Ett nytt rekord!"
+ },
+ {
+  "en": "What a day! Double Takings would have made it {0} coins.",
+  "sv": "Vilken dag! Med dubbla intäkter hade det blivit {0} mynt."
+ },
+ {
+  "en": "This shelf is already full.",
+  "sv": "Hyllan är redan full."
+ },
+ {
+  "en": "Not enough coins yet.",
+  "sv": "Inte tillräckligt med mynt än."
+ },
+ {
+  "en": "No one at this till yet.",
+  "sv": "Ingen vid den här kassan än."
+ },
+ {
+  "en": "Opening hours",
+  "sv": "Öppettider"
+ },
+ {
+  "en": "The shop is open 08:00–20:00. A day takes two and a half minutes. At closing time the till prints the day's receipt and a bonus.",
+  "sv": "Butiken har öppet 08:00–20:00. En dag tar två och en halv minut. Vid stängning skriver kassan ut dagens kvitto och en bonus."
+ },
+ {
+  "en": "This week {0} sells for 150% and more customers want it.",
+  "sv": "Den här veckan säljs {0} för 150 % och fler kunder vill ha det."
+ },
+ {
+  "en": "This week is {0}, but you have no {1} yet. Build it to join in!",
+  "sv": "Den här veckan är det {0}, men du har ingen {1} än. Bygg den och var med!"
+ },
+ {
+  "en": "A one-time offer for new shopkeepers!",
+  "sv": "Ett engångserbjudande för nya butiksägare!"
+ },
+ {
+  "en": "Bertil dreams of a coffee bar. The Store Manager Pack opens it right away.",
+  "sv": "Bertil drömmer om en kaffebar. Butikschefspaketet öppnar den direkt."
+ },
+ {
+  "en": "In the app",
+  "sv": "I appen"
+ },
+ {
+  "en": "Purchases are made in the iPhone and iPad app.",
+  "sv": "Köpen görs i appen på iPhone och iPad."
+ },
+ {
+  "en": "Waiting for approval…",
+  "sv": "Väntar på godkännande …"
+ },
+ {
+  "en": "The purchase did not go through.",
+  "sv": "Köpet gick inte igenom."
+ },
+ {
+  "en": "Thank you!",
+  "sv": "Tack!"
+ },
+ {
+  "en": "{0} is yours. Plumbrook thanks you!",
+  "sv": "{0} är din. Plumbrook tackar!"
+ },
+ {
+  "en": "Sale sign is up: twice as many customers!",
+  "sv": "Reaskylten sitter uppe: dubbelt så många kunder!"
+ },
+ {
+  "en": "Till {0} is built! Hire a cashier to open it.",
+  "sv": "Kassa {0} är byggd! Anställ en kassör så öppnar den."
+ },
+ {
+  "en": "{0} is hired!",
+  "sv": "{0} är anställd!"
+ },
+ {
+  "en": "{0} got faster!",
+  "sv": "{0} blev snabbare!"
+ },
+ {
+  "en": "Needs shop level {0}.",
+  "sv": "Kräver butiksnivå {0}."
+ },
+ {
+  "en": "The builders are busy with another department.",
+  "sv": "Byggarna håller på med en annan avdelning."
+ },
+ {
+  "en": "The builders need {0}. Gems finish it right away.",
+  "sv": "Byggarna behöver {0}. Med gem blir det klart direkt."
+ },
+ {
+  "en": "{0} improved!",
+  "sv": "{0} förbättrad!"
+ },
+ {
+  "en": "Welcome to {0}!",
+  "sv": "Välkommen till {0}!"
+ },
+ {
+  "en": "{0} opens its doors. Prices here are ×{1}, and your old shop keeps earning money for you.",
+  "sv": "{0} öppnar sina dörrar. Priserna här är ×{1}, och din gamla butik fortsätter tjäna pengar åt dig."
+ },
+ {
+  "en": "{0} says thanks! +{1} gems",
+  "sv": "{0} tackar! +{1} gem"
+ },
+ {
+  "en": "Day {0} delivery!",
+  "sv": "Leverans dag {0}!"
+ },
+ {
+  "en": "{0} coins and {1} gems from the truck.",
+  "sv": "{0} mynt och {1} gem från lastbilen."
+ },
+ {
+  "en": "Friend code erased. You have a new one.",
+  "sv": "Kompiskoden är raderad. Du har fått en ny."
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Purchases are made in the app.",
+  "sv": "Köpen görs i appen."
+ },
+ {
+  "en": "Could not reach the App Store.",
+  "sv": "Kunde inte nå App Store."
+ },
+ {
+  "en": "{0} purchases restored.",
+  "sv": "{0} köp återställda."
+ },
+ {
+  "en": "No purchases to restore.",
+  "sv": "Inga köp att återställa."
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Kompis tillagd!"
+ },
+ {
+  "en": "No player has that code.",
+  "sv": "Ingen spelare har den koden."
+ },
+ {
+  "en": "That is your own code.",
+  "sv": "Det är din egen kod."
+ },
+ {
+  "en": "Your friend list is full.",
+  "sv": "Kompislistan är full."
+ },
+ {
+  "en": "{0} is open!",
+  "sv": "{0} har öppnat!"
+ },
+ {
+  "en": "{0} is the first in line. More departments bring more customers, and they buy more.",
+  "sv": "{0} står först i kön. Fler avdelningar ger fler kunder, och de köper mer."
+ },
+ {
+  "en": "Your shop is open. Good luck!",
+  "sv": "Din butik är öppen. Lycka till!"
+ },
+ {
+  "en": "Stock",
+  "sv": "Lager"
+ },
+ {
+  "en": "Staff",
+  "sv": "Folk"
+ },
+ {
+  "en": "Building {0}: {1}",
+  "sv": "Bygger {0}: {1}"
+ },
+ {
+  "en": "Next: {0} at level {1}",
+  "sv": "Nästa: {0} på nivå {1}"
+ },
+ {
+  "en": "Next: {0} · {1}",
+  "sv": "Nästa: {0} · {1}"
+ },
+ {
+  "en": "Next shop: {0} · {1}",
+  "sv": "Nästa butik: {0} · {1}"
+ },
+ {
+  "en": "Every shop in town is yours!",
+  "sv": "Alla butiker i stan är dina!"
+ },
+ {
+  "en": "update ready",
+  "sv": "uppdatering klar"
+ },
+ {
+  "en": "Welcome back!",
+  "sv": "Välkommen tillbaka!"
+ },
+ {
+  "en": "The regulars missed you! A welcome-back gift: {0} coins and 3 gems.",
+  "sv": "Stamkunderna har saknat dig! En välkommen tillbaka-gåva: {0} mynt och 3 gem."
+ },
+ {
+  "en": "Today's delivery has arrived at the stockroom. Come and unpack it!",
+  "sv": "Dagens leverans har kommit till lagret. Kom och packa upp den!"
+ },
+ {
+  "en": "The shelves are gaping empty, Plumbrook wants to shop!",
+  "sv": "Hyllorna gapar tomma, Plumbrook vill handla!"
+ },
+ {
+  "en": "Bertil is standing outside with his shopping bag. Open up!",
+  "sv": "Bertil står utanför med sin kasse. Dags att öppna!"
+ },
+ {
+  "en": "Fresh bread smell all over Plumbrook. Your daily crate is waiting.",
+  "sv": "Det doftar nybakat i hela Plumbrook. Dagens låda väntar."
+ },
+ {
+  "en": "The regulars have new jobs for you today.",
+  "sv": "Stamkunderna har nya uppdrag åt dig i dag."
+ },
+ {
+  "en": "The till is full! Your staff kept the shop running all day.",
+  "sv": "Kassan är full! Personalen har hållit butiken öppen hela dagen."
+ },
+ {
+  "en": "The shelves are empty and customers are asking for more!",
+  "sv": "Hyllorna är tomma och kunderna vill ha mer!"
+ },
+ {
+  "en": "The regulars miss you! A welcome-back gift is waiting in the stockroom.",
+  "sv": "Stamkunderna saknar dig! En välkommen tillbaka-gåva väntar i lagret."
+ },
+ {
+  "en": "Plumbrook has run out of milk! Time to open the shop again?",
+  "sv": "Plumbrook har slut på mjölk! Dags att öppna butiken igen?"
+ },
+ {
+  "en": "en",
+  "sv": "English"
+ },
+ {
+  "en": "sv",
+  "sv": "Svenska"
+ },
+ {
+  "en": "de",
+  "sv": "Deutsch"
+ },
+ {
+  "en": "fr",
+  "sv": "Français"
+ },
+ {
+  "en": "es",
+  "sv": "Español"
+ },
+ {
+  "en": "it",
+  "sv": "Italiano"
+ },
+ {
+  "en": "pt",
+  "sv": "Português"
+ },
+ {
+  "en": "nl",
+  "sv": "Nederlands"
+ },
+ {
+  "en": "da",
+  "sv": "Dansk"
+ },
+ {
+  "en": "nb",
+  "sv": "Norsk"
+ },
+ {
+  "en": "fi",
+  "sv": "Suomi"
+ },
+ {
+  "en": "pl",
+  "sv": "Polski"
+ },
+ {
+  "en": "tr",
+  "sv": "Türkçe"
+ },
+ {
+  "en": "id",
+  "sv": "Bahasa Indonesia"
+ },
+ {
+  "en": "ms",
+  "sv": "Bahasa Melayu"
+ },
+ {
+  "en": "k.k",
+  "sv": ".k."
+ },
+ {
+  "en": "STOCK",
+  "sv": "LAGER"
+ },
+ {
+  "en": "Old!",
+  "sv": "Gammalt!"
+ },
+ {
+  "en": "Empty!",
+  "sv": "Tom!"
+ },
+ {
+  "en": "Tap!",
+  "sv": "Tryck!"
+ },
+ {
+  "en": "IN",
+  "sv": "IN"
+ },
+ {
+  "en": "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?",
+  "sv": "Kom och driv en hörnbutik bredvid min i Supermarket Tycoon! Min kompiskod är {0}. Vem tar emot flest kunder den här veckan?"
+ },
+ {
+  "en": "dubbla",
+  "sv": "extrakassa"
+ }
+]

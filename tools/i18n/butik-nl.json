@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Supermarket Tycoon: Grocery",
+  "subtitle": "Buurtsuper-simulator",
+  "promo": "Vul de schappen, scan de boodschappen bij de kassa, neem kassiers aan en laat oma Hilda's stoffige buurtwinkel groeien tot de gezelligste supermarkt van het stadje.",
+  "description": "Welkom in Plumbrook! Oma Hilda heeft je haar stoffige buurtwinkeltje aan de hoofdstraat nagelaten. De schappen zijn half leeg, de kassa piept en de vaste klanten staan al te wachten. Vul de schappen, scan de boodschappen en laat de winkel groeien tot de gezelligste supermarkt van het stadje.\n\nSCAN BIJ DE KASSA\nKlanten vullen hun mandjes en sluiten aan bij de kassa. Tik op de kassa om elk artikel te scannen, piep na piep. De rij kronkelt door de straat, en klanten wachten niet eeuwig.\n\nHOUD DE SCHAPPEN VOL EN VERS\nElke afdeling heeft een eigen schap: kratten fruit, een broodrek, een zuivelkoeling, een vriezer, een slagersbalie, snoeppotten, bloemenemmers, een koffiebar, een schap met reformproducten en een delicatessenafdeling. Verse waar wordt na een tijd oud en de vliegen komen eraan, dus zet er vers voor in de plaats voordat de vaste klanten het merken.\n\nTIEN AFDELINGEN, VIER WINKELS\nRuim oma's stoffige dozen op en bouw nieuwe afdelingen, één voor één. Open daarna de Havenmarkt, de Pleinhal en de Stationssuper, elk met hogere prijzen. Je oude winkels blijven geld voor je verdienen.\n\nNEEM JE TEAM AAN\nMira en Tove bemannen de kassa's, Olle vult de schappen aan en Greta ruimt oude waar op. Train ze om sneller te werken, bouw meer kassa's en schaf een zelfscankassa aan die zelf scant.\n\nVASTE KLANTEN MET VERHALEN\nAcht vaste klanten, van Bertil die droomt van vers brood tot Doris die haar melk nodig heeft, komen langs met roddels, wensen en drie klusjes per dag. Elke dag brengt een vrachtwagen een krat, en elke week vult een nieuwe actie de etalage.\n\nSLUITINGSTIJD\nOm 20:00 print de kassa de dagbon met je verkoop en een sluitingsbonus. De winkel blijft verkopen wat er op de schappen staat terwijl je weg bent, tot 8 uur lang.\n\nSPEEL MET VRIENDEN\nWissel een vriendcode van zes cijfers uit op het prikbord en zie wiens winkel deze week de meeste klanten bedient. Geen accounts, geen chat.\n\nWarme, handgemaakte pixelart, een jazzy winkelmuziekje en korte sessies die in een koffiepauze passen.\n\nGratis te spelen, zonder advertenties, zonder energietimers en zonder tracking. Alles is te verdienen met munten uit de kassa; aankopen maken de weg alleen korter. Optionele aankopen: de Startmand, Zakjes, Tassen en Kisten Edelstenen, de Zelfscankassa, Dubbele Opbrengst en het Filiaalmanager-pakket.\n\n15 talen: Engels, Zweeds, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Deens, Noors, Fins, Pools, Turks, Indonesisch en Maleis.",
+  "keywords": "winkel,markt,kassier,idle,manager,bedrijf,retail,gezellig,ondernemer,clicker,verkopen,boodschappen",
+  "whatsNew": "De winkel is open! Welkom in Plumbrook."
+ },
+ "iap": {
+  "startkorg": [
+   "Startmand",
+   "5.000 munten, 30 edelstenen, Gouden Kar"
+  ],
+  "gemficka": [
+   "Zakje Edelstenen",
+   "25 edelstenen"
+  ],
+  "gemsack": [
+   "Tas Edelstenen",
+   "120 edelstenen om sneller te bouwen"
+  ],
+  "extrakassa": [
+   "Zelfscankassa",
+   "Een kassa die zelf scant, in elke winkel"
+  ],
+  "dubbla": [
+   "Dubbele Opbrengst",
+   "Elke verkoop levert dubbel op, voor altijd"
+  ],
+  "chef": [
+   "Filiaalmanager-pakket",
+   "Dubbele Opbrengst, Zelfscan, 300 edelstenen"
+  ],
+  "gemkista": [
+   "Kist Edelstenen",
+   "1.000 edelstenen"
+  ]
+ }
+}
