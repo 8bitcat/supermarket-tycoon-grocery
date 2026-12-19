@@ -1,0 +1,33 @@
+# Supermarket Tycoon: Grocery – beslut
+
+Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommenderade valet och skriv en rad).
+
+## 2026-12-19 – 1.0 från noll (koncept k-202612181934-1)
+
+- **Egen kod från början, inget gafflat spel.** Burger Tycoon fick 4.3(a) 18 dec, och Car Wash låg på 47 % mot TCG.
+  Spelet, gränssnittet, typsnittet, rutorna, guiden, ljudet och figurerna är skrivna nya här. Från Car Wash togs bara
+  det osynliga: byggkedjan (ios-linux, app/), servern (server/), ASC-verktygen och hjälpfilerna (shop, rate, vanner,
+  appupdate, stats8, flerspel8, notify, kit).
+- **Likhetskollen mot alla 98 spel:** högst 9 % (TCG), 8 % (Ski Resort, Rollbrook, Burrowbright). Gränsen är 30 %.
+- **Egen formgivning:** rutorna är kvittopapper som skrivs ut, rubrikerna är prislappar, knapparna är kassatangenter och
+  typsnittet är fyrkantigt som på ett kvitto. Kassorna står lodrätt och kön ringlar uppåt. Väggen är en del av
+  gränssnittet: klockan visar dagen, anslagstavlan är kompisarna, lagerdörren är Lager och kampanjskylten visar veckans
+  kampanj. Gåvolådan står vid entrén.
+- **Spelmoment som skiljer sig:** tryck på kassan för att scanna (pip per vara), fyll hyllor, färskvaror blir gamla
+  (flugor, halva priset, sura kunder), inköpslistor, stamkunder med önskningar och dagliga uppdrag, dagens kvitto vid
+  stängning kl. 20, fyra butiker.
+- **Drömgården-stilen:** allt ritat i kod med ARK (kit.js), 1 bildpunkt = 2×2 punkter på telefon. iPad får större pixlar
+  (heltal) så att butiken inte blir för bred.
+- **Ljud:** syntljud och en jazzig syntlåt i WebAudio i 1.0. AI-ljud (Stable Audio/ACE-Step) görs först när Carl har sagt
+  ja och grafikkortet är ledigt; filer i audio/sfx/<namn>.m4a tar över syntljuden utan kodändring.
+- **Köpen (USD, prisstegen G3):** Gemficka 0,99, Startkorgen 1,99, Gemsäck 2,99, Självscanning 4,99, Dubbla intäkter
+  7,99, Butikschefspaketet 11,99, Gemkista 19,99. Konceptets kronpriser räknades om till närmaste USD-steg. Startkorgen
+  erbjuds från session 3 (variant b: 2) i 72 timmar.
+- **Åldersgräns 4+, inga slumplådor:** leveranslådan följer en fast stege (dag 1–7), och inget slumpas för pengar.
+- **Kategori:** Games → Simulation, Casual.
+- **Undertitel:** «Grocery shop simulator & idle» (konceptets sökordsval). Svenska: «Mataffär, kassa och idle».
+- **Servern:** grocery.8bitcat.io (Cloudflare Worker, gratisnivån, ingen ny kostnad). Servertestet: godkänt.
+- **App Privacy:** User ID + Gameplay Content (kompisarna), Purchase History (ASN), statistiken (Product Interaction,
+  Device ID, Other Diagnostic Data). Allt «inte kopplat till dig», ingen spårning.
+- **Guiden:** 5 steg som går vidare först när spelaren gör saken: kassan, hyllan, Bygg, bageriet, Mål.
+  Kan hoppas över och startas om under Meny → Guiden.
