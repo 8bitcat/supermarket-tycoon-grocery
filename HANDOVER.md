@@ -1,7 +1,13 @@
 # Supermarket Tycoon: Grocery – överlämning
 
-**Läge 2026-12-19:** 1.0 bygge 1 är VALID i TestFlight och kopplat till versionen i App Store Connect (app 6849538850,
-`io.eightbitcat.supermarkettycoongrocery`). Inskick till App Review med AFTER_APPROVAL när skärmbilderna är uppladdade.
+**Läge 2026-12-19 kväll:** 1.0 bygge 3 är INSKICKAD till App Review (inskick c5d67112, AFTER_APPROVAL, alla 7 köp med),
+app 6849538850, `io.eightbitcat.supermarkettycoongrocery`. Carl är INSTALLED i TestFlight.
+Rapporten: https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-grocery/. Carl valde alla 40 förslag; 24 är byggda
+(u1–u13, m1, m5, m7, m8, a1, a3, a4, a8, p1–p3). **Kvar som självuppdatering efter godkännandet, i Carls ordning:**
+m9, m15, a2, a5, a6, a7, s1–s8, p4, p5 (p5 = nytt köp i ASC). Markera varje del med
+`node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport supermarket-tycoon-grocery --klar <id>`.
+Bygga iOS: `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery <version>`
+(appens EGET bygg.sh, inte mobilfabrikens). Prov för kön: `tools/ko.mjs`, för köpen: `tools/kopprov.mjs`.
 
 ## Var saker ligger
 - Spelet: `index.html` + `js/` (ES-moduler, ritat i kod med `js/kit.js`, Drömgården-stilen).
