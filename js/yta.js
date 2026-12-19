@@ -149,7 +149,7 @@ export function matare(x, y, w, h, andel, f = F.gron, bak = F.mork) {
   fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, bak);
   const fw = Math.round((w - 2) * Math.max(0, Math.min(1, andel)));
   fyll(x + 1, y + 1, fw, h - 2, f);
-  if (fw > 1) fyll(x + 1, y + 1, fw, 1, 'rgba(255,255,255,0.35)');
+  if (fw > 1) fyll(x + 1, y + 1, fw, 1, 'rgba(255,248,236,0.35)');
   for (let i = x + 6; i < x + 1 + fw; i += 6) fyll(i, y + 1, 1, h - 2, 'rgba(0,0,0,0.18)');
 }
 // en röd «något väntar»-lampa

@@ -135,8 +135,8 @@ export function glas(typ, w) {
   if (!['kyl', 'disk', 'deli', 'frysbox'].includes(typ)) return null;
   return cache(`g:${typ}:${w}`, w, HYLLA_H, (P) => {
     const y0 = typ === 'frysbox' ? 8 : 3, h = typ === 'frysbox' ? 13 : 18;
-    for (let x = 4; x < w - 4; x += 14) for (let i = 0; i < 5; i++) P.px(x + i, y0 + h - 1 - i * 2, 0xffffff, 0.45);
-    P.rect(2, y0, w - 4, 1, 0xffffff, 0.5);
+    for (let x = 4; x < w - 4; x += 14) for (let i = 0; i < 5; i++) P.px(x + i, y0 + h - 1 - i * 2, 0xfff8ec, 0.45);
+    P.rect(2, y0, w - 4, 1, 0xfff8ec, 0.5);
   });
 }
 // gamla varor: små flugor och en brun ton
@@ -157,12 +157,12 @@ export function golvRuta(typ) {
       P.px(5, 1, 0xe8b878); P.px(12, 9, 0xe8b878);
     } else if (typ === 1) {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, (x < 8) === (y < 8) ? 0xfff4dc : 0x8cb0c0);
-      P.px(1, 1, 0xffffff); P.px(9, 9, 0xffffff);
+      P.px(1, 1, 0xfff8ec); P.px(9, 9, 0xfff8ec);
     } else if (typ === 2) {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x === 0 || y === 0 ? 0x8a8278 : (x + y) % 7 ? 0xd8d0c0 : 0xc8c0b0);
     } else {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x % 8 === 0 || y % 8 === 0 ? 0xe0c890 : 0xfff8ec);
-      P.px(3, 3, 0xffffff);
+      P.px(3, 3, 0xfff8ec);
     }
   });
 }
@@ -182,7 +182,7 @@ export function fonster() {
   return cache('fonster', 26, 16, (P) => {
     P.rect(0, 0, 26, 16, 0x7c4a2a); P.rect(2, 2, 22, 12, 0x6cc4e4); P.rect(2, 9, 22, 5, 0xa8d65a);
     P.rect(4, 6, 6, 4, 0xe8705a); P.rect(4, 5, 6, 1, 0xa03a32); P.rect(15, 5, 7, 5, 0xf2dca0); P.rect(15, 4, 7, 1, 0x4e6e86);
-    P.rect(12, 2, 2, 12, 0x7c4a2a); P.rect(2, 7, 22, 1, 0x7c4a2a); P.rect(3, 3, 3, 1, 0xffffff); P.rect(0, 0, 26, 1, 0xc98e52);
+    P.rect(12, 2, 2, 12, 0x7c4a2a); P.rect(2, 7, 22, 1, 0x7c4a2a); P.rect(3, 3, 3, 1, 0xfff8ec); P.rect(0, 0, 26, 1, 0xc98e52);
     P.kontur();
   });
 }
@@ -209,7 +209,7 @@ export function klocka() {
 }
 // entrén längst ner: glasdörrar som glider isär när någon kommer
 export function dorrblad() {
-  return cache('dorrblad', 10, 14, (P) => { P.rect(0, 0, 10, 14, 0x8a8278); P.rect(1, 1, 8, 12, 0xa8e4f0); P.rect(2, 2, 2, 5, 0xffffff); P.rect(1, 6, 8, 1, 0x8a8278); P.kontur(); });
+  return cache('dorrblad', 10, 14, (P) => { P.rect(0, 0, 10, 14, 0x8a8278); P.rect(1, 1, 8, 12, 0xa8e4f0); P.rect(2, 2, 2, 5, 0xfff8ec); P.rect(1, 6, 8, 1, 0x8a8278); P.kontur(); });
 }
 export function matta(w) {
   return cache(`matta:${w}`, w, 6, (P) => { P.rect(0, 0, w, 6, 0xa03a32); P.rect(1, 1, w - 2, 4, 0xc8503e); for (let x = 2; x < w - 2; x += 3) P.px(x, 3, 0xe8705a); P.kontur(); });
@@ -245,7 +245,7 @@ export function byggplats(w) {
 }
 export function lastbil() {
   return cache('lastbil', 34, 20, (P) => {
-    P.rect(0, 2, 22, 13, 0xfff8ec); P.rect(0, 2, 22, 1, 0xffffff); P.rect(2, 6, 18, 4, 0x67a63e);
+    P.rect(0, 2, 22, 13, 0xfff8ec); P.rect(0, 2, 22, 1, 0xfffdf6); P.rect(2, 6, 18, 4, 0x67a63e);
     P.rect(22, 6, 10, 9, 0xe8604c); P.rect(23, 7, 6, 4, 0xa8e4f0); P.rect(22, 6, 10, 1, 0xff9a84);
     P.rect(0, 14, 33, 2, 0x645e58);
     for (const x of [5, 25]) { P.ellips(x, 16, 3, 3, 0x443e3c); P.px(x, 16, 0xb0a898); }
@@ -318,7 +318,7 @@ export function tomBana() {
 export function fasad(w) {
   return cache(`fasad:${w}`, w, 22, (P) => {
     P.rect(0, 0, w, 22, 0x7c4a2a); P.rect(0, 0, w, 2, 0x56321e);
-    for (let x = 2; x < w - 2; x += 22) { P.rect(x, 4, 19, 14, 0xa8e4f0); P.rect(x + 2, 5, 3, 6, 0xffffff); P.rect(x, 4, 19, 1, 0x6cc4e4); }
+    for (let x = 2; x < w - 2; x += 22) { P.rect(x, 4, 19, 14, 0xa8e4f0); P.rect(x + 2, 5, 3, 6, 0xfff8ec); P.rect(x, 4, 19, 1, 0x6cc4e4); }
     P.rect(0, 19, w, 3, 0x8a8278); P.rect(0, 19, w, 1, 0xb0a898);
   });
 }

@@ -40,14 +40,14 @@ export function ritaButik(t, H) {
     if (i < vem.length) {
       const sjalv = vem[i] === 'själv', oppen = i === 0 || !!vem[i];
       lista.push({ y: k.y + k.h - 2, f: () => ritaKassa(i, k, oppen, sjalv, vem[i], t, H) });
-      if (vem[i] && !sjalv) lista.push({ y: k.betalY + 1, f: () => { const u = kassorska(vem[i]); markskugga(k.x + k.w + 6, k.betalY + 1, 4); rita(figur(u, 2, Math.floor(t * 2) % 2 && SIM.ko[i][0]?.framme ? 2 : 0), k.x + k.w, k.betalY - 16); } });
+      if (vem[i] && !sjalv) lista.push({ y: k.betalY + 1, f: () => { const u = kassorska(vem[i]); markskugga(k.x + k.w + 6, k.betalY + 1, 4); rita(figur(u, 2, Math.floor(t * 2) % 2 && SIM.ko[i][0]?.framme ? 2 : 0), k.x + k.w - 2, k.betalY - 23); } });
     } else if (i === vem.length && i < 3) {
       lista.push({ y: k.y, f: () => { rita(R.tomBana(), k.x, k.y); genom(0.6, () => rita(R.ikon('las'), k.x + 2, k.y + 11)); yta('ny_kassa', k.x - 2, k.y, k.w + 4, k.h, () => H.nyKassa()); } });
     }
   });
   // folk
   for (const k of SIM.kunder) lista.push({ y: k.y, f: () => ritaKund(k, t) });
-  for (const f of SIM.folk) lista.push({ y: f.y, f: () => { markskugga(f.x, f.y, 4); rita(figur(f.u, f.rikt, f.fas === 'vila' ? 0 : Math.floor(f.t) % 4), Math.round(f.x - 6), Math.round(f.y - 17)); } });
+  for (const f of SIM.folk) lista.push({ y: f.y, f: () => { markskugga(f.x, f.y, 5); rita(figur(f.u, f.rikt, f.fas === 'vila' ? 0 : Math.floor(f.t) % 4), Math.round(f.x - 8), Math.round(f.y - 23)); } });
   lista.sort((a, b2) => a.y - b2.y);
   for (const o of lista) o.f();
   // lådorna som flyger från lagret
@@ -155,11 +155,11 @@ function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
 function ritaKund(k, t) {
   const st = k.fas === 'plocka' || (k.fas === 'ko' && !k.vag.length) ? 0 : Math.floor(k.t) % 4;
   markskugga(k.x, k.y, 4);
-  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 6), y = Math.round(k.y - b.height + 1);
+  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 8), y = Math.round(k.y - 23);
   rita(b, x, y);
-  if (k.korg.length && k.rikt !== 1) rita(korg(k.korg.length), x + (k.rikt === 2 ? -2 : k.rikt === 3 ? 6 : 7), y + (k.u.barn ? 9 : 10));
-  if (k.stam >= 0) rita(R.karta('stamstj', ['..y..', '.yYy.', 'yyyyy', '.y.y.']), x + 3, y - 6);
-  if (k.bubbla) bubbla(k, x + 6, y - 2, t);
+  if (k.korg.length && k.rikt !== 1) rita(korg(k.korg.length), x + (k.rikt === 2 ? 3 : k.rikt === 3 ? 5 : 10), y + (k.u.barn ? 15 : 13));
+  if (k.stam >= 0) rita(R.karta('stamstj', ['..y..', '.yYy.', 'yyyyy', '.y.y.']), x + 5, y + (k.u.barn ? 0 : -5));
+  if (k.bubbla) bubbla(k, x + 8, y, t);
 }
 const BUBBLA = { tom: ['..rrr..', '..rrr..', '..rrr..', '...r...', '.......', '...r...'], fy: ['.g...g.', '..g.g..', '.......', '.ggggg.', 'g.....g'], arg: ['r.r.r.r', '.rrrrr.', 'rr.r.rr', '.rrrrr.', 'r.r.r.r'], hjarta: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] };
 function bubbla(k, x, y, t) {
