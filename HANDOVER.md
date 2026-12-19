@@ -14,7 +14,7 @@ När Apple har godkänt 1.0, i den här ordningen:
 2. Släpp självuppdateringen: `node tools/slapp.mjs 1.1.0 "<nytt>"`. Nytt: kvällen och stängningen, animationer, Veckans stånd,
    önskningar, rusningen, julpynt (1–26 dec), utseende, packa leveransen, händelser och veckans topp.
 3. Kolla att version.json på Pages har den nya versionen, och skicka klart.mjs (typ slappt).
-Kvar: p5 (julpaketet) i nästa appversion som inAppPurchaseVersion med rekommenderat pris från spelets butik.
+Kvar: p5 är nu ett VINTERPAKET (BESLUT.md 20 dec), i nästa appversion som inAppPurchaseVersion med rekommenderat pris från spelets butik.
 Provskript för varje del: tools/{ko,kvall,borta,anim,stand,onskan,rusning,jul,vagg,utseende,packa,handelse,veckotopp,kopprov}.mjs.
 I december: lägg `?jul=0` på storebilder om App Store-bilderna inte ska visa pyntet.
 
