@@ -317,4 +317,5 @@ export default {
   "Your first customer is on the way to the till!": "Pelanggan pertamamu sedang menuju kasir!",
   "CLOSED": "TUTUP",
   "Closed! Serve the last customers.": "Tutup! Layani pelanggan terakhir.",
+  "Collect and fill all shelves · {0}": "Ambil dan isi semua rak · {0}",
 };

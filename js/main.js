@@ -128,6 +128,8 @@ function fyllPa(d, kalla = 'hylla') {
   saknas('hylla');
   return false;
 }
+// fyll alla hyllor som inte är fulla, så långt mynten räcker (Lagret och Medan du var borta)
+function fyllAlla() { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas('hylla'); }
 // p2: lappen när mynten inte räcker visar köpet som hjälper: Startkorgen (5 000 mynt) så länge erbjudandet gäller och
 // det var mynt till en avdelning, kassa, anställd eller annat bygge som saknades, och Gemfickan när det var hyllorna
 // (gem ger Expressleveransen i lagret) eller när Startkorgen inte gäller.
@@ -206,7 +208,9 @@ kvittoHandelser({
     if (['kop', 'bygg', 'folk', 'mal', 'lager'].includes(namn)) setTimeout(erbjudanden, 60);
   },
   fyll: (d) => fyllPa(d, 'lager'),
-  fyllAlla: () => { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas('hylla'); },
+  fyllAlla: () => fyllAlla(),
+  // m15: «Hämta och fyll alla hyllor» i Medan du var borta (mynten är redan räknade i bortaRakna)
+  bortaFyll: () => { st8('borta_fyll'); stang(); fyllAlla(); },
   snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },
   skylt: () => { if (S.gem < GEM_SKYLT) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SKYLT; S.skylt = Date.now() + SKYLT_SEK * 1000; spara(true); ljud.spela('hurra'); st8('gem_skylt'); stang(); lapp(T(['Sale sign is up: twice as many customers!', 'Reaskylten sitter uppe: dubbelt så många kunder!']), F.gul0); },
   byggKassa: () => { if (byggKassa()) { ljud.spela('bygg'); st8('kassa_' + B().kassor); lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], B().kassor), F.gul0); } else saknas(); },

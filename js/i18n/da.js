@@ -317,4 +317,5 @@ export default {
   "Your first customer is on the way to the till!": "Din første kunde er på vej til kassen!",
   "CLOSED": "LUKKET",
   "Closed! Serve the last customers.": "Lukket! Tag betaling fra de sidste.",
+  "Collect and fill all shelves · {0}": "Hent og fyld alle hylder · {0}",
 };

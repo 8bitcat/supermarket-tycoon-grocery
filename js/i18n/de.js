@@ -317,4 +317,5 @@ export default {
   "Your first customer is on the way to the till!": "Deine erste Kundin ist auf dem Weg zur Kasse!",
   "CLOSED": "GESCHLOSSEN",
   "Closed! Serve the last customers.": "Geschlossen! Kassiere die Letzten ab.",
+  "Collect and fill all shelves · {0}": "Abholen, alle Regale füllen · {0}",
 };

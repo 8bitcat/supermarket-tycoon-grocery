@@ -317,4 +317,5 @@ export default {
   "Your first customer is on the way to the till!": "Ensimmäinen asiakkaasi on matkalla kassalle!",
   "CLOSED": "SULJETTU",
   "Closed! Serve the last customers.": "Suljettu! Ota maksu viimeisiltä.",
+  "Collect and fill all shelves · {0}": "Nouda ja täytä hyllyt · {0}",
 };

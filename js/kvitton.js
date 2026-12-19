@@ -327,7 +327,11 @@ const RUTOR = {
       if (d.kedja) y += textblock(T(['Your other shops earned {0} coins.', 'Dina andra butiker tjänade {0} mynt.'], tal(d.kedja)), r.ix, y, r.iw, { f: F.gron3, lh: 10 }) + 4;
       if (d.summa && !d.olle) y += textblock(T(['Only what stood on the shelves was sold. Olle refills them while you are away.', 'Bara det som stod på hyllorna såldes. Olle fyller på medan du är borta.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
       y += textblock(T(['The shop sells for at most {0} hours.', 'Butiken säljer i högst {0} timmar.'], BORTA_MAX_H), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
-      tangent('borta_ok', r.ix, y + 2, r.iw, 20, T(['Collect {0}', 'Hämta {0}'], tal(d.summa + d.kedja)), () => stang(), { farg: 'gron', ikon: R.ikon('mynt') }); y += 26;
+      // m15: det som såldes togs från hyllorna, så en knapp hämtar mynten och fyller alla hyllor direkt (samma pris och
+      // logik som «Fyll alla hyllor» i Lagret). Den vanliga «Hämta» står kvar under, som grå knapp.
+      const fyll = AVD_ORDNING.filter((a) => avdOppen(a)).reduce((s, a) => s + fyllKost(a), 0);
+      if (fyll > 0) { tangent('borta_fyll', r.ix, y + 2, r.iw, 20, T(['Collect and fill all shelves · {0}', 'Hämta och fyll alla hyllor · {0}'], tal(fyll)), () => H.bortaFyll(), { farg: 'gron', ikon: R.ikon('hylla') }); y += 24; }
+      tangent('borta_ok', r.ix, y + 2, r.iw, 20, T(['Collect {0}', 'Hämta {0}'], tal(d.summa + d.kedja)), () => stang(), { farg: fyll > 0 ? 'gradde' : 'gron', ikon: R.ikon('mynt') }); y += 26;
       return y - y0;
     });
   },

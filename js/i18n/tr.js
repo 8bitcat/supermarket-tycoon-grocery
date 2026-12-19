@@ -317,4 +317,5 @@ export default {
   "Your first customer is on the way to the till!": "İlk müşterin kasaya doğru geliyor!",
   "CLOSED": "KAPALI",
   "Closed! Serve the last customers.": "Kapandı! Son müşterilerden ödeme al.",
+  "Collect and fill all shelves · {0}": "Al ve tüm rafları doldur · {0}",
 };
