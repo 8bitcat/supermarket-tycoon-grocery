@@ -178,14 +178,17 @@ export function vagg(w, typ) {
   });
 }
 // fönstret i väggen (himmel och en bit av gatan). fas 0 = dag, 1 = kväll (solnedgång efter 18), 2 = stängt (natt)
-export function fonster(fas = 0) {
-  return cache('fonster:' + fas, 26, 16, (P) => {
-    const him = [[0x6cc4e4, 0xa8e4f0], [0xf08a3c, 0xffbc8c], [0x284a88, 0x3d6cb8]][fas], mark = [0xa8d65a, 0x86c04a, 0x386c2e][fas];
+// sno = julpyntet (s8): snö på marken och taken (scen.js låter flingorna falla)
+export function fonster(fas = 0, sno = false) {
+  return cache('fonster:' + fas + (sno ? 's' : ''), 26, 16, (P) => {
+    const him = [[0x6cc4e4, 0xa8e4f0], [0xf08a3c, 0xffbc8c], [0x284a88, 0x3d6cb8]][fas], mark = sno ? [0xfff8ec, 0xf0e4cc, 0xb8c8d8][fas] : [0xa8d65a, 0x86c04a, 0x386c2e][fas];
     P.rect(0, 0, 26, 16, 0x7c4a2a); P.rect(2, 2, 22, 7, him[0]); P.rect(2, 7, 22, 2, him[1]); P.rect(2, 9, 22, 5, mark);
+    if (sno) for (let x = 3; x < 24; x += 4) P.px(x, 13, fas === 2 ? 0x8cb0c0 : 0xd8d0c0);
     if (fas === 1) { P.rect(18, 6, 4, 2, 0xfff0a0); P.rect(19, 5, 2, 1, 0xfff0a0); }
     if (fas === 2) { P.px(5, 3, 0xfff8ec); P.px(9, 5, 0xfff0a0); P.px(20, 3, 0xfff8ec); }
     const hus = fas === 2 ? [0x8c2636, 0x56321e, 0xa07c48, 0x364e68] : [0xe8705a, 0xa03a32, 0xf2dca0, 0x4e6e86];
     P.rect(4, 6, 6, 4, hus[0]); P.rect(4, 5, 6, 1, hus[1]); P.rect(15, 5, 7, 5, hus[2]); P.rect(15, 4, 7, 1, hus[3]);
+    if (sno) { const s = fas === 2 ? 0xb8c8d8 : 0xfff8ec; P.rect(4, 5, 6, 1, s); P.rect(15, 4, 7, 1, s); }
     // på natten lyser fönstren i husen på gatan
     if (fas === 2) { P.px(6, 7, 0xf6d050); P.px(17, 6, 0xf6d050); P.px(20, 7, 0xf6d050); }
     P.rect(12, 2, 2, 12, 0x7c4a2a); P.rect(2, 7, 22, 1, 0x7c4a2a); P.rect(3, 3, 3, 1, fas === 2 ? 0x6a8ea4 : 0xfff8ec); P.rect(0, 0, 26, 1, 0xc98e52);
@@ -283,6 +286,26 @@ export function storLock() {
 }
 export function gavolada() {
   return cache('gavolada', 12, 11, (P) => { P.rect(0, 2, 12, 9, 0xc98e52); P.rect(0, 2, 12, 2, 0xe8b878); P.rect(5, 2, 2, 9, 0xe8604c); P.rect(0, 5, 12, 2, 0xe8604c); P.rect(3, 0, 3, 2, 0xe8604c); P.rect(7, 0, 3, 2, 0xe8604c); P.kontur(); });
+}
+
+// ---------- s8: julpyntet ----------
+// en girland längs hyllans överkant (w × 6 med kontur): granris i tre gröna toner som hänger i bågar om 12, med röda
+// och gula kulor där bågarna hänger lägst och en liten rosett vid varje fäste
+export function girland(w) {
+  return cache('girland:' + w, w, 7, (P) => {
+    const n = Math.max(2, Math.round((w - 2) / 12)), steg = (w - 2) / n;
+    for (let i = 0; i < n; i++) {
+      const x0 = 1 + Math.round(i * steg), x1 = 1 + Math.round((i + 1) * steg);
+      for (let x = x0; x < x1; x++) {
+        const u = (x - x0) / Math.max(1, x1 - x0 - 1), dy = Math.round(Math.sin(u * Math.PI) * 2);
+        P.px(x, 1 + dy, 0x86c04a); P.px(x, 2 + dy, 0x67a63e); P.px(x, 3 + dy, (x + i) % 3 ? 0x67a63e : 0x386c2e);
+      }
+      const mx = Math.round((x0 + x1) / 2), kula = i % 2 ? [0xf6d050, 0xfff0a0, 0xa87020] : [0xe8604c, 0xff9a84, 0xa03a32];
+      P.rect(mx - 1, 4, 2, 2, kula[0]); P.px(mx - 1, 4, kula[1]); P.px(mx, 5, kula[2]);
+      P.px(x0, 0, 0xe8604c); P.px(x0 + 1, 0, 0xe8604c); P.px(x0, 1, 0xc23e3a);
+    }
+    P.kontur();
+  });
 }
 
 // ---------- s1: veckans stånd ----------

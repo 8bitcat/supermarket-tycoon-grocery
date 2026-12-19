@@ -41,6 +41,9 @@ export function markeraDag() {
   spara();
 }
 export const speldagar = () => S.dagar.length;
+// s8: julpynt från 1 till och med 26 december (enhetens datum). ?jul=1 / ?jul=0 tvingar på eller av i proven.
+const JUL_TVING = /[?&]jul=([01])/.exec(location.search)?.[1];
+export const julPynt = (t = Date.now()) => (JUL_TVING ? JUL_TVING === '1' : new Date(t).getMonth() === 11 && new Date(t).getDate() <= 26);
 export function veckaNu(t = Date.now()) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return idag(d.getTime()); }
 // svit: en missad dag förlåts (förlåtande streak)
 export function svitNu() { if (!S.svit.sista) return 0; return dagNr(idag()) - dagNr(S.svit.sista) <= 2 ? S.svit.n : 0; }

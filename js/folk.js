@@ -83,6 +83,25 @@ export function figur(u, rikt = 0, steg = 0) {
   minne.set(k, b);
   return b;
 }
+// s8: tomteluvan i december (ritas ovanpå figuren av scen.js, eftersom toppen sticker upp ovanför figurens bild).
+// 14 × 10 med kontur: vit kant över pannan, röd luva som böjer sig bakåt och en vit tofs. spegel = vänd åt höger.
+const luvMinne = new Map();
+export function luva(spegel = false) {
+  let b = luvMinne.get(spegel);
+  if (b) return b;
+  const P = window.ARK.Pix(14, 10), R0 = 0xff9a84, R1 = 0xe8604c, R2 = 0xa03a32;
+  P.rect(8, 2, 2, 1, R1); P.rect(6, 3, 4, 1, R1); P.rect(3, 4, 6, 1, R1); P.rect(2, 5, 8, 1, R1);
+  P.px(6, 3, R0); P.px(3, 4, R0); P.px(4, 4, R0); P.px(2, 5, R0); P.px(9, 3, R2); P.px(8, 4, R2); P.px(9, 5, R2);
+  P.rect(10, 1, 2, 2, 0xfff8ec); P.px(11, 2, 0xd8c8ac);
+  P.rect(1, 6, 10, 1, 0xfff8ec); P.rect(1, 7, 10, 1, 0xf0e4cc); P.px(10, 7, 0xd8c8ac);
+  P.kontur();
+  b = P.canvas();
+  if (spegel) { const s = document.createElement('canvas'); s.width = b.width; s.height = b.height; const g = s.getContext('2d'); g.translate(b.width, 0); g.scale(-1, 1); g.drawImage(b, 0, 0); b = s; }
+  luvMinne.set(spegel, b);
+  return b;
+}
+// var luvan ritas i förhållande till figurens övre vänstra hörn (huvudets översta rad följer gungningen i steget)
+export const luvaY = (u, steg) => (u.barn ? 7 : 2) + (steg % 2 === 1 ? 1 : 0) - 7;
 // riktning 3 ritas spegelvänd: figur() vänder den själv, så att anroparen bara ger riktningen
 export const FIGUR_W = 16, FIGUR_H = 25;
 // varukorgen kunden bär (fylls med en prick per vara)
