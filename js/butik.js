@@ -14,6 +14,7 @@ export const SIM = {
 let H = {};
 export const simHandelser = (h) => { H = h; };
 const GA = 26;           // bildpunkter per sekund
+export const PRAT_SEK = 2.5; // så länge en stamkunds pratbubbla syns (förut 4,5 s)
 let nastaId = 1;
 
 // ---------- kunderna ----------
@@ -183,7 +184,7 @@ export function uppdatera(dt) {
   }
   // kunderna
   for (const k of SIM.kunder) {
-    if (k.bubbla) { k.bubbla.t += dt; if (k.bubbla.t > (k.bubbla.typ === 'prat' ? 4.5 : 1.4)) k.bubbla = null; }
+    if (k.bubbla) { k.bubbla.t += dt; if (k.bubbla.t > (k.bubbla.typ === 'prat' ? PRAT_SEK : 1.4)) k.bubbla = null; }
     if (k.fas === 'in') { if (rorelse(k, dt, GA)) nastaMal(k); continue; }
     if (k.fas === 'handla') {
       if (rorelse(k, dt, GA)) { k.fas = 'plocka'; k.plock = PLOCK_SEK; k.rikt = 1; }
@@ -193,6 +194,7 @@ export function uppdatera(dt) {
       if (SIM.paus && SIM.guideKund !== k) continue;
       k.plock -= dt;
       if (k.plock > 0) continue;
+      if (k.pratar) { k.pratar = false; nastaMal(k); continue; }
       const d = k.lista.shift(), h = B().avd[d];
       if (h && h.lager > 0) {
         const gml = gammal(d);
@@ -201,7 +203,8 @@ export function uppdatera(dt) {
         if (gml) { k.ledsen++; k.bubbla = { typ: 'fy', t: 0 }; H.gammalt?.(k, d); }
         H.plockat?.(k, d);
       } else { k.ledsen++; k.bubbla = { typ: 'tom', t: 0 }; H.tom?.(k, d); }
-      if (k.stam >= 0 && !k.pratat) { k.pratat = true; k.bubbla = { typ: 'prat', t: 0 }; H.stam?.(k); }
+      // a4: stamkunden stannar vid hyllan medan hon pratar, så att bubblan står still där den inte täcker något
+      if (k.stam >= 0 && !k.pratat) { k.pratat = true; k.bubbla = { typ: 'prat', t: 0 }; k.pratPos = null; H.stam?.(k); k.pratar = true; k.plock = PRAT_SEK; continue; }
       nastaMal(k);
       continue;
     }

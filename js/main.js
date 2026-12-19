@@ -83,7 +83,8 @@ simHandelser({
   },
   tom: (k, d) => { ljud.spela('tom'); st8('hylla_tom'); lapp(T(['The {0} shelf is empty! Tap it to refill.', 'Hyllan med {0} är tom! Tryck på den och fyll på.'], T(AVD[d].namn).toLowerCase()), F.ora0 || F.gul0, { nyckel: 'tom' }); },
   gammalt: (k, d) => { lapp(T(['Old {0}! Tap the shelf to swap in fresh goods.', 'Gammal {0}! Tryck på hyllan och byt till färska varor.'], T(AVD[d].namn).toLowerCase()), F.gul0, { nyckel: 'gml', var: 20000 }); },
-  stam: (k) => { const s = Math.random() < 0.35 && nastaAvd() && ONSKAN[nastaAvd()] ? ONSKAN[nastaAvd()] : SKVALLER[Math.floor(Math.random() * SKVALLER.length)]; k.prat = T(s); st8('stamkund'); },
+  // a4: stamkunden önskar bara en avdelning som spelaren kan bygga nu eller snart (högst en nivå kvar), annars skvaller
+  stam: (k) => { const d = nastaAvd(), kan = d && ONSKAN[d] && B().niva + 1 >= AVD[d].niva; const s = Math.random() < 0.35 && kan ? ONSKAN[d] : SKVALLER[Math.floor(Math.random() * SKVALLER.length)]; k.prat = T(s); st8('stamkund'); },
   fyllt: (d) => { uppdragSteg('fyll', 1); flygLada(d); ljud.spela('fyll', { vol: 0.5 }); },
   dorr: () => ljud.spela('dorr', { vol: 0.5 }),
   framme: () => {},

@@ -34,6 +34,24 @@ await pg.waitForFunction(() => !!window.__S && !!window.__yta?.('nav_kop'), null
 await pg.evaluate(async () => { const m = await import('/js/spar.js'); m.oppnaAvd().forEach((d, i) => { m.B().avd[d].lager = Math.max(1, m.kap(d) - (i % 3)); }); window.__stang(); window.__stang(); window.__stang(); });
 console.log('plan', JSON.stringify(await pg.evaluate(() => ({ b: window.__Y.b, h: window.__Y.h, korr: window.__L.korr, kassaY: window.__L.kassaY, rad: window.__L.rad, rad3: window.__L.plats.deli.y + 30, sw: window.__L.sw }))));
 // många kunder snabbt, så att köerna blir fulla
+// UT = 'prat': stamkunder vid hyllor på alla rader, en bild per pratbubbla och vilka önskningar de sa (a4)
+if (UT === 'prat') {
+  if (process.env.NIVA) await pg.evaluate(async (n) => { const m = await import('/js/spar.js'); m.B().niva = n; }, +process.env.NIVA);
+  // ONSKA=1: slumpen ger alltid önskan när den är tillåten (så att provet visar vad stamkunderna får önska)
+  if (process.env.ONSKA) await pg.evaluate(() => { const r = Math.random; Math.random = () => (new Error().stack.includes('stam') ? 0.1 : r()); });
+  await pg.evaluate(() => { window.__prat = []; let i = 0; const avd = ['frukt', 'kott', 'kaffe', 'deli', 'brod', 'godis', 'halsa', 'mejeri'];
+    window.__pi = setInterval(() => { if (i < 16) { const k = window.__nyKund({ stam: i % 8, lista: [avd[i % 8]], n: 1 }); k.fart = 2; i++; } }, 1500);
+    setInterval(() => { for (const k of window.__SIM.kunder) if (k.prat && !k.__sedd) { k.__sedd = true; window.__prat.push(k.prat); } }, 100); });
+  let n = 0;
+  for (let i = 0; i < 70 && n < 6; i++) {
+    await pg.waitForTimeout(500);
+    const pos = await pg.evaluate(() => { const k = window.__SIM.kunder.find((k) => k.bubbla?.typ === 'prat' && k.pratPos && !k.__bild); if (!k) return null; k.__bild = true; return { ...k.pratPos, poang: k.pratPos.poang, rad: Math.round((k.y - window.__L.radY0) / window.__L.rad) }; });
+    if (pos) { n++; console.log('bubbla', JSON.stringify(pos)); await pg.screenshot({ path: `${ROOT}prat-${SCEN}-${W}-${n}.png` }); }
+  }
+  console.log('sagt:', JSON.stringify(await pg.evaluate(() => window.__prat)));
+  console.log(fel.join('\n') || 'inga fel');
+  await br.close(); srv.close(); process.exit(0);
+}
 // UT = 'ko…': många kunder snabbt med samma lista (fulla köer); annars vanliga kunder lite tätare än i spelet
 await pg.evaluate((ko) => {
   window.__ko = ko ? setInterval(() => { if (window.__SIM.kunder.length < 22) { const k = window.__nyKund({ lista: ['frukt', 'brod', 'mejeri'], n: 3 }); k.fart = 2.5; } }, 350)

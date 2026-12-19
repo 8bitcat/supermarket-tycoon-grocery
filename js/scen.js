@@ -3,7 +3,7 @@
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
 import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
-import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, STAM, FOLK, KAMPANJ_F } from './data.js';
+import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX } from './butik.js';
@@ -223,16 +223,46 @@ function ritaFasad(t, H) {
     yta('gava', g.x - 4, g.y - 6, g.w + 8, g.h + 10, () => H.gava());
   }
 }
-// skvallerbubblan med text över en stamkund (ritas sist, ovanpå allt)
+// a4: skvallerbubblan över en stamkund (ritas sist, ovanpå allt). Den har ingen namnrad och är bara så bred att
+// texten ryms på två rader, syns i 2,5 s (förut 4,5) och läggs där den inte täcker någon hyllas prislapp eller de
+// översta hyllorna: ovanför huvudet så nära kunden som möjligt, annars under fötterna. Två rader (23 bildpunkter) ryms
+// alltid mellan två hyllraders lappar. Kunden står still medan hon pratar (butik.js), så platsen räknas ut en gång.
+function pratPlats(k, w, h) {
+  const forbjudet = [];
+  for (const d of AVD_ORDNING) {
+    const p = L.plats[d];
+    if (avdOppen(d) && p.lappX != null) forbjudet.push({ x: p.lappX - 1, y: p.y + R.HYLLA_H - 7, w: p.x + p.w - p.lappX, h: 10 });
+    if (p.y === L.radY0) forbjudet.push({ x: p.x, y: p.y, w: p.w, h: R.HYLLA_H });
+  }
+  const tacker = (x, y) => forbjudet.reduce((s, r) => s + Math.max(0, Math.min(x + w, r.x + r.w) - Math.max(x, r.x)) * Math.max(0, Math.min(y + h, r.y + r.h) - Math.max(y, r.y)), 0);
+  const kx = Math.round(k.x), x0 = Math.max(4, kx - w + 6), x1 = Math.max(x0, Math.min(L.w - w - 4, kx - 6));
+  let bast = null;
+  for (const [y, ovan] of [[Math.round(k.y - 24 - h), 1], [Math.round(k.y + 3), 0]]) {
+    if (y < L.top + 2 || y + h > L.dorrY) continue;
+    for (let x = x0; x <= x1; x += 2) {
+      const poang = tacker(x, y) * 1000 + Math.abs(x + w / 2 - kx) + (ovan ? 0 : 60);
+      if (!bast || poang < bast.poang) bast = { x, y, ovan, poang };
+    }
+  }
+  return bast || { x: Math.max(4, Math.min(L.w - w - 4, kx - w / 2)), y: Math.max(L.top + 2, Math.round(k.y - 24 - h)), ovan: 1, poang: -1 };
+}
 export function ritaPrat(t) {
   for (const k of SIM.kunder) {
     if (k.bubbla?.typ !== 'prat' || !k.prat) continue;
-    const max = Math.min(L.w - 20, 150), rader = radbrytPrat(k.prat, max - 8), w = Math.max(...rader.map((r) => bredden(r))) + 10, h = rader.length * 10 + 15;
-    const x = Math.max(4, Math.min(L.w - w - 4, Math.round(k.x - w / 2))), y = Math.max(L.top + 2, Math.round(k.y - 26 - h));
+    // så smal som möjligt med högst två rader (tre bara om texten inte ryms på två över hela butiken)
+    if (k.pratRader?.s !== k.prat) {
+      let rader = null;
+      for (let w = 64; w <= L.w - 12; w += 4) { rader = radbrytPrat(k.prat, w - 8); if (rader.length <= 2) break; }
+      k.pratRader = { s: k.prat, rader };
+    }
+    const rader = k.pratRader.rader, w = Math.max(...rader.map((r) => bredden(r))) + 9, h = rader.length * 10 + 3;
+    // platsen räknas om bara när bubblan är ny eller kunden har flyttat sig (hon står still medan hon pratar)
+    if (!k.pratPos || Math.abs(k.pratPos.kx - k.x) > 1 || Math.abs(k.pratPos.ky - k.y) > 1) k.pratPos = { ...pratPlats(k, w, h), kx: k.x, ky: k.y };
+    const { x, y, ovan } = k.pratPos, sx = Math.max(x + 3, Math.min(x + w - 5, Math.round(k.x) - 1));
     fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, F.blek);
-    fyll(Math.round(k.x) - 1, y + h, 3, 2, F.kant);
-    skriv(STAM[k.stam].namn, x + 5, y + 3, { f: F.rod2 });
-    rader.forEach((r, i) => skriv(r, x + 5, y + 13 + i * 10, { f: F.text }));
+    if (ovan) { fyll(sx, y + h, 3, 1, F.kant); fyll(sx + 1, y + h + 1, 1, 1, F.kant); fyll(sx + 1, y + h - 1, 1, 1, F.blek); }
+    else { fyll(sx, y - 1, 3, 1, F.kant); fyll(sx + 1, y - 2, 1, 1, F.kant); fyll(sx + 1, y, 1, 1, F.blek); }
+    rader.forEach((r, i) => skriv(r, x + 5, y + 2 + i * 10, { f: F.text }));
   }
 }
 function radbrytPrat(s, max) {
