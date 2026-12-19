@@ -1,7 +1,7 @@
 // Supermarket Tycoon – ritar butiken: golvet, väggen (fönster, klocka, anslagstavla, lagerdörr, kampanjskylt),
 // hyllorna med sina varor, byggplatsen, kassabanorna med personalen, kunderna med korgar och pratbubblor, entrén.
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
-import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, markskugga, prislapp, lampa, yta } from './yta.js';
+import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
 import { T, mynt as tal, langTid } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, STAM, FOLK } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva } from './spar.js';
@@ -42,7 +42,13 @@ export function ritaButik(t, H) {
       lista.push({ y: k.y + k.h - 2, f: () => ritaKassa(i, k, oppen, sjalv, vem[i], t, H) });
       if (vem[i] && !sjalv) lista.push({ y: k.betalY + 1, f: () => { const u = kassorska(vem[i]); markskugga(k.x + k.w + 6, k.betalY + 1, 4); rita(figur(u, 2, Math.floor(t * 2) % 2 && SIM.ko[i][0]?.framme ? 2 : 0), k.x + k.w - 2, k.betalY - 23); } });
     } else if (i === vem.length && i < 3) {
-      lista.push({ y: k.y, f: () => { rita(R.tomBana(), k.x, k.y); genom(0.6, () => rita(R.ikon('las'), k.x + 2, k.y + 11)); yta('ny_kassa', k.x - 2, k.y, k.w + 4, k.h, () => H.nyKassa()); } });
+      // nästa kassa: en egen låsknapp på 22 × 22 bildpunkter (44 pt) mitt i den tomma banan, som inte når in i kassan bredvid
+      lista.push({ y: k.y, f: () => {
+        rita(R.tomBana(), k.x, k.y);
+        const bx = k.x - 9, by = k.y + Math.round((k.h - LAS_K) / 2);
+        skriv('+' + (B().kassor + 1), bx + LAS_K / 2, k.y - 8, { mitt: true, f: F.papp2, sk: F.kant });
+        tangent('ny_kassa', bx, by, LAS_K, LAS_K, '', () => H.nyKassa(), { farg: 'gradde', ikon: R.ikon('las') });
+      } });
     }
   });
   // folk
@@ -135,23 +141,30 @@ function ritaLast(d, p, t, H) {
 function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
   markskugga(k.x + k.w / 2, k.y + k.h - 1, 8);
   rita(R.kassaBana(oppen, sjalv), k.x, k.y);
-  skriv(String(i + 1), k.x + 12, k.y - 8, { mitt: true, f: F.blek, sk: F.kant });
-  if (!oppen) { rita(R.stangtSkylt(), k.x + 3, k.y + 4); }
   const kund = kundVidKassa(i);
+  // kassans nummer, utom när «Tryck!» sitter på samma plats
+  if (!kund || vem || sjalv) skriv(String(i + 1), k.x + 12, k.y - 8, { mitt: true, f: F.blek, sk: F.kant });
+  if (!oppen) { rita(R.stangtSkylt(), k.x + 3, k.y + 4); }
+  let lys = null;
   if (kund) {
     // varorna på bandet och en röd scannerblink
     const kvar = kund.korg.length - kund.skannade;
     for (let j = 0; j < Math.min(kvar, 4); j++) rita(R.vara(kund.korg[kund.skannade + j].d, j), k.x + 3, k.y + 3 + j * 5);
     if (SIM.blink?.[i] && t - SIM.blink[i] < 0.12) fyll(k.x + 2, k.y + 21, 8, 1, F.rod);
-    // spelarens kassa utan kassörska: tryck för att scanna
+    // spelarens kassa utan kassörska: «Tryck!» ovanför kassan, inne i kassans tryckyta (och i guidens upplysta ruta)
     if (!vem && !sjalv) {
-      const b = Math.floor(t * 3) % 2, s = T(['Tap!', 'Tryck!']), w = bredden(s) + 8;
-      fyll(k.x + k.w + 2, k.y + 6 - b, w, 11, F.kant); fyll(k.x + k.w + 3, k.y + 7 - b, w - 2, 9, F.gul);
-      skriv(s, k.x + k.w + 6, k.y + 8 - b, { f: F.text });
+      const b = Math.floor(t * 3) % 2, s = T(['Tap!', 'Tryck!']), w = bredden(s) + 6, mx = k.x + 3;
+      const lx = Math.max(2, Math.round(mx - w / 2)), ly = k.y - 19 - b;
+      fyll(lx, ly, w, 11, F.kant); fyll(lx + 1, ly + 1, w - 2, 9, F.gul); fyll(lx + 1, ly + 1, w - 2, 1, F.gul0);
+      fyll(mx - 2, ly + 11, 4, 1, F.kant); fyll(mx - 1, ly + 12, 2, 1, F.kant); fyll(mx - 1, ly + 10, 2, 1, F.gul);
+      skriv(s, lx + 3, ly + 2, { f: F.text });
+      lys = { x: lx, y: ly, w, h: 13 };
     }
   }
-  yta('kassa_' + i, k.x - 12, k.y - 4, k.w + 26, k.h + 8, () => H.kassa(i), { ljud: null });
+  // tryckytan täcker banan (där kunden står), disken och lappen ovanför; kassorna står 32 isär och ytorna är 30 + 2 i marginal
+  yta('kassa_' + i, k.x - 12, k.y - 20, KASSA_YTA, k.h + 24, () => H.kassa(i), { ljud: null, marg: 1, lys });
 }
+const KASSA_YTA = 30, LAS_K = 22;
 function ritaKund(k, t) {
   const st = k.fas === 'plocka' || (k.fas === 'ko' && !k.vag.length) ? 0 : Math.floor(k.t) % 4;
   markskugga(k.x, k.y, 4);

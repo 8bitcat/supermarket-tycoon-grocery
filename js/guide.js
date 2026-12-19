@@ -35,7 +35,13 @@ export function ritaGuide(t) {
   if (H.redo && !H.redo(s.id)) return;
   const mal = nyaYtorMed(s.mal).at(-1);
   // tona ner allt utom målet
-  const m = mal ? { x: Math.round(mal.x) - 2, y: Math.round(mal.y) - 2, w: Math.round(mal.w) + 4, h: Math.round(mal.h) + 4 } : null;
+  let m = null;
+  if (mal) {
+    // ytan och det som hör till den (t.ex. «Tryck!» ovanför kassan) lyses upp tillsammans
+    let x0 = mal.x, y0 = mal.y, x1 = mal.x + mal.w, y1 = mal.y + mal.h;
+    if (mal.lys) { x0 = Math.min(x0, mal.lys.x); y0 = Math.min(y0, mal.lys.y); x1 = Math.max(x1, mal.lys.x + mal.lys.w); y1 = Math.max(y1, mal.lys.y + mal.lys.h); }
+    m = { x: Math.round(x0) - 2, y: Math.round(y0) - 2, w: Math.round(x1 - x0) + 4, h: Math.round(y1 - y0) + 4 };
+  }
   genom(0.55, () => {
     if (!m) { fyll(0, 0, Y.b, Y.h, '#140c0a'); return; }
     fyll(0, 0, Y.b, m.y, '#140c0a'); fyll(0, m.y + m.h, Y.b, Y.h - m.y - m.h, '#140c0a');
