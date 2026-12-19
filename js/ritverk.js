@@ -277,6 +277,7 @@ const IKON = {
   kryss: ['r.....r', '.r...r.', '..r.r..', '...r...', '..r.r..', '.r...r.', 'r.....r'],
   klocka: ['..WWW...', '.WwwwW..', 'WwwkwwW.', 'WwwkkwW.', 'WwwwwwW.', '.WwwwW..', '..WWW...'],
   vagn: ['k.......', '.kssssss', '.ksSsSss', '.kssssss', '..ssssss', '..k...k.', '..k...k.'],
+  guldvagn: ['J.......', '.JYYyyyy', '.JyYyYyj', '.Jyyyyyj', '..yjjjjj', '..k...k.', '..k...k.'],
   skylt: ['bbbbbbbb', 'bYyyyyyb', 'byrrrryb', 'byyyyyyb', 'bbbbbbbb', '...nn...', '...nn...'],
   hylla: ['bbbbbbbb', 'brgyruyb', 'bbbbbbbb', 'byrugryb', 'bbbbbbbb', 'n......n'],
   kyl: ['.U..U..U', '..U.U.U.', '...UUU..', 'UUUUUUUU', '...UUU..', '..U.U.U.', '.U..U..U'],

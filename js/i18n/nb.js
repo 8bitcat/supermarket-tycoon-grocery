@@ -298,4 +298,8 @@ export default {
   "{0} coins each": "{0} mynter/stk",
   "Fill all now · {0}": "Fyll alt nå · {0}",
   "One-time · {0} left": "Én gang · {0} igjen",
+  "coins": "mynter",
+  "gems": "edelstener",
+  "item per customer": "vare per kunde",
+  "Golden Cart: forever, in every shop.": "Den gyldne vognen: for alltid, i alle butikker.",
 };

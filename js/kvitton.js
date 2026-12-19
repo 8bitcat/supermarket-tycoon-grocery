@@ -92,6 +92,21 @@ function rad(r, y, o) {
   streck(r.ix, y + h + 1, r.iw);
   return h + 5;
 }
+// innehållet i ett paket som brickor bredvid varandra: [ikon, värde, etikett], och en rad under → höjden
+function brickor(r, y, lista, under) {
+  const n = lista.length, bw = Math.floor((r.iw - 4 * (n - 1)) / n);
+  const rader = lista.map(([, , s]) => radbryt(s, bw - 4)), bh = 28 + Math.max(...rader.map((l) => l.length)) * 10;
+  lista.forEach(([ik, v, s], i) => {
+    const x = r.ix + i * (bw + 4), ic = R.ikon(ik);
+    fyll(x, y, bw, bh, F.papp3); fyll(x + 1, y + 1, bw - 2, bh - 2, F.blek); fyll(x + 1, y + bh - 2, bw - 2, 1, F.papp2);
+    rita(ic, x + Math.round((bw - ic.width) / 2), y + 3);
+    skriv(v, x + bw / 2, y + 17, { mitt: true, f: F.rod2 });
+    rader[i].forEach((rr, j) => skriv(rr, x + bw / 2, y + 27 + j * 10, { mitt: true, f: F.text2 }));
+  });
+  let h = bh + 4;
+  if (under) h += textblock(under, r.ix, y + h, r.iw, { f: F.text, lh: 10 }) + 4;
+  return h;
+}
 function flikar(r, y, namn) {
   const w = Math.floor(r.iw / namn.length);
   namn.forEach((s, i) => tangent('flik_' + i, r.ix + i * w, y, w - 2, 18, kapa(s, w - 8), () => { D.flik = i; D.rull = 0; }, { farg: D.flik === i ? 'gul' : 'gradde', ljud: 'tap' }));
@@ -223,7 +238,7 @@ const RUTOR = {
         // hela namnet som titel, märket på en egen lapp; Startkorgen får röd lapp och röd knapp så länge erbjudandet gäller
         const p = KOP[k], har = ager(k), start = k === 'startkorg' && !har && H.startKvar?.() > 0;
         const lapp = start ? T(['One-time · {0} left', 'En gång · {0} kvar'], langTid(H.startKvar() / 1000)) : p.markning && !har ? T(p.markning) : null;
-        y += rad(r, y, { ikon: R.ikon(p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'vagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: start ? 'rod' : 'gul', text: T(p.text), id: 'kop_' + k,
+        y += rad(r, y, { ikon: R.ikon(p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'guldvagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: start ? 'rod' : 'gul', text: T(p.text), id: 'kop_' + k,
           knapp: har ? '✓' : H.pris?.(k) || p.usd, av: har, farg: start ? 'rod' : 'bla', gor: () => H.kop(k) });
       }
       tangent('aterstall', r.ix, y + 2, r.iw, 18, T(['Restore purchases', 'Återställ köp']), () => H.aterstall(), { farg: 'gradde' }); y += 24;
@@ -397,7 +412,10 @@ const RUTOR = {
     rullande(r, t, (y) => {
       const y0 = y;
       if (D.data.skal) y += textblock(D.data.skal, r.ix, y, r.iw, { f: F.rod2, lh: 10 }) + 4;
-      y += textblock(T(p.text), r.ix, y, r.iw, { f: F.text, lh: 10 }) + 4;
+      if (k === 'startkorg') y += brickor(r, y, [
+        ['mynt', tal(Math.round(5000 * BUTIKER[S.butik].f)), T(['coins', 'mynt'])], ['gem', '30', T(['gems', 'gem'])], ['guldvagn', '+1', T(['item per customer', 'vara per kund'])],
+      ], T(['Golden Cart: forever, in every shop.', 'Guldkundvagnen: för alltid, i alla butiker.']));
+      else y += textblock(T(p.text), r.ix, y, r.iw, { f: F.text, lh: 10 }) + 4;
       if (D.data.kvar) { const kv = D.data.kvar(); if (kv > 0) { skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], langTid(kv / 1000)), r.ix, y + 2, { f: F.text2 }); y += 14; } }
       tangent('erbj_kop', r.ix, y + 2, r.iw, 22, H.pris?.(k) || p.usd, () => H.kop(k), { farg: 'rod' }); y += 28;
       tangent('erbj_nej', r.ix, y, r.iw, 18, T(['No thanks', 'Nej tack']), () => stang(), { farg: 'gradde' }); y += 22;

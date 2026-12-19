@@ -298,4 +298,8 @@ export default {
   "{0} coins each": "{0} munten per stuk",
   "Fill all now · {0}": "Alles nu vullen · {0}",
   "One-time · {0} left": "Eenmalig · nog {0}",
+  "coins": "munten",
+  "gems": "edelstenen",
+  "item per customer": "artikel per klant",
+  "Golden Cart: forever, in every shop.": "Gouden Kar: voor altijd, in elke winkel.",
 };

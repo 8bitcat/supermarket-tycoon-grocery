@@ -298,4 +298,8 @@ export default {
   "{0} coins each": "{0} syiling sebiji",
   "Fill all now · {0}": "Isi semua sekarang · {0}",
   "One-time · {0} left": "Sekali · tinggal {0}",
+  "coins": "syiling",
+  "gems": "permata",
+  "item per customer": "barang setiap pelanggan",
+  "Golden Cart: forever, in every shop.": "Troli Emas: selamanya, di setiap kedai.",
 };

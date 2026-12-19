@@ -34,7 +34,8 @@ function valjLista(n) {
   return lista.sort((a, b) => L.plats[b].y - L.plats[a].y || L.plats[a].x - L.plats[b].x);
 }
 export function nyKund(o = {}) {
-  const max = 1 + Math.min(4, 1 + forb('vagn') + (ager('startkorg') ? 1 : 0)), n = o.n || 1 + Math.floor(Math.random() * max);
+  // guldvagnen (Startkorgen): varje kund köper en vara till, som köpet lovar (förut höjdes bara taket, och inte alls med Kundvagnar 3+)
+  const max = 1 + Math.min(4, 1 + forb('vagn')), n = o.n || 1 + Math.floor(Math.random() * max) + (ager('startkorg') ? 1 : 0);
   const stam = o.stam ?? -1;
   const u = stam >= 0 ? utseende(STAM[stam].seed, { gammal: !!STAM[stam].gammal, barn: !!STAM[stam].barn, lang: !!STAM[stam].lang, keps: !!STAM[stam].keps }) : utseende(Math.floor(Math.random() * 1e6));
   const k = {

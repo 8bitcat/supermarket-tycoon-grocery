@@ -298,4 +298,8 @@ export default {
   "{0} coins each": "{0} monete l’uno",
   "Fill all now · {0}": "Riempi tutto subito · {0}",
   "One-time · {0} left": "Una volta · ancora {0}",
+  "coins": "monete",
+  "gems": "gemme",
+  "item per customer": "articolo per cliente",
+  "Golden Cart: forever, in every shop.": "Carrello d’Oro: per sempre, in ogni negozio.",
 };

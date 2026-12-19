@@ -298,4 +298,8 @@ export default {
   "{0} coins each": "{0} monet/szt.",
   "Fill all now · {0}": "Uzupełnij wszystko teraz · {0}",
   "One-time · {0} left": "Tylko raz · zostało {0}",
+  "coins": "monet",
+  "gems": "klejnotów",
+  "item per customer": "towar na klienta",
+  "Golden Cart: forever, in every shop.": "Złoty Wózek: na zawsze, w każdym sklepie.",
 };

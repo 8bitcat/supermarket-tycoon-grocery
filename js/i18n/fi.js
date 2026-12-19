@@ -298,4 +298,8 @@ export default {
   "{0} coins each": "{0} kolikkoa/kpl",
   "Fill all now · {0}": "Täytä kaikki heti · {0}",
   "One-time · {0} left": "Kerran · {0} jäljellä",
+  "coins": "kolikkoa",
+  "gems": "jalokiveä",
+  "item per customer": "tuote per asiakas",
+  "Golden Cart: forever, in every shop.": "Kultakärryt: ikuisesti, joka kaupassa.",
 };
