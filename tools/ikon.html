@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
+<script src="../js/kit.js"></script>
+<script type="module">
+// Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
+// Drömgården-stilen: ikonen är 128×128 bildpunkter som förstoras ×8 (startbilden ×16) med heltal och utan utjämning.
+// Motivet: den röda pickupen, till vänster fortfarande lerig och till höger skinande ren, med skumbubblor över taket
+// mot himmelsblå strålar.
+import { bil } from '../js/bilar.js';
+function motiv() {
+  const N = 128, P = window.ARK.Pix(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - 64, dy = y - 70, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
+    const s = Math.floor((a + Math.PI) / (Math.PI / 9)) % 2 === 0;
+    let c = s ? 0x4fb3d9 : 0x2f80b0;
+    if (r < 52) c = s ? 0x7ccbe6 : 0x4fb3d9;
+    if (r < 34) c = s ? 0xc4ecf8 : 0x7ccbe6;
+    P.px(x, y, c);
+  }
+  // golvet: blanka kakelplattor och en vattenpöl
+  for (let y = 96; y < N; y++) for (let x = 0; x < N; x++) P.px(x, y, (y === 96) ? 0x5a3a2c : ((x >> 3) + (y >> 3)) % 2 ? 0xb08a72 : 0x9a7460);
+  for (let x = 14; x < 114; x++) for (let y = 99; y < 104; y++) if (Math.hypot((x - 64) / 50, (y - 101.5) / 2.6) < 1) P.px(x, y, (x + y) % 5 ? 0x7ccbe6 : 0xc4ecf8);
+  const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
+  g.drawImage(P.canvas(), 0, 0);
+  // pickupen, vänstra halvan lerig
+  const b = bil(0, 112), bx = Math.round(64 - b.w / 2), by = 99 - b.h;
+  const bc = document.createElement('canvas'); bc.width = b.w; bc.height = b.h; const gc = bc.getContext('2d');
+  gc.drawImage(b.c, 0, 0);
+  const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  // fläckig lera: mjukt brus i grovt rutnät, mer nedtill och längre åt vänster, aldrig på konturen
+  const brus = (x, y) => { const X = x / 6, Y = y / 6, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0;
+    const l = (a, c, t) => a + (c - a) * t; return l(l(hash(x0, y0), hash(x0 + 1, y0), fx), l(hash(x0, y0 + 1), hash(x0 + 1, y0 + 1), fx), fy); };
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+    const m = b.mask[y * b.w + x];
+    if (m !== 1 && m !== 3) continue;
+    const kvar = 1 - x / (b.w * 0.55);
+    if (kvar <= 0) continue;
+    const d = brus(x, y) * 0.9 + (y / b.h) * 0.45 + kvar * 0.35 + (hash(x, y) - 0.5) * 0.12;
+    if (d > 0.95) { gc.fillStyle = hash(x, y) < 0.3 ? '#6e4428' : '#8a5a34'; gc.fillRect(x, y, 1, 1); }
+  }
+  // markskugga och bilen
+  g.fillStyle = '#5a3a2c'; g.fillRect(bx + 6, 98, b.w - 12, 2);
+  g.drawImage(bc, bx, by);
+  // skumbubblor över den smutsiga halvan
+  const bubbla = (x, y, r) => {
+    for (let yy = -r - 1; yy <= r + 1; yy++) for (let xx = -r - 1; xx <= r + 1; xx++) {
+      const d = Math.hypot(xx, yy);
+      if (d <= r + 0.5) { g.fillStyle = d > r - 0.6 ? '#7ccbe6' : (xx < 0 && yy < 0 && d < r * 0.6 ? '#ffffff' : '#fff8ec'); g.fillRect(x + xx, y + yy, 1, 1); }
+    }
+  };
+  [[20, by + 6, 6], [31, by - 2, 8], [44, by + 2, 5], [12, by + 16, 4], [26, by + 14, 5], [40, by - 14, 4], [52, by - 6, 3], [18, by - 8, 3]].forEach(([x, y, r]) => bubbla(x, y, r));
+  // gnistor över den rena halvan
+  const gn = (x, y, s, f) => { g.fillStyle = f; g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); };
+  gn(92, by + 2, 4, '#fff8ec'); gn(108, by + 18, 3, '#fff0a0'); gn(80, by - 10, 2, '#fff8ec'); gn(114, by - 4, 2, '#fff8ec'); gn(100, by + 30, 2, '#fff0a0');
+  return k;
+}
+function upp(src, skala, W, H, bg) {
+  const k = document.createElement('canvas'); k.width = W; k.height = H; const c = k.getContext('2d');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+  const w = src.width * skala, h = src.height * skala;
+  c.drawImage(src, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h);
+  return k.toDataURL('image/png');
+}
+window.__ut = {
+  ikon: () => upp(motiv(), 8, 1024, 1024, '#2f80b0'),
+  splash: () => upp(motiv(), 16, 2732, 2732, '#2f80b0'),
+};
+</script></body></html>
