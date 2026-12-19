@@ -55,6 +55,25 @@ async function tryck(id) {
 }
 const stang = () => pg.evaluate(() => { for (let i = 0; i < 4; i++) window.__stang(); });
 await vanta(800);
+// node tools/kopprov.mjs lapp: lappen när mynten inte räcker (p2) — Gemfickan för hyllan, Startkorgen för bygge och personal
+if (process.argv[2] === 'lapp') {
+  await pg.evaluate(() => { const S = window.__S; S.mynt = 0; S.erbj.start = Date.now() - 3600e3; S.erbj.startSedd = true; });
+  await pg.evaluate(async () => { const m = await import('/js/spar.js'); m.B().avd.frukt.lager = 0; m.B().niva = 5; });
+  const lappen = () => pg.evaluate(() => window.__G.toast?.kop || null);
+  await tryck('hylla_frukt'); await vanta(300); console.log('hyllan:', await lappen()); await pg.screenshot({ path: 'shots/lapp-hylla.png' });
+  await pg.evaluate(() => { window.__G.toast = null; }); await vanta(500);
+  await tryck('nav_bygg'); await vanta(900); await tryck('bygg_frys'); await vanta(300); console.log('avdelningen:', await lappen()); await pg.screenshot({ path: 'shots/lapp-bygg.png' });
+  await stang(); await pg.evaluate(() => { window.__G.toast = null; }); await vanta(600);
+  await tryck('nav_folk'); await vanta(900); await tryck('folk_mira'); await vanta(300); console.log('anställd:', await lappen());
+  await stang(); await vanta(500); await tryck('lapp_kop'); await vanta(500);
+  await stang(); await pg.evaluate(() => { const S = window.__S; S.erbj.start = Date.now() - 100 * 3600e3; S.mynt = 0; window.__G.toast = null; }); await vanta(800);
+  await tryck('nav_bygg'); await vanta(900); await tryck('bygg_frys'); await vanta(300); console.log('avdelningen när Startkorgen är köpt och erbjudandet slut:', await lappen());
+  await stang();
+  await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await vanta(5000);
+  console.log('köp från lappen:', JSON.stringify(skickat.filter((h) => typeof h === 'object' && /^kop/.test(h.n)).map(({ t, ...r }) => r)));
+  console.log(fel.join('\n') || 'inga fel');
+  await br.close(); srv.close(); process.exit(0);
+}
 await tryck('nav_kop'); await vanta(900);
 for (const svar of ['cancel', 'pending', 'error', 'ok']) { await pg.evaluate((s) => { window.__kopSvar = s; }, svar); await tryck('kop_gemficka*'); await vanta(400); }
 await stang(); await vanta(300);

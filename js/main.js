@@ -121,12 +121,16 @@ function fyllPa(d, kalla = 'hylla') {
     return true;
   }
   if (n === 0) { if (kalla === 'hylla') lapp(T(['This shelf is already full.', 'Hyllan är redan full.']), F.blek, { nyckel: 'full', var: 3000 }); return false; }
-  saknas();
+  saknas('hylla');
   return false;
 }
-function saknas() {
+// p2: lappen när mynten inte räcker visar köpet som hjälper: Startkorgen (5 000 mynt) så länge erbjudandet gäller och
+// det var mynt till en avdelning, kassa, anställd eller annat bygge som saknades, och Gemfickan när det var hyllorna
+// (gem ger Expressleveransen i lagret) eller när Startkorgen inte gäller.
+function saknas(vad = 'mynt') {
   ljud.spela('varning'); skakaTangent(senasteYta()); st8('mynt_saknas');
-  lapp(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), F.gul0, { d: 4, kop: S.sessioner >= 2 && !guideAktiv() ? 'gemficka' : null });
+  const start = vad !== 'hylla' && startKvar() > 0 && !ager('startkorg');
+  lapp(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), F.gul0, { d: 4, kop: S.sessioner >= 2 && !guideAktiv() ? (start ? 'startkorg' : 'gemficka') : null });
 }
 const scenH = {
   hylla: (d) => fyllPa(d),
@@ -186,7 +190,7 @@ kvittoHandelser({
   },
   stangd: (namn) => { if (['kop', 'bygg', 'folk', 'mal', 'lager'].includes(namn)) setTimeout(erbjudanden, 60); },
   fyll: (d) => fyllPa(d, 'lager'),
-  fyllAlla: () => { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas(); },
+  fyllAlla: () => { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas('hylla'); },
   snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },
   skylt: () => { if (S.gem < GEM_SKYLT) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SKYLT; S.skylt = Date.now() + SKYLT_SEK * 1000; spara(true); ljud.spela('hurra'); st8('gem_skylt'); stang(); lapp(T(['Sale sign is up: twice as many customers!', 'Reaskylten sitter uppe: dubbelt så många kunder!']), F.gul0); },
   byggKassa: () => { if (byggKassa()) { ljud.spela('bygg'); st8('kassa_' + B().kassor); lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], B().kassor), F.gul0); } else saknas(); },
@@ -409,7 +413,8 @@ function ritaToast(nu) {
     const w = Math.min(Y.b - 16, 190), x = Math.round((Y.b - w) / 2), yy = bas - 46;
     fyll(x, yy, w, 44, F.kant); fyll(x + 1, yy + 1, w - 2, 42, F.mork2);
     skriv(kapa(tt.s, w - 10), Y.b / 2, yy + 6, { mitt: true, f: tt.f });
-    tangent('lapp_kop', x + 6, yy + 18, w - 12, 20, `${T(KOP[tt.kop].namn)} · ${priceText(tt.kop) || KOP[tt.kop].usd}`, () => { G.toast = null; kop(tt.kop, 'lapp'); }, { farg: 'bla', ikon: R.ikon('gem') });
+    const start = tt.kop === 'startkorg';
+    tangent('lapp_kop', x + 6, yy + 18, w - 12, 20, `${T(KOP[tt.kop].namn)} · ${priceText(tt.kop) || KOP[tt.kop].usd}`, () => { G.toast = null; kop(tt.kop, 'lapp'); }, { farg: start ? 'rod' : 'bla', ikon: R.ikon(start ? 'guldvagn' : 'gem') });
     return;
   }
   const rader = bredden(tt.s) + 16 > Y.b - 16 ? 2 : 1, w = Math.min(Y.b - 16, bredden(tt.s) + 16), x = Math.round((Y.b - w) / 2);
@@ -429,8 +434,10 @@ function ritaAllt(t, nu) {
   ritaMatare(t, matY);
   ritaNav(t, navY);
   ritaFlygMynt(t);
-  ritaToast(nu);
   ritaKvitto(t);
+  // p2: lappen ritas ovanpå rutorna, så att «Inte tillräckligt med mynt än» och köpet på den syns även när spelaren
+  // trycker i Bygg eller Folk (förut låg lappen bakom rutan)
+  ritaToast(nu);
   ritaGuide(t);
 }
 
