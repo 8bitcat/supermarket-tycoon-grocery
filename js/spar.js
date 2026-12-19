@@ -98,11 +98,14 @@ export function byggKoll() {
 export function byggNu(gem) { if (!B().bygge || S.gem < gem) return false; S.gem -= gem; B().bygge.klart = Date.now(); spara(true); return true; }
 
 // ---------- priser, hyllor, färskvaror ----------
+// veckans kampanj gäller en avdelning som butiken har (Frukt & grönt finns alltid). Julbordet kommer i december
+// först när delikatessen finns; annars blir det en vanlig kampanj.
 export function kampanj(t = Date.now()) {
   const d = new Date(t);
-  if (d.getMonth() === 11 && d.getDate() >= 10) return JUL;
-  const v = Math.floor(dagNr(veckaNu(t)) / 7);
-  return KAMPANJER[((v % KAMPANJER.length) + KAMPANJER.length) % KAMPANJER.length];
+  if (d.getMonth() === 11 && d.getDate() >= 10 && avdOppen(JUL.avd)) return JUL;
+  const v = Math.floor(dagNr(veckaNu(t)) / 7), har = KAMPANJER.filter((k) => avdOppen(k.avd));
+  const lista = har.length ? har : KAMPANJER;
+  return lista[((v % lista.length) + lista.length) % lista.length];
 }
 export const forb = (k) => B().forb[k] || 0;
 export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1));
