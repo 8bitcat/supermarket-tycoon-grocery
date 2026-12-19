@@ -98,7 +98,7 @@ export default {
   "Fill all shelves · {0}": "Alle Regale füllen · {0}",
   "Express delivery: fill all free · {0}": "Expresslieferung: alle freien füllen · {0}",
   "Sale sign up: {0}": "Angebotsschild: {0}",
-  "Sale sign: 2× customers 5 min · {0}": "Angebotsschild: 2× Kunden 5 Min. · {0}",
+  "Sale sign: 2× customers 5 min · {0}": "Angebot: 2× Kunden 5 Min. · {0}",
   "Staff & tills": "Personal & Kassen",
   "Till {0}": "Kasse {0}",
   "Built. Hire a cashier to open it.": "Gebaut. Stell eine Kassiererin ein, um sie zu öffnen.",
@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} Münzen",
   "Open · {0} works here": "Offen · {0} arbeitet hier",
   "Scans on its own, in every shop.": "Scannt von selbst, in jedem Laden.",
+  "Tap a shelf, or fill it here.": "Tippe auf ein Regal oder fülle hier auf.",
+  "Old goods sell for half price.": "Alte Waren gibt es zum halben Preis.",
+  "{0} coins each": "{0} Münzen/Stück",
+  "Fill all now · {0}": "Alles sofort füllen · {0}",
 };

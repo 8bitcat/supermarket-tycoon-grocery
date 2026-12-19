@@ -101,20 +101,28 @@ const RUTOR = {
     const r = ram(T(['Stockroom', 'Lagret']), t);
     rullande(r, t, (y) => {
       const y0 = y;
-      y += textblock(T(['Customers take goods from the shelves. Tap a shelf in the shop, or fill it here. Fresh goods go old after a while: old goods sell for half price and annoy customers.', 'Kunderna tar varor ur hyllorna. Tryck på en hylla i butiken, eller fyll på här. Färskvaror blir gamla efter en stund: gamla varor säljs för halva priset och kunderna blir sura.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
+      // två korta rader och «?» som visar hela förklaringen (och går tillbaka till lagret)
+      const fw = r.iw - 22;
+      let th = textblock(T(['Tap a shelf, or fill it here.', 'Tryck på en hylla, eller fyll på här.']), r.ix, y, fw, { f: F.text2, lh: 10 });
+      th += textblock(T(['Old goods sell for half price.', 'Gamla varor säljs för halva priset.']), r.ix, y + th, fw, { f: F.text2, lh: 10 });
+      tangent('lager_hjalp', r.ix + r.iw - 18, y - 1, 18, 18, '?', () => visa('info', { titel: T(['Stockroom', 'Lagret']), ersatt: true, sedan: () => visa('lager'),
+        text: T(['Customers take goods from the shelves. Tap a shelf in the shop, or fill it here. Fresh goods go old after a while: old goods sell for half price and annoy customers.', 'Kunderna tar varor ur hyllorna. Tryck på en hylla i butiken, eller fyll på här. Färskvaror blir gamla efter en stund: gamla varor säljs för halva priset och kunderna blir sura.']) }), { farg: 'gradde' });
+      y += Math.max(th, 18) + 4;
+      // reaskylten överst, där den syns utan att rulla
+      const aktiv = S.skylt > Date.now();
+      tangent('skylt', r.ix, y, r.iw, 20, aktiv ? T(['Sale sign up: {0}', 'Reaskylten sitter uppe: {0}'], langTid((S.skylt - Date.now()) / 1000)) : T(['Sale sign: 2× customers 5 min · {0}', 'Reaskylt: 2× kunder i 5 min · {0}'], GEM_SKYLT), () => H.skylt(), { farg: 'gul', ikon: R.ikon('gem'), av: aktiv, ocksaAv: true }); y += 26;
       let alla = 0;
       for (const d of AVD_ORDNING) {
         if (!avdOppen(d)) continue;
         const h = B().avd[d], k = fyllKost(d), gml = gammal(d); alla += k;
         const fr = farskTid(d) ? (gml ? T(['Old! Swap them', 'Gammalt! Byt ut']) : T(['Fresh {0}', 'Färskt {0}'], langTid(farskTid(d) - h.alder))) : T(['Keeps', 'Håller']);
-        y += rad(r, y, { ikon: R.vara(d, 0), ikonY: 4, titel: `${T(AVD[d].namn)} ${h.lager}/${kap()}`, text: `${fr} · ${T(['{0} each', '{0} st'], tal(pris(d)))}`, matare: h.lager / kap(), mfarg: gml ? F.brun : h.lager <= kap() / 3 ? F.gul2 : F.gron,
+        y += rad(r, y, { ikon: R.vara(d, 0), ikonY: 4, titel: `${T(AVD[d].namn)} ${h.lager}/${kap()}`, text: `${fr} · ${T(['{0} coins each', '{0} mynt/st'], tal(pris(d)))}`, matare: h.lager / kap(), mfarg: gml ? F.brun : h.lager <= kap() / 3 ? F.gul2 : F.gron,
           id: 'fyll_' + d, knapp: k ? tal(k) : T(['Full', 'Full']), kikon: k ? R.ikon('mynt') : null, av: !k, ocksaAv: true, farg: gml ? 'rod' : 'gron', gor: () => H.fyll(d) });
       }
       y += 2;
       tangent('fyll_alla', r.ix, y, r.iw, 20, T(['Fill all shelves · {0}', 'Fyll alla hyllor · {0}'], tal(alla)), () => H.fyllAlla(), { farg: 'gron', av: !alla, ocksaAv: true }); y += 24;
-      tangent('snabb', r.ix, y, r.iw, 20, T(['Express delivery: fill all free · {0}', 'Expressleverans: fyll allt gratis · {0}'], GEM_SNABB), () => H.snabb(), { farg: 'bla', ikon: R.ikon('gem') }); y += 24;
-      const aktiv = S.skylt > Date.now();
-      tangent('skylt', r.ix, y, r.iw, 20, aktiv ? T(['Sale sign up: {0}', 'Reaskylten sitter uppe: {0}'], langTid((S.skylt - Date.now()) / 1000)) : T(['Sale sign: 2× customers 5 min · {0}', 'Reaskylt: 2× kunder i 5 min · {0}'], GEM_SKYLT), () => H.skylt(), { farg: 'gul', ikon: R.ikon('gem'), av: aktiv, ocksaAv: true }); y += 24;
+      // expressleveransen kostar gem, så den säger inte «gratis»
+      tangent('snabb', r.ix, y, r.iw, 20, T(['Fill all now · {0}', 'Fyll alla direkt · {0}'], GEM_SNABB), () => H.snabb(), { farg: 'bla', ikon: R.ikon('gem') }); y += 24;
       return y - y0;
     });
   },

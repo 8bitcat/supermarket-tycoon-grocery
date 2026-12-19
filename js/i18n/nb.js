@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} mynter",
   "Open · {0} works here": "Åpen · {0} jobber her",
   "Scans on its own, in every shop.": "Skanner selv, i alle butikker.",
+  "Tap a shelf, or fill it here.": "Trykk på en hylle, eller fyll på her.",
+  "Old goods sell for half price.": "Gamle varer selges for halv pris.",
+  "{0} coins each": "{0} mynter/stk",
+  "Fill all now · {0}": "Fyll alt nå · {0}",
 };

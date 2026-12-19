@@ -98,7 +98,7 @@ export default {
   "Fill all shelves · {0}": "Isi semua rak · {0}",
   "Express delivery: fill all free · {0}": "Kirim kilat: isi semua yang kosong · {0}",
   "Sale sign up: {0}": "Papan diskon: {0}",
-  "Sale sign: 2× customers 5 min · {0}": "Papan diskon: 2× pelanggan 5 mnt · {0}",
+  "Sale sign: 2× customers 5 min · {0}": "Papan diskon: 2× pembeli 5 mnt · {0}",
   "Staff & tills": "Staf & kasa",
   "Till {0}": "Kasa {0}",
   "Built. Hire a cashier to open it.": "Sudah dibangun. Sewa kasir untuk membukanya.",
@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} koin",
   "Open · {0} works here": "Buka · {0} bekerja di sini",
   "Scans on its own, in every shop.": "Memindai sendiri, di setiap toko.",
+  "Tap a shelf, or fill it here.": "Ketuk rak, atau isi di sini.",
+  "Old goods sell for half price.": "Barang lama dijual setengah harga.",
+  "{0} coins each": "{0} koin per buah",
+  "Fill all now · {0}": "Isi semua sekarang · {0}",
 };

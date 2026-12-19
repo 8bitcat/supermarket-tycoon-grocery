@@ -98,7 +98,7 @@ export default {
   "Fill all shelves · {0}": "Täytä kaikki hyllyt · {0}",
   "Express delivery: fill all free · {0}": "Pikatoimitus: täytä kaikki ilmaiseksi · {0}",
   "Sale sign up: {0}": "Alennuskyltti esillä: {0}",
-  "Sale sign: 2× customers 5 min · {0}": "Alennuskyltti: 2× asiakkaat 5 min · {0}",
+  "Sale sign: 2× customers 5 min · {0}": "Alekyltti: 2× asiakkaat 5 min · {0}",
   "Staff & tills": "Henkilökunta ja kassat",
   "Till {0}": "Kassa {0}",
   "Built. Hire a cashier to open it.": "Rakennettu. Palkkaa kassanhoitaja avataksesi sen.",
@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} kolikkoa",
   "Open · {0} works here": "Auki · {0} on töissä täällä",
   "Scans on its own, in every shop.": "Skannaa itse, joka kaupassa.",
+  "Tap a shelf, or fill it here.": "Napauta hyllyä tai täytä se tässä.",
+  "Old goods sell for half price.": "Vanhat tuotteet myydään puoleen hintaan.",
+  "{0} coins each": "{0} kolikkoa/kpl",
+  "Fill all now · {0}": "Täytä kaikki heti · {0}",
 };

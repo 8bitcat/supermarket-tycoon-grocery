@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} munten",
   "Open · {0} works here": "Open · {0} werkt hier",
   "Scans on its own, in every shop.": "Scant zelf, in elke winkel.",
+  "Tap a shelf, or fill it here.": "Tik op een schap of vul het hier.",
+  "Old goods sell for half price.": "Oude waren gaan voor de halve prijs.",
+  "{0} coins each": "{0} munten per stuk",
+  "Fill all now · {0}": "Alles nu vullen · {0}",
 };

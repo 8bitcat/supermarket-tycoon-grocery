@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} jeton",
   "Open · {0} works here": "Açık · {0} burada çalışıyor",
   "Scans on its own, in every shop.": "Her dükkanda kendi kendine okutur.",
+  "Tap a shelf, or fill it here.": "Bir rafa dokun ya da burada doldur.",
+  "Old goods sell for half price.": "Bayat ürünler yarı fiyata satılır.",
+  "{0} coins each": "tanesi {0} jeton",
+  "Fill all now · {0}": "Hepsini şimdi doldur · {0}",
 };

@@ -293,4 +293,8 @@ export default {
   "{0} · {1} coins": "{0} · {1} pièces",
   "Open · {0} works here": "Ouverte · {0} y travaille",
   "Scans on its own, in every shop.": "Scanne toute seule, dans chaque magasin.",
+  "Tap a shelf, or fill it here.": "Touche un rayon, ou remplis-le ici.",
+  "Old goods sell for half price.": "Les vieux produits se vendent moitié prix.",
+  "{0} coins each": "{0} pièces l’unité",
+  "Fill all now · {0}": "Tout remplir tout de suite · {0}",
 };
