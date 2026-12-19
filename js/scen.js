@@ -29,7 +29,8 @@ export function ritaButik(t, H) {
   const nasta = nastaAvd();
   for (const d of AVD_ORDNING) {
     const p = L.plats[d];
-    if (avdOppen(d)) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaHylla(d, p, t, H) });
+    if (SIM.avtack?.d === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaAvtack(d, p, t, H) });
+    else if (avdOppen(d)) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaHylla(d, p, t, H) });
     else if (b.bygge?.avd === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaBygge(d, p, t, H) });
     else if (d === nasta) lista.push({ y: p.y, f: () => ritaLast(d, p, t, H) });
     else lista.push({ y: p.y + R.HYLLA_H - 4, f: () => rita(R.dammigt(p.w, AVD_ORDNING.indexOf(d)), p.x, p.y + 8) });
@@ -108,26 +109,62 @@ function ritaVagg(t, H) {
   yta('lager', ld.x - 2, ld.y, ld.w + 4, ld.h + 4, () => H.lager());
 }
 
-function ritaHylla(d, p, t, H) {
-  const a = AVD[d], h = B().avd[d], typ = a.typ, cap = kap();
+// o.antal = så många varor som visas (avtäckningen ställer fram dem en i taget), o.fall = hur högt den senaste faller
+function ritaHylla(d, p, t, H, o = {}) {
+  const a = AVD[d], h = B().avd[d], typ = a.typ, cap = kap(), antal = Math.min(h.lager, o.antal ?? h.lager);
   markskugga(p.x + p.w / 2, p.y + R.HYLLA_H - 1, Math.floor(p.w / 2) - 2);
   rita(R.hylla(typ, p.w), p.x, p.y);
   const pl = R.platser(typ, p.w, cap), gml = gammal(d);
-  for (let i = 0; i < h.lager && i < pl.length; i++) rita(R.vara(d, i * 7 + (i >> 1)), p.x + pl[i][0], p.y + pl[i][1]);
+  for (let i = 0; i < antal && i < pl.length; i++) rita(R.vara(d, i * 7 + (i >> 1)), p.x + pl[i][0], p.y + pl[i][1] - (i === antal - 1 ? o.fall || 0 : 0));
   const glas = R.glas(typ, p.w); if (glas) rita(glas, p.x, p.y);
   if (gml) {
     rita(R.gammalTon(p.w), p.x, p.y);
     for (let i = 0; i < 3; i++) { const fx = p.x + 8 + ((i * 17 + Math.floor(t * 9) * (i + 2)) % (p.w - 16)), fy = p.y + 2 + Math.round(Math.sin(t * 7 + i * 2) * 3) + i * 4; rita(R.fluga(), fx, fy); }
   }
   // lappen under hyllan: antal, «Tom!» eller «Gammalt»
-  const tom = h.lager === 0, lagt = h.lager <= Math.floor(cap / 3);
-  let s = `${h.lager}/${cap}`, farg = 'papp';
+  const tom = antal === 0, lagt = antal <= Math.floor(cap / 3);
+  let s = `${antal}/${cap}`, farg = 'papp';
   if (gml) { s = T(['Old!', 'Gammalt!']); farg = 'rod'; } else if (tom) { s = T(['Empty!', 'Tom!']); farg = Math.floor(t * 3) % 2 ? 'rod' : 'gul'; } else if (lagt) farg = 'gul';
   const lw = bredden(s) + 12, lx = p.x + p.w - lw - 2, ly = p.y + R.HYLLA_H - 7;
   p.lappX = lx;   // kunderna ställer sig till vänster om lappen (plan.js vidHyllan)
-  prislapp(lx, ly, lw, 10, { farg });
-  skriv(s, lx + 8, ly + 1, { f: farg === 'rod' ? F.blek : F.text });
+  // under avtäckningen sitter lappen uppe först när varorna börjar ställas fram (annars blinkar «Tom!»)
+  if (o.antal !== 0) { prislapp(lx, ly, lw, 10, { farg }); skriv(s, lx + 8, ly + 1, { f: farg === 'rod' ? F.blek : F.text }); }
   yta('hylla_' + d, p.x, p.y, p.w, R.HYLLA_H + 2, () => H.hylla(d), { ljud: null });
+}
+// a5: avtäckningen när en avdelning blir klar (1,25 s, main.js visar rutan efteråt). Avspärrningen skakar, faller ner
+// genom golvet och visar den nya hyllan; damm blåser ut åt sidorna, glitter blinkar och varorna ställs fram en i taget.
+function ritaAvtack(d, p, t, H) {
+  const a = t - SIM.avtack.t0, cx = p.x + p.w / 2, bot = p.y + R.HYLLA_H - 3;
+  if (a >= 0.25) {
+    const n = a < 0.6 ? 0 : Math.min(kap(), Math.ceil(((a - 0.6) / 0.45) * kap())), sedan = ((a - 0.6) / 0.45) * kap() - (n - 1);
+    ritaHylla(d, p, t, H, { antal: n, fall: n > 0 && a < 1.05 ? Math.max(0, Math.round((1 - Math.min(1, sedan)) * 4)) : 0 });
+  }
+  // avspärrningen: skakar först, faller sedan ner och försvinner under hyllans fot
+  if (a < 0.6) {
+    const fall = a < 0.25 ? 0 : Math.round(((a - 0.25) / 0.35) ** 2 * R.HYLLA_H), dx = a < 0.25 ? (Math.floor(a * 20) % 2 ? 1 : -1) : 0;
+    c.save(); c.beginPath(); c.rect(p.x - 2, p.y - 2, p.w + 4, R.HYLLA_H + 1); c.clip();
+    rita(R.byggplats(p.w), p.x + dx, p.y + fall);
+    c.restore();
+  }
+  // dammet: tolv tussar som blåser ut åt sidorna och uppåt och krymper
+  if (a >= 0.25 && a < 0.95) {
+    const e = (a - 0.25) / 0.7, st = e < 0.4 ? 3 : e < 0.75 ? 2 : 1;
+    for (let i = 0; i < 12; i++) {
+      const sida = i % 2 ? 1 : -1, v = 0.35 + ((i * 37) % 11) / 16;
+      const x = cx + sida * (4 + (p.w / 2 + 4) * v * Math.sqrt(e)), y = bot - ((i * 53) % 9) - 10 * e * v;
+      fyll(x - 1, y - 1, st, st, i % 3 ? F.papp1 : F.papp2);
+    }
+  }
+  // glittret: åtta små stjärnor som blinkar över hyllan
+  if (a >= 0.45) {
+    for (let i = 0; i < 8; i++) {
+      if (((a - 0.45) * 5 + i * 0.37) % 1 > 0.55) continue;
+      const x = p.x + 4 + ((i * 29) % (p.w - 8)), y = p.y + 2 + ((i * 17) % (R.HYLLA_H - 8)), stor = (i + Math.floor(a * 10)) % 3 === 0;
+      if (stor) { fyll(x - 2, y, 5, 1, F.gul0); fyll(x, y - 2, 1, 5, F.gul0); }
+      else { fyll(x - 1, y, 3, 1, F.gul0); fyll(x, y - 1, 1, 3, F.gul0); }
+      prick1(x, y, F.vit);
+    }
+  }
 }
 function ritaBygge(d, p, t, H) {
   rita(R.byggplats(p.w), p.x, p.y);

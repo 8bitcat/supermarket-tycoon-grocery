@@ -10,7 +10,7 @@ import { utseende } from './folk.js';
 export const SIM = {
   kunder: [], ko: [[], [], [], []], skanTid: [0, 0, 0, 0], tid: 0, nastaKund: 1.5, slutSkickat: false, folk: [],
   flyg: [], paus: false, guideKund: null, sistStam: -40, mal: { dag: 0, salt: 0 }, taktFonster: 0, taktSumma: 0,
-  stangt: false, stangtVid: 0, sjalvVant: [0, 0, 0, 0], tomTid: 0,
+  stangt: false, stangtVid: 0, sjalvVant: [0, 0, 0, 0], tomTid: 0, avtack: null,
 };
 let H = {};
 export const simHandelser = (h) => { H = h; };

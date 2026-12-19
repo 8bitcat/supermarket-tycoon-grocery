@@ -251,15 +251,22 @@ kvittoHandelser({
   notisJa: () => askOnce(), notisNej: () => declineAsk(),
   pris: (k) => priceText(k), kop, startKvar,
 });
-// en ny avdelning öppnar
+// en ny avdelning öppnar. a5: först avtäckningen i butiken (avspärrningen faller, damm och glitter, varorna ställs
+// fram, scen.js), och först när den är klar efter 1,25 s kommer rutan «… har öppnat!»
+const AVTACK_SEK = 1.25;
 function klarAvd(d) {
-  ljud.spela('hurra'); musikNu(); st8('avd_' + d);
+  ljud.spela('bygg'); st8('avd_' + d);
   guideHandelse('byggt');
   if (D.namn === 'bygg' || D.namn === 'bygget') stang();
+  SIM.avtack = { d, t0: performance.now() / 1000 };
+  setTimeout(() => { SIM.avtack = null; avdOppnad(d); }, AVTACK_SEK * 1000);
+  if (!guideAktiv()) setTimeout(() => nyKund({ stam: AVD[d].stam, lista: [d, d] }), 600);
+}
+function avdOppnad(d) {
+  ljud.spela('hurra'); musikNu();
   const st = STAM[AVD[d].stam];
   visa('belon', { titel: T(['{0} is open!', '{0} har öppnat!'], T(AVD[d].namn)), ikon: R.vara(d, 0), text: T(['{0} is the first in line. More departments bring more customers, and they buy more.', '{0} står först i kön. Fler avdelningar ger fler kunder, och de köper mer.'], st.namn),
     sedan: () => { if (AVD_ORDNING.indexOf(d) >= 3) happyMoment('avd', speldagar()); setTimeout(erbjudanden, 300); } });
-  if (!guideAktiv()) setTimeout(() => nyKund({ stam: AVD[d].stam, lista: [d, d] }), 600);
 }
 
 // ---------- guiden ----------
@@ -268,7 +275,7 @@ guideHandelser({
   st8,
   // m5 + a8: steg 5 (Mål) syns först när bageriet är klart och rutan «Bageri har öppnat!» är stängd; under bygget
   // visas ingen nedtoning, så spelaren kan scanna och fylla på medan byggarna jobbar
-  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : steg === 'mal' ? !oppen() && B().bygge?.avd !== 'brod' : !oppen()),
+  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : steg === 'mal' ? !oppen() && B().bygge?.avd !== 'brod' && !SIM.avtack : !oppen()),
   // m1: första lappen syns direkt; steget väntar på kunden och går vidare först när spelaren trycker på kassan
   vantar: (steg) => steg === 'kassa' && !kundVidKassa(0),
   start: (steg) => {
