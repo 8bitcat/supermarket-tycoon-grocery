@@ -101,6 +101,8 @@ simHandelser({
   gammalt: (k, d) => { lapp(T(['Old {0}! Tap the shelf to swap in fresh goods.', 'Gammal {0}! Tryck på hyllan och byt till färska varor.'], T(AVD[d].namn).toLowerCase()), F.gul0, { nyckel: 'gml', var: 20000 }); },
   // a4: stamkunden önskar bara en avdelning som spelaren kan bygga nu eller snart (högst en nivå kvar), annars skvaller
   stam: (k) => { const d = nastaAvd(), kan = d && ONSKAN[d] && B().niva + 1 >= AVD[d].niva; const s = Math.random() < 0.35 && kan ? ONSKAN[d] : SKVALLER[Math.floor(Math.random() * SKVALLER.length)]; k.prat = T(s); st8('stamkund'); },
+  // s3: rusningen börjar kl. 17 (bandet «Rusning!» hänger i butiken till 18)
+  rusning: () => { ljud.spela('dorr'); st8('rusning'); lapp(T(['Rush hour! Twice the customers until 18:00.', 'Rusning! Dubbelt så många kunder till 18:00.']), F.gul0, { nyckel: 'rusning', var: 60000 }); },
   // s2: önskan när stamkunden kommer in, med varan i bubblan
   onskar: (k) => { k.prat = T(ONSKA[k.onska]); k.pratIkon = k.onska; st8('onskan'); },
   fyllt: (d) => { uppdragSteg('fyll', 1); flygLada(d); ljud.spela('fyll', { vol: 0.5 }); },

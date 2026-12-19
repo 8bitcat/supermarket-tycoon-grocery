@@ -338,4 +338,6 @@ export default {
   "Oat bars, please!": "Kaurapatukoita, kiitos!",
   "Olives and fine ham!": "Oliiveja ja hyvää kinkkua!",
   "{0} says thanks! +1 gem": "{0} kiittää! +1 jalokivi",
+  "Rush hour!": "Ruuhka!",
+  "Rush hour! Twice the customers until 18:00.": "Ruuhka! Tuplasti asiakkaita klo 18:00 asti.",
 };

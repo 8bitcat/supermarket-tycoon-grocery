@@ -338,4 +338,6 @@ export default {
   "Oat bars, please!": "Yulaf bar lütfen!",
   "Olives and fine ham!": "Zeytin ve güzel jambon!",
   "{0} says thanks! +1 gem": "{0} teşekkür ediyor! +1 elmas",
+  "Rush hour!": "Yoğun saat!",
+  "Rush hour! Twice the customers until 18:00.": "Yoğun saat! 18:00'e kadar iki kat müşteri.",
 };

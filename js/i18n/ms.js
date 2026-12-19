@@ -338,4 +338,6 @@ export default {
   "Oat bars, please!": "Bar oat, ya!",
   "Olives and fine ham!": "Zaitun dan ham sedap!",
   "{0} says thanks! +1 gem": "{0} berterima kasih! +1 permata",
+  "Rush hour!": "Waktu puncak!",
+  "Rush hour! Twice the customers until 18:00.": "Waktu puncak! Pelanggan berganda sehingga 18:00.",
 };

@@ -6,7 +6,7 @@ import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
-import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX } from './butik.js';
+import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning } from './butik.js';
 import * as R from './ritverk.js';
 import { figur, korg, utseende } from './folk.js';
 
@@ -68,6 +68,24 @@ export function ritaButik(t, H) {
   // a2: kvällsljuset. Från 18:00 lägger sig en svag varm ton över butiken som ökar i fyra steg fram till stängning.
   const kv = kvall();
   if (kv > 0) genom(kv, () => fyll(0, L.top, L.w, L.h, F.kvall));
+  ritaRusning(t);
+}
+// s3: bandet «Rusning!» hänger på väggens nederkant under klockan från 17:00 till 18:00, ovanför översta hyllraden
+// (som börjar 6 bildpunkter under väggen) och till vänster om kampanjskylten. Det fälls ner när rusningen börjar och
+// gungar en bildpunkt uppåt i takt med klockan. Rött band med ljus överkant, mörk underkant och kluvna ändar.
+function ritaRusning(t) {
+  if (!rusning()) { SIM.rusT = null; return; }
+  if (SIM.rusT == null) SIM.rusT = t;
+  const a = Math.min(1, (t - SIM.rusT) / 0.3), s = T(['Rush hour!', 'Rusning!']), w = bredden(s) + 14, h = 11;
+  const cx = L.klocka.x + 7, x = Math.max(8, Math.min(Math.round(L.w / 2 - w / 2), cx + 10 - w));
+  const y = Math.round(L.top + VAGG_H - 6 - (1 - a) * 14) - (Math.floor(t * 2) % 2);
+  // ändarna: lite lägre än bandet, med ett hack
+  for (const ex of [x - 6, x + w - 2]) {
+    fyll(ex, y + 3, 8, 8, F.kant); fyll(ex + 1, y + 4, 6, 6, F.rod2); fyll(ex + 1, y + 4, 6, 1, F.rod);
+    fyll(ex < x ? ex : ex + 6, y + 6, 2, 3, F.kant);
+  }
+  fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, F.rod); fyll(x + 1, y + 1, w - 2, 1, F.rod0); fyll(x + 1, y + h - 2, w - 2, 1, F.rod2);
+  skriv(s, x + 7, y + 2, { f: F.blek });
 }
 // hur stark kvällstonen är: 0 före 18:00, sedan i fyra platta steg upp till 0,22 vid 20:00
 export function kvall() { const tim = 8 + (SIM.tid / DAG_SEK) * 12; return tim < 18 ? 0 : (Math.min(4, Math.floor((tim - 18) * 2) + 1) / 4) * 0.22; }

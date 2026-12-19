@@ -338,4 +338,6 @@ export default {
   "Oat bars, please!": "¡Barritas de avena, por favor!",
   "Olives and fine ham!": "¡Aceitunas y buen jamón!",
   "{0} says thanks! +1 gem": "¡{0} te da las gracias! +1 gema",
+  "Rush hour!": "¡Hora punta!",
+  "Rush hour! Twice the customers until 18:00.": "¡Hora punta! El doble de clientes hasta las 18:00.",
 };

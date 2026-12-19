@@ -52,8 +52,8 @@ export function nyKund(o = {}) {
   const u = stam >= 0 ? utseende(STAM[stam].seed, { gammal: !!STAM[stam].gammal, barn: !!STAM[stam].barn, lang: !!STAM[stam].lang, keps: !!STAM[stam].keps }) : utseende(Math.floor(Math.random() * 1e6));
   const k = {
     id: nastaId++, u, fil: Math.round(Math.random() * 10) - 5, x: L.in.x, y: L.in.y + 10, rikt: 1, t: Math.random(), vag: [], fas: 'in', lista: o.lista || valjLista(n), korg: [],
-    plock: 0, talamod: TALAMOD * (1 + forb('musik') * 0.25), kassa: -1, skannade: 0, stam, bubbla: null, ledsen: 0,
-    onska, onskaOk: false, pratat: !!onska,
+    plock: 0, talamod: TALAMOD * (1 + forb('musik') * 0.25) * (rusning() ? RUS_TALAMOD : 1), kassa: -1, skannade: 0, stam, bubbla: null, ledsen: 0,
+    onska, onskaOk: false, pratat: !!onska, rus: rusning(),
   };
   if (onska && !k.lista.includes(onska)) { if (k.lista.length) k.lista[0] = onska; else k.lista.push(onska); sortera(k.lista); }
   k.vag = [{ x: L.in.x, y: L.in.y }];
@@ -74,7 +74,13 @@ function nastaMal(k) {
   let bast = -1;
   for (const i of kassor) if (bast < 0 || SIM.ko[i].length < SIM.ko[bast].length) bast = i;
   // efter stängning får de sista ställa sig i kön även när den är full (ingen går ifrån en fylld korg kl. 20)
-  if (bast < 0 || (SIM.ko[bast].length >= KO_MAX && dagOppen())) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); return; }
+  if (bast < 0 || (SIM.ko[bast].length >= KO_MAX && dagOppen())) {
+    // s3: den som kom under rusningen väntar vid hyllan på en plats i kön (högst 12 s, och hon tappar tålamod medan
+    // hon väntar) i stället för att gå direkt, så att tålamodet hjälper även när köerna är fulla. Gränsen gör att
+    // butiken inte står full av väntande ända till stängning.
+    if (k.rus && bast >= 0 && k.talamod > 0 && (k.vantat || 0) < RUS_VANTA) { k.fas = 'vantar'; k.vantar = 1; k.rikt = 0; return; }
+    k.bubbla = { typ: 'arg', t: 0 }; tappa(k); return;
+  }
   k.kassa = bast; SIM.ko[bast].push(k); k.fas = 'ko';
   const p = koPlats(bast, SIM.ko[bast].length - 1), topp = L.kassaY - 46;
   k.vag = k.y < topp ? [...vagMellan(k, { x: p.x, y: topp }), p] : [{ x: p.x, y: Math.min(k.y, topp) }, p];
@@ -107,7 +113,7 @@ const koPlats = (i, n) => {
   return { x: k.banaX + (n - 1) * KO_DX, y: k.koY - s0 - (n - 1) * dy };
 };
 // en kund som snart tröttnar och går (svettdroppar): mindre än 10 sekunder kvar av tålamodet
-export const kundTrott = (k) => k.fas === 'ko' && k.talamod < 9000 && (k.framme ? (k.talamod + 10) / 0.35 : k.talamod) < 10;
+export const kundTrott = (k) => (k.fas === 'ko' || k.fas === 'vantar') && k.talamod < 9000 && (k.framme ? (k.talamod + 10) / 0.35 : k.talamod) < 10;
 function lamna(k, glad) {
   k.fas = 'ut';
   // efter stängning går den som inte handlat ut genom gångarna och entrén (inte rakt ner genom hyllorna)
@@ -178,6 +184,14 @@ function rorelse(o, dt, fart) {
   return false;
 }
 export const dagOppen = () => SIM.tid < DAG_SEK;
+// s3: rusningen. Mellan 17:00 och 18:00 kommer dubbelt så många kunder (och fler får vara i butiken samtidigt), och
+// de som kommer då har 30 % mer tålamod, så att rusningen inte bara straffar spelaren. Inte första dagen i första
+// butiken, då spelaren just har gått igenom guiden med en kassa.
+export const RUS_FRAN = 17, RUS_TILL = 18, RUS_TALAMOD = 1.3, RUS_VANTA = 12;
+export function rusning() {
+  const tim = 8 + (SIM.tid / DAG_SEK) * 12;
+  return tim >= RUS_FRAN && tim < RUS_TILL && dagOppen() && !(S.butik === 0 && B().dag.n <= 1);
+}
 // m9 + a2: klockan slår åtta. Inga nya kunder kommer in (dagOppen), de som handlar slutar plocka och går till kassan
 // med det de har i korgen, och de som inte har något går ut. Ingen tappar tålamodet efter stängning.
 export const SJALV_VANT = 4, SJALV_SEK = 0.4;   // utan kassör: efter 4 s betalar de sista själva, en vara per 0,4 s
@@ -190,6 +204,7 @@ function stangButik() {
       k.lista = []; k.pratar = false; if (k.bubbla?.typ === 'prat') k.bubbla = null;
       nastaMal(k);
     } else if (k.fas === 'in') k.lista = [];
+    else if (k.fas === 'vantar') nastaMal(k);
     else if (k.fas === 'tillOnska' || k.fas === 'onskar') { k.lista = []; if (k.bubbla?.typ === 'prat') k.bubbla = null; nastaMal(k); }
   }
   H.stangt?.();
@@ -203,9 +218,11 @@ export function uppdatera(dt) {
   // färskvarorna åldras medan butiken är öppen
   if (!SIM.paus && oppen) for (const d of oppna) if (farskTid(d)) B().avd[d].alder += dt;
   // nya kunder
-  const skylt = S.skylt > Date.now() ? 2 : 1;
-  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt;
-  const max = Math.min(18, 4 + oppna.length * 2);
+  const skylt = S.skylt > Date.now() ? 2 : 1, rus = rusning();
+  if (rus && !SIM.rus) H.rusning?.();
+  SIM.rus = rus;
+  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt / (rus ? 2 : 1);
+  const max = rus ? Math.min(24, Math.round((4 + oppna.length * 2) * 1.5)) : Math.min(18, 4 + oppna.length * 2);
   if (!SIM.paus && !SIM.ingaNya && dagOppen()) {
     SIM.nastaKund -= dt;
     if (SIM.nastaKund <= 0 && SIM.kunder.filter((k) => k.fas !== 'ut').length < max) {
@@ -254,6 +271,12 @@ export function uppdatera(dt) {
       nastaMal(k);
       continue;
     }
+    if (k.fas === 'vantar') {
+      if (SIM.paus) continue;
+      k.talamod -= dt; k.vantar -= dt; k.vantat = (k.vantat || 0) + dt;
+      if ((k.talamod <= 0 || k.vantat >= RUS_VANTA) && dagOppen()) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } else if (k.vantar <= 0) { k.vantar = 1; nastaMal(k); }
+      continue;
+    }
     if (k.fas === 'ko') {
       const q = SIM.ko[k.kassa], n = q.indexOf(k);
       if (rorelse(k, dt, GA) && n === 0 && !k.framme) { k.framme = true; k.rikt = 3; H.framme?.(k); }
@@ -294,7 +317,7 @@ export function uppdatera(dt) {
   // så att spelaren hinner se den stängda butiken
   if (!dagOppen() && !SIM.kunder.length && !SIM.slutSkickat) { SIM.tomTid += dt; if (SIM.tomTid >= 0.8) { SIM.slutSkickat = true; H.dagSlut?.(); } }
 }
-export function nyDag() { SIM.tid = 0; SIM.slutSkickat = false; SIM.nastaKund = 1; SIM.stangt = false; SIM.sjalvVant = [0, 0, 0, 0]; SIM.tomTid = 0; }
+export function nyDag() { SIM.rus = false; SIM.tid = 0; SIM.slutSkickat = false; SIM.nastaKund = 1; SIM.stangt = false; SIM.sjalvVant = [0, 0, 0, 0]; SIM.tomTid = 0; }
 // en låda flyger från lagret till hyllan
 export function flygLada(d) { const p = L.plats[d]; SIM.flyg.push({ x0: L.lagerDorr.fot.x, y0: L.lagerDorr.fot.y - 10, x1: p.x + p.w / 2, y1: p.y + 8, t: 0, dur: 0.45, d }); }
 // när butiken byter (ny butik): töm allt

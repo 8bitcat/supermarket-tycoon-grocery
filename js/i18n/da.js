@@ -338,4 +338,6 @@ export default {
   "Oat bars, please!": "Havrebarer, tak!",
   "Olives and fine ham!": "Oliven og fin skinke!",
   "{0} says thanks! +1 gem": "{0} siger tak! +1 ædelsten",
+  "Rush hour!": "Myldretid!",
+  "Rush hour! Twice the customers until 18:00.": "Myldretid! Dobbelt så mange kunder til 18:00.",
 };

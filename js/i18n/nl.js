@@ -338,4 +338,6 @@ export default {
   "Oat bars, please!": "Haverrepen, graag!",
   "Olives and fine ham!": "Olijven en fijne ham!",
   "{0} says thanks! +1 gem": "{0} zegt bedankt! +1 edelsteen",
+  "Rush hour!": "Spitsuur!",
+  "Rush hour! Twice the customers until 18:00.": "Spitsuur! Twee keer zoveel klanten tot 18:00.",
 };
