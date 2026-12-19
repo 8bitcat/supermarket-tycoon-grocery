@@ -146,7 +146,7 @@ export default {
   "Tutorial": "Tutorial",
   "Friends": "Amigos",
   "More games": "Más juegos",
-  "Rate the game": "Valorar el juego",
+  "Rate the game": "Valorar",
   "Restore": "Restaurar",
   "Privacy": "Privacidad",
   "Support": "Soporte",
@@ -304,4 +304,9 @@ export default {
   "Golden Cart: forever, in every shop.": "Carrito Dorado: para siempre, en todas las tiendas.",
   "Next goal: {0} at level {1}. You are level {2}.": "Próxima meta: {0} en el nivel {1}. Estás en el nivel {2}.",
   "Next goal: {0} for {1} coins. You have {2}.": "Próxima meta: {0} por {1} monedas. Tienes {2}.",
+  "On": "Sí",
+  "Off": "No",
+  "Music: {0}": "Música: {0}",
+  "Sound: {0}": "Sonido: {0}",
+  "Alerts: {0}": "Avisos: {0}",
 };

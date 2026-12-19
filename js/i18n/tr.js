@@ -304,4 +304,9 @@ export default {
   "Golden Cart: forever, in every shop.": "Altın Araba: sonsuza dek, her dükkanda.",
   "Next goal: {0} at level {1}. You are level {2}.": "Sıradaki hedef: {1}. seviyede {0}. Sen {2}. seviyedesin.",
   "Next goal: {0} for {1} coins. You have {2}.": "Sıradaki hedef: {1} jetona {0}. Sende {2} var.",
+  "On": "Açık",
+  "Off": "Kapalı",
+  "Music: {0}": "Müzik: {0}",
+  "Sound: {0}": "Ses: {0}",
+  "Alerts: {0}": "Bildirimler: {0}",
 };

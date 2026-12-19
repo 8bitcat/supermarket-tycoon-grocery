@@ -292,6 +292,7 @@ const IKON = {
   sprak: ['..uuu...', '.ugugu..', 'uggguuu.', 'uguggu u', '.ugguu..', '..uuu...'],
   hjalp: ['.www..', 'w...w.', '...w..', '..w...', '......', '..w...'],
   hem: ['...r....', '..rrr...', '.rrrrr..', 'rrrrrrr.', '.wwbww..', '.wwbww..'],
+  spel: ['.uuuuuu.', 'uUwUUrUq', 'uwwwuuyq', 'uUwUUuUq', 'qqq..qqq'],
   bok: ['rrrrrr..', 'rwwwwr..', 'rwkkwr..', 'rwwwwr..', 'rwkkwr..', 'rrrrrr..'],
 };
 export function ikon(namn) { return karta('i:' + namn, (IKON[namn] || IKON.hjalp).map((r) => r.replace(/ /g, '.'))); }

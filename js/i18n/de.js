@@ -304,4 +304,9 @@ export default {
   "Golden Cart: forever, in every shop.": "Der Goldene Wagen: für immer, in jedem Laden.",
   "Next goal: {0} at level {1}. You are level {2}.": "Nächstes Ziel: {0} auf Stufe {1}. Du bist auf Stufe {2}.",
   "Next goal: {0} for {1} coins. You have {2}.": "Nächstes Ziel: {0} für {1} Münzen. Du hast {2}.",
+  "On": "An",
+  "Off": "Aus",
+  "Music: {0}": "Musik: {0}",
+  "Sound: {0}": "Ton: {0}",
+  "Alerts: {0}": "Hinweise: {0}",
 };

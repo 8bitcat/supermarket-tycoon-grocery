@@ -304,4 +304,9 @@ export default {
   "Golden Cart: forever, in every shop.": "Den gyldne vognen: for alltid, i alle butikker.",
   "Next goal: {0} at level {1}. You are level {2}.": "Neste mål: {0} på nivå {1}. Du er på nivå {2}.",
   "Next goal: {0} for {1} coins. You have {2}.": "Neste mål: {0} for {1} mynter. Du har {2}.",
+  "On": "På",
+  "Off": "Av",
+  "Music: {0}": "Musikk: {0}",
+  "Sound: {0}": "Lyd: {0}",
+  "Alerts: {0}": "Varsler: {0}",
 };

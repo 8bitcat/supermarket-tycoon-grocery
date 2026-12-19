@@ -146,7 +146,7 @@ export default {
   "Tutorial": "Tutorial",
   "Friends": "Vrienden",
   "More games": "Meer spellen",
-  "Rate the game": "Beoordeel het spel",
+  "Rate the game": "Beoordelen",
   "Restore": "Herstel",
   "Privacy": "Privacy",
   "Support": "Support",
@@ -304,4 +304,9 @@ export default {
   "Golden Cart: forever, in every shop.": "Gouden Kar: voor altijd, in elke winkel.",
   "Next goal: {0} at level {1}. You are level {2}.": "Volgend doel: {0} op niveau {1}. Je bent niveau {2}.",
   "Next goal: {0} for {1} coins. You have {2}.": "Volgend doel: {0} voor {1} munten. Je hebt er {2}.",
+  "On": "Aan",
+  "Off": "Uit",
+  "Music: {0}": "Muziek: {0}",
+  "Sound: {0}": "Geluid: {0}",
+  "Alerts: {0}": "Meldingen: {0}",
 };

@@ -304,4 +304,9 @@ export default {
   "Golden Cart: forever, in every shop.": "Troli Emas: selamanya, di setiap kedai.",
   "Next goal: {0} at level {1}. You are level {2}.": "Matlamat seterusnya: {0} pada tahap {1}. Anda di tahap {2}.",
   "Next goal: {0} for {1} coins. You have {2}.": "Matlamat seterusnya: {0} untuk {1} syiling. Anda ada {2}.",
+  "On": "Hidup",
+  "Off": "Mati",
+  "Music: {0}": "Muzik: {0}",
+  "Sound: {0}": "Bunyi: {0}",
+  "Alerts: {0}": "Pemberitahuan: {0}",
 };

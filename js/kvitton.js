@@ -264,13 +264,18 @@ const RUTOR = {
     const r = ram(T(['Menu', 'Meny']), t);
     rullande(r, t, (y) => {
       const y0 = y, half = Math.floor((r.iw - 4) / 2);
-      const k = (id, x, s, ik, gor, farg = 'gradde') => tangent(id, x, y, half, 20, s, gor, { ikon: ik ? R.ikon(ik) : null, farg });
-      k('musik', r.ix, `${T(['Music', 'Musik'])} ${S.ljud.musik > 0 ? T(['on', 'på']) : T(['off', 'av'])}`, 'musik', () => H.musik()); k('ljud', r.ix + half + 4, `${T(['Sound', 'Ljud'])} ${S.ljud.ljud > 0 ? T(['on', 'på']) : T(['off', 'av'])}`, 'ljud', () => H.ljudAv()); y += 24;
-      k('notiser', r.ix, `${T(['Alerts', 'Notiser'])} ${H.notisPa?.() ? T(['on', 'på']) : T(['off', 'av'])}`, 'notis', () => H.notiser()); k('sprak', r.ix + half + 4, sprakets(), 'sprak', () => visa('sprak', { ersatt: true })); y += 24;
-      k('guide', r.ix, T(['Tutorial', 'Guiden']), 'bok', () => { stang(); H.guide(); }); k('vanner_m', r.ix + half + 4, T(['Friends', 'Kompisar']), 'vanner', () => visa('vanner', { ersatt: true })); y += 24;
-      k('fler', r.ix, T(['More games', 'Fler spel']), 'stjarna', () => visa('fler', { ersatt: true })); k('betyg', r.ix + half + 4, T(['Rate the game', 'Betygsätt']), 'stjarna', () => H.betyg()); y += 24;
-      k('kop_m', r.ix, T(['Shop', 'Köp']), 'gem', () => visa('kop', { ersatt: true }), 'bla'); k('aterstall_m', r.ix + half + 4, T(['Restore', 'Återställ']), null, () => H.aterstall()); y += 24;
-      k('privacy', r.ix, T(['Privacy', 'Integritet']), null, () => H.lank('privacy')); k('support', r.ix + half + 4, T(['Support', 'Hjälp']), 'hjalp', () => H.lank('support')); y += 24;
+      const k = (id, x, s, ik, gor, farg = 'gradde', bred = half) => tangent(id, x, y, bred, 20, s, gor, { ikon: ik ? R.ikon(ik) : null, farg });
+      // lägena skrivs som «Musik: På», så att knappen inte kan läsas som «stäng av musiken»
+      const lage = (pa) => (pa ? T(['On', 'På']) : T(['Off', 'Av']));
+      k('musik', r.ix, T(['Music: {0}', 'Musik: {0}'], lage(S.ljud.musik > 0)), 'musik', () => H.musik(), 'gradde', r.iw); y += 24;
+      k('ljud', r.ix, T(['Sound: {0}', 'Ljud: {0}'], lage(S.ljud.ljud > 0)), 'ljud', () => H.ljudAv(), 'gradde', r.iw); y += 24;
+      k('notiser', r.ix, T(['Alerts: {0}', 'Notiser: {0}'], lage(H.notisPa?.())), 'notis', () => H.notiser(), 'gradde', r.iw); y += 24;
+      k('sprak', r.ix, sprakets(), bredden(sprakets()) > half - 18 ? null : 'sprak', () => visa('sprak', { ersatt: true })); k('guide', r.ix + half + 4, T(['Tutorial', 'Guiden']), 'bok', () => { stang(); H.guide(); }); y += 24;
+      k('vanner_m', r.ix, T(['Friends', 'Kompisar']), 'vanner', () => visa('vanner', { ersatt: true })); k('fler', r.ix + half + 4, T(['More games', 'Fler spel']), 'spel', () => visa('fler', { ersatt: true })); y += 24;
+      k('betyg', r.ix, T(['Rate the game', 'Betygsätt']), 'stjarna', () => H.betyg()); k('support', r.ix + half + 4, T(['Support', 'Hjälp']), 'hjalp', () => H.lank('support')); y += 24;
+      k('privacy', r.ix, T(['Privacy', 'Integritet']), null, () => H.lank('privacy')); k('kop_m', r.ix + half + 4, T(['Shop', 'Köp']), 'gem', () => visa('kop', { ersatt: true }), 'bla'); y += 24;
+      // hela namnet: ett ensamt «Återställ» kan läsas som att spelet nollställs
+      k('aterstall_m', r.ix, T(['Restore purchases', 'Återställ köp']), null, () => H.aterstall(), 'gradde', r.iw); y += 24;
       tangent('nollstall', r.ix, y, r.iw, 18, T(['Erase my friend code', 'Radera min kompiskod']), () => H.nollstall(), { farg: 'gradde' }); y += 22;
       skriv(H.versionsrad?.() || '', r.ix + r.iw / 2, y + 2, { mitt: true, f: F.text2 }); y += 14;
       return y - y0;
