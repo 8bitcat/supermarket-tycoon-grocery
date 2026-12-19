@@ -9,7 +9,7 @@ import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_S
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
-  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand } from './spar.js';
+  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik } from './butik.js';
 import { L, planera, ritaButik, ritaPrat } from './scen.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
@@ -255,6 +255,14 @@ kvittoHandelser({
   },
   hamtaUppdrag: (i) => { const u = hamtaUppdrag(i); if (u) { ljud.spela('gava'); st8('uppdrag'); lapp(T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], STAM[u.stam].namn, u.gem), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, u.mynt); } },
   oppnaBygg: () => visa('bygg', { flik: 0 }),
+  // s4: Bygg → Utseende. Det man redan har väljs direkt; annars köps det för mynt eller gem och väljs.
+  utse: (del, id) => {
+    if (utseAger(del, id)) { utseVal(del, id); ljud.spela('fyll', { vol: 0.5 }); st8(`utse_val_${del}`); return; }
+    const r = utseKop(del, id);
+    if (r === 'ok') { ljud.spela('hurra'); st8(`utse_${del}_${id}`); lapp(T(['{0} is yours! It shows in every shop.', '{0} är ditt! Det syns i alla butiker.'], T(utseStil(del, id).namn)), F.gul0); }
+    else if (r === 'mynt') saknas();
+    else if (r === 'gem') visa('kop', { ersatt: true, plats: 'utseende' });
+  },
   hamtaStand: () => { const g = hamtaStand(); if (g) { ljud.spela('gava'); st8('stand_kort'); lapp(T(['The stall card is full! +{0} gems', 'Ståndets kort är fullt! +{0} gem'], g), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, g, { gem: true, n: 5 }); } },
   // a7: lådan packas upp i butiken: den landar, skakar, locket flyger av och mynten och gemen flyger till räknarna
   // (fest.js). Mynten och gemen är redan sparade, men räknarna visar dem först när de har flugit fram.

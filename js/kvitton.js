@@ -4,9 +4,10 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR } from './data.js';
 import { S, B, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
-  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta } from './spar.js';
+  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
+  utseNu, utseAger, utseKost } from './spar.js';
 import * as R from './ritverk.js';
 import { portratt, utseende } from './folk.js';
 
@@ -162,10 +163,29 @@ function standKort(r, y) {
   streck(r.ix, y + 2, r.iw);
   return y - y0 + 7;
 }
+// flikarna på en rad, eller två och två när något namn inte ryms (s4: Bygg fick fyra flikar). Inget kapas med «…».
 function flikar(r, y, namn) {
-  const w = Math.floor(r.iw / namn.length);
-  namn.forEach((s, i) => tangent('flik_' + i, r.ix + i * w, y, w - 2, 18, kapa(s, w - 8), () => { D.flik = i; D.rull = 0; }, { farg: D.flik === i ? 'gul' : 'gradde', ljud: 'tap' }));
-  return 22;
+  const enRad = namn.every((s) => bredden(s) <= Math.floor(r.iw / namn.length) - 8), per = enRad ? namn.length : 2, w = Math.floor(r.iw / per);
+  namn.forEach((s, i) => tangent('flik_' + i, r.ix + (i % per) * w, y + Math.floor(i / per) * 21, w - 2, 18, kapa(s, w - 8), () => { D.flik = i; D.rull = 0; }, { farg: D.flik === i ? 'gul' : 'gradde', ljud: 'tap' }));
+  return 22 + (Math.ceil(namn.length / per) - 1) * 21;
+}
+// s4: Bygg → Utseende. Golv, väggar, kassor och kampanjskylten, var och en med butikens eget utseende först. Det valda
+// syns direkt i butiken bakom kvittot. → höjden
+function utseLista(r, y) {
+  const y0 = y, typ = BUTIKER[S.butik].golv;
+  y += textblock(T(['Give the shop your own style. What you buy is yours in every shop.', 'Ge butiken din egen stil. Det du köper har du i alla butiker.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
+  for (const [del, rubrik] of UTSEENDE_DELAR) {
+    skriv(T(rubrik), r.ix, y + 2, { f: F.rod2 }); y += 14;
+    const nu = utseNu(del);
+    for (const s of [{ id: null, namn: ['Standard', 'Standard'] }, ...UTSEENDE[del]]) {
+      const har = utseAger(del, s.id), vald = nu === s.id, k = s.id ? utseKost(s) : null;
+      const text = vald ? T(['In use', 'Används nu']) : !s.id ? T(['The shop\'s own', 'Butikens eget']) : har ? T(['Yours', 'Ditt']) : k.mynt != null ? T(['{0} coins', '{0} mynt'], tal(k.mynt)) : T(['{0} gems', '{0} gem'], k.gem);
+      y += rad(r, y, { ikon: R.utsePrev(del, s.id, typ), titel: T(s.namn), titelBred: true, text, id: `utse_${del}_${s.id || 'standard'}`,
+        knapp: vald ? '✓' : har ? T(['Use', 'Välj']) : k.mynt != null ? tal(k.mynt) : String(k.gem), kikon: vald || har ? null : R.ikon(k.mynt != null ? 'mynt' : 'gem'),
+        av: vald, farg: har ? 'gul' : k?.mynt != null ? 'gron' : 'bla', gor: () => H.utse(del, s.id) });
+    }
+  }
+  return y - y0;
 }
 
 // ---------- rutorna ----------
@@ -226,8 +246,9 @@ const RUTOR = {
     const r = ram(T(['Build', 'Bygg']), t);
     rullande(r, t, (y) => {
       const y0 = y, b = B();
-      y += flikar(r, y, [T(['Departments', 'Avdelningar']), T(['Shop', 'Butiken']), T(['Town', 'Stan'])]);
-      if (D.flik === 0) {
+      y += flikar(r, y, [T(['Departments', 'Avdelningar']), T(['Shop', 'Butiken']), T(['Town', 'Stan']), T(['Decor', 'Utseende'])]);
+      if (D.flik === 3) y += utseLista(r, y);
+      else if (D.flik === 0) {
         const nasta = nastaAvd();
         for (const d of AVD_ORDNING) {
           const a = AVD[d], oppen = avdOppen(d), bygger = b.bygge?.avd === d, kan = b.niva >= a.niva;

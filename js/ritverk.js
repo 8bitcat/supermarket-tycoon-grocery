@@ -160,20 +160,62 @@ export function golvRuta(typ) {
       P.px(1, 1, 0xfff8ec); P.px(9, 9, 0xfff8ec);
     } else if (typ === 2) {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x === 0 || y === 0 ? 0x8a8278 : (x + y) % 7 ? 0xd8d0c0 : 0xc8c0b0);
+    } else if (typ === 'schack') {
+      // s4: röda och gräddvita rutor om 8, med ljus överkant och vänsterkant på varje ruta
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const rod = (x < 8) !== (y < 8), kant = x % 8 === 0 || y % 8 === 0, skugga = x % 8 === 7 || y % 8 === 7;
+        P.px(x, y, rod ? (kant ? 0xe8705a : skugga ? 0xa03a32 : 0xc8503e) : (kant ? 0xfff8ec : skugga ? 0xe0c890 : 0xf2e0b8));
+      }
+    } else if (typ === 'fiskben') {
+      // s4: fiskbensparkett: stavar om 4 som möts i ett V vid varje 8 bildpunkter breda band, med mörk fog
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const lx = x % 8, d = Math.floor(x / 8) % 2 ? y + 7 - lx : y + lx, fog = d % 4 === 3, ton = (Math.floor(d / 4) + Math.floor(x / 8)) % 2;
+        P.px(x, y, fog ? 0x96643c : d % 4 === 0 ? 0xe8b878 : ton ? 0xc98e52 : 0xb98450);
+      }
+    } else if (typ === 'terrazzo') {
+      // s4: varmgrå sten med några små stenar i rött, blått, grått och gräddvitt, och en tunn fog runt varje platta
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x === 0 || y === 0 ? 0xa89c88 : (x * 7 + y * 3) % 11 ? 0xc8bca8 : 0xbeb29c);
+      for (const [x, y, f] of [[4, 3, 0xe8705a], [11, 5, 0xfff8ec], [6, 10, 0x5a90dc], [13, 12, 0x8a8278], [2, 13, 0xfff8ec], [9, 8, 0x8a8278]]) { P.px(x, y, f); P.px(x + 1, y, f); }
+    } else if (typ === 'mosaik') {
+      // s4: små blå plattor om 4 i två toner med ljus överkant och en mörkare blå fog
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const fog = x % 4 === 3 || y % 4 === 3, ljus = (Math.floor(x / 4) + Math.floor(y / 4)) % 2;
+        P.px(x, y, fog ? 0x6a8ea4 : y % 4 === 0 ? (ljus ? 0xb8d8ff : 0xa8c8dc) : ljus ? 0x9cc0d8 : 0x8cb0c0);
+      }
     } else {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x % 8 === 0 || y % 8 === 0 ? 0xe0c890 : 0xfff8ec);
       P.px(3, 3, 0xfff8ec);
     }
   });
 }
-export function vagg(w, typ) {
+// stil = s4-väggen (null = butikens egen randiga tapet)
+export function vagg(w, typ, stil = null) {
   const fg = [[0xa8d65a, 0x86c04a], [0x8cb0c0, 0x6a8ea4], [0xe8b878, 0xc98e52], [0xe0b8f0, 0xa874d0]][typ % 4];
-  return cache(`vagg:${w}:${typ}`, w, 30, (P) => {
-    P.rect(0, 0, w, 30, fg[0]);
-    for (let x = 0; x < w; x += 6) P.rect(x, 0, 3, 18, fg[1]);
+  return cache(`vagg:${w}:${typ}:${stil}`, w, 30, (P) => {
+    if (stil === 'rosa') {
+      // rosa tapet med smala ränder och en ljus rand i varje
+      P.rect(0, 0, w, 18, 0xffd0d8);
+      for (let x = 0; x < w; x += 6) { P.rect(x, 0, 2, 18, 0xf4a0b0); P.rect(x + 3, 0, 1, 18, 0xfff8ec); }
+    } else if (stil === 'gul') {
+      // smörgul tapet med små ljusa och mörka ruter i ett diagonalt mönster
+      P.rect(0, 0, w, 18, 0xf6d050);
+      for (let y = 3; y < 18; y += 6) for (let x = (y % 12 === 3 ? 0 : 4); x < w; x += 8) { P.px(x + 1, y - 1, 0xfff0a0); P.rect(x, y, 3, 1, 0xfff0a0); P.px(x + 1, y + 1, 0xd8a030); }
+    } else if (stil === 'tegel') {
+      // rött tegel i rader om 4, förskjutna, med ljus överkant och ljus fog
+      P.rect(0, 0, w, 18, 0xd8c8ac);
+      for (let r = 0; r * 4 < 18; r++) for (let x = (r % 2) * -5; x < w; x += 10) {
+        const y = r * 4 + 1;
+        P.rect(x, y, 9, 3, 0xc8503e); P.rect(x, y, 9, 1, 0xe8705a); P.rect(x + 8, y + 1, 1, 2, 0xa03a32);
+      }
+    } else {
+      P.rect(0, 0, w, 30, fg[0]);
+      for (let x = 0; x < w; x += 6) P.rect(x, 0, 3, 18, fg[1]);
+    }
     P.rect(0, 0, w, 2, 0x56321e);
-    P.rect(0, 18, w, 10, 0xa46a3a); P.rect(0, 18, w, 1, 0xe8b878); P.rect(0, 27, w, 1, 0x56321e);
-    for (let x = 2; x < w; x += 12) P.rect(x, 20, 1, 6, 0x7c4a2a);
+    // panelen: trä, grön under den gula tapeten och lila under den rosa
+    const panel = stil === 'gul' ? [0x67a63e, 0x86c04a, 0x2e5e2a, 0x4c8a36] : stil === 'rosa' ? [0xa874d0, 0xe0b8f0, 0x52307c, 0x7a4ca8] : [0xa46a3a, 0xe8b878, 0x56321e, 0x7c4a2a];
+    P.rect(0, 18, w, 10, panel[0]); P.rect(0, 18, w, 1, panel[1]); P.rect(0, 27, w, 1, panel[2]);
+    for (let x = 2; x < w; x += 12) P.rect(x, 20, 1, 6, panel[3]);
     P.rect(0, 28, w, 2, 0x2a1c1e);
   });
 }
@@ -395,20 +437,61 @@ const IKON = {
 export function ikon(namn) { return karta('i:' + namn, (IKON[namn] || IKON.hjalp).map((r) => r.replace(/ /g, '.'))); }
 
 // ---------- kassabanan: disken står lodrätt med löpande band uppifrån och kassaapparaten längst ner ----------
-export function kassaBana(oppen, sjalv) {
-  return cache(`bana:${oppen}:${sjalv}`, 16, 34, (P) => {
-    P.rect(1, 0, 14, 32, 0xa46a3a); P.rect(1, 0, 14, 1, 0xe8b878); P.rect(1, 0, 1, 32, 0xc98e52); P.rect(14, 0, 1, 32, 0x7c4a2a);
-    P.rect(1, 30, 14, 3, 0x56321e);
+// s4: kassamodellerna. disk = [bas, överkant, vänsterkant, högerkant, fot], app = kassaapparaten [bas, ljus, mörk]
+const KASSA_STIL = {
+  null: { disk: [0xa46a3a, 0xe8b878, 0xc98e52, 0x7c4a2a, 0x56321e], app: [0xd8d0c0, 0xfff8ec, 0xb0a898] },
+  retro: { disk: [0xc8503e, 0xff9a84, 0xe8705a, 0xa03a32, 0x762a2a], app: [0xf2e0b8, 0xfff8ec, 0xc8a062] },
+  krom: { disk: [0xb0a898, 0xfff8ec, 0xd8d0c0, 0x8a8278, 0x544c46], app: [0x8cb0c0, 0xb8d8ff, 0x4e6e86] },
+};
+export function kassaBana(oppen, sjalv, stil = null) {
+  const ks = KASSA_STIL[stil] || KASSA_STIL.null, dk = ks.disk;
+  return cache(`bana:${oppen}:${sjalv}:${stil}`, 16, 34, (P) => {
+    P.rect(1, 0, 14, 32, dk[0]); P.rect(1, 0, 14, 1, dk[1]); P.rect(1, 0, 1, 32, dk[2]); P.rect(14, 0, 1, 32, dk[3]);
+    P.rect(1, 30, 14, 3, dk[4]);
+    if (stil === 'retro') for (let y = 4; y < 30; y += 5) P.rect(2, y, 1, 2, 0xfff8ec);   // vita prickar längs kanten
+    if (stil === 'krom') for (let y = 3; y < 30; y += 4) P.px(13, y, 0xfff8ec);           // blanka nitar
     // bandet
     P.rect(3, 2, 6, 18, 0x443e3c); for (let y = 3; y < 20; y += 3) P.rect(4, y, 4, 1, 0x645e58);
     P.rect(3, 20, 6, 2, 0xb0a898);
     // kassaapparaten
-    const kf = sjalv ? [0x5a90dc, 0xb8d8ff, 0x3d6cb8] : [0xd8d0c0, 0xfff8ec, 0xb0a898];
+    const kf = sjalv ? [0x5a90dc, 0xb8d8ff, 0x3d6cb8] : ks.app;
     P.rect(4, 22, 10, 8, kf[0]); P.rect(4, 22, 10, 1, kf[1]); P.rect(5, 23, 6, 3, oppen ? 0x86c04a : 0x645e58); P.rect(5, 27, 8, 2, kf[2]);
     // lampan på stolpen
     P.rect(11, 2, 2, 6, 0x8a8278); P.rect(10, 0, 4, 3, oppen ? 0xf6d050 : 0x8a8278);
     P.kontur();
   });
+}
+// s4: kampanjskyltens stilar (CSS-färger, scen.js ritar skylten): bas, överkant, text, ram innanför kanten
+export const SKYLT_STIL = {
+  null: { bas: '#e2563a', ljus: '#ff9a84', text: '#fff8ec', ram: null },
+  tra: { bas: '#c98e52', ljus: '#e8b878', text: '#3a2422', ram: '#7c4a2a' },
+  gron: { bas: '#4c8a36', ljus: '#6fae4a', text: '#fff0a0', ram: '#d8a030' },
+};
+// s4: en liten bild av en stil till listan i Bygg → Utseende, med en mörk ram: en golvruta, en bit vägg, kassans nederdel
+// eller en liten kampanjskylt. typ = butikens eget golv (standardvalet).
+export function utsePrev(del, id, typ = 0) {
+  const nyckel = `prev:${del}:${id}:${typ}`;
+  let b = minne.get(nyckel);
+  if (b) return b;
+  const [w, h] = { golv: [18, 18], vagg: [18, 22], kassa: [18, 22], skylt: [22, 14] }[del];
+  b = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const g = b.getContext('2d');
+  g.fillStyle = '#56321e'; g.fillRect(0, 0, w, h);
+  if (del === 'golv') g.drawImage(golvRuta(id ?? typ), 0, 0, 16, 16, 1, 1, 16, 16);
+  else if (del === 'vagg') g.drawImage(vagg(16, typ, id), 0, 8, 16, 20, 1, 1, 16, 20);
+  else if (del === 'kassa') { g.fillStyle = '#d8a868'; g.fillRect(1, 1, 16, 20); g.drawImage(kassaBana(true, false, id), 0, 14, 16, 20, 1, 1, 16, 20); }
+  else {
+    const s = SKYLT_STIL[id] || SKYLT_STIL.null;
+    g.fillStyle = '#a8d65a'; g.fillRect(1, 1, w - 2, h - 2);
+    g.fillStyle = '#8a8278'; g.fillRect(6, 1, 1, 3); g.fillRect(w - 7, 1, 1, 3);
+    g.fillStyle = '#2a1c1e'; g.fillRect(2, 4, w - 4, 9);
+    g.fillStyle = s.ram || s.bas; g.fillRect(3, 5, w - 6, 7);
+    g.fillStyle = s.bas; g.fillRect(s.ram ? 4 : 3, s.ram ? 6 : 5, s.ram ? w - 8 : w - 6, s.ram ? 5 : 7);
+    g.fillStyle = s.ljus; g.fillRect(s.ram ? 4 : 3, s.ram ? 6 : 5, s.ram ? w - 8 : w - 6, 1);
+    g.fillStyle = s.text; g.fillRect(6, 8, w - 12, 1); g.fillRect(6, 9, 4, 1);
+  }
+  minne.set(nyckel, b);
+  return b;
 }
 export function tomBana() {
   return cache('tombana', 16, 34, (P) => { for (let y = 0; y < 34; y += 3) { P.px(0, y, 0xc8a062); P.px(15, y, 0xc8a062); } for (let x = 0; x < 16; x += 3) { P.px(x, 0, 0xc8a062); P.px(x, 33, 0xc8a062); } });

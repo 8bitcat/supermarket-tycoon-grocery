@@ -1,7 +1,7 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND } from './data.js';
+  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 const nyButik = () => ({
@@ -15,6 +15,7 @@ function ny() {
     vecka: { v: '', kunder: 0 }, kunderTot: 0, saltTot: 0, ljud: { musik: 0.7, ljud: 1 }, sett: {}, erbj: {},
     ab: Math.random() < 0.5 ? 'a' : 'b', nick: '', borta: 0, skylt: 0, guide: 0, stamSett: {},
     stand: { v: '', dagar: [], dag: '', n: 0, hamtad: false }, standKort: 0,
+    utse: { val: {}, ager: [] },
   };
 }
 let last = null;
@@ -136,6 +137,27 @@ export function hamtaStand() {
   S.stand.hamtad = true; S.gem += STAND.gem; S.standKort = (S.standKort || 0) + 1; spara(true);
   return STAND.gem;
 }
+// ---------- s4: butikens utseende ----------
+// S.utse.val[del] = vald stil (null = butikens eget), S.utse.ager = ['golv:schack', …]. Gäller i alla butiker.
+const utse = () => { if (!S.utse || typeof S.utse !== 'object') S.utse = { val: {}, ager: [] }; S.utse.val ||= {}; S.utse.ager ||= []; return S.utse; };
+export const utseStil = (del, id) => UTSEENDE[del]?.find((s) => s.id === id) || null;
+export const utseNu = (del) => { const id = utse().val[del]; return id && utseAger(del, id) ? id : null; };
+export const utseAger = (del, id) => !id || utse().ager.includes(`${del}:${id}`);
+export const utseKost = (s) => (s.mynt ? { mynt: Math.round(s.mynt * butikF()) } : { gem: s.gem });
+// → 'ok', 'mynt' (för lite mynt) eller 'gem' (för lite gem)
+export function utseKop(del, id) {
+  const s = utseStil(del, id);
+  if (!s) return 'fel';
+  if (!utseAger(del, id)) {
+    const k = utseKost(s);
+    if (k.mynt != null) { if (S.mynt < k.mynt) return 'mynt'; S.mynt -= k.mynt; } else { if (S.gem < k.gem) return 'gem'; S.gem -= k.gem; }
+    utse().ager.push(`${del}:${id}`);
+  }
+  utse().val[del] = id; spara(true);
+  return 'ok';
+}
+export function utseVal(del, id) { if (!utseAger(del, id)) return false; utse().val[del] = id || null; spara(true); return true; }
+
 export const forb = (k) => B().forb[k] || 0;
 export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1));
 export const inkop = (d) => Math.max(1, Math.round(AVD[d].pris * butikF() * INKOP));

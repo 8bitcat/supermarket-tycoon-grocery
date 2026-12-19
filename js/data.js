@@ -143,6 +143,32 @@ export const GEM_SKYLT = 5;           // kampanjskylt: dubbelt så många kunder
 export const SKYLT_SEK = 300;
 export const gemForTid = (sek) => Math.max(1, Math.ceil(sek / 240));   // hoppa över ett bygge: 1 gem per 4 minuter
 
+// ---------- s4: butikens utseende (Bygg → Utseende) ----------
+// Golv, väggar, kassor och kampanjskylten i andra stilar, köpta för mynt (× butikens f) eller gem. Det köpta gäller i
+// alla butiker. Standard (null) är butikens eget utseende och kostar inget.
+export const UTSEENDE = {
+  golv: [
+    { id: 'schack', namn: ['Checkerboard', 'Schackrutor'], mynt: 1500 },
+    { id: 'fiskben', namn: ['Herringbone', 'Fiskbensparkett'], mynt: 6000 },
+    { id: 'terrazzo', namn: ['Terrazzo', 'Terrazzo'], gem: 12 },
+    { id: 'mosaik', namn: ['Blue mosaic', 'Blå mosaik'], gem: 20 },
+  ],
+  vagg: [
+    { id: 'rosa', namn: ['Pink stripes', 'Rosa ränder'], mynt: 1000 },
+    { id: 'gul', namn: ['Butter yellow', 'Smörgul tapet'], mynt: 4000 },
+    { id: 'tegel', namn: ['Red brick', 'Rött tegel'], gem: 10 },
+  ],
+  kassa: [
+    { id: 'retro', namn: ['Retro red', 'Retroröd'], mynt: 3000 },
+    { id: 'krom', namn: ['Chrome', 'Krom'], gem: 15 },
+  ],
+  skylt: [
+    { id: 'tra', namn: ['Wooden sign', 'Träskylt'], mynt: 800 },
+    { id: 'gron', namn: ['Green and gold', 'Grönt och guld'], gem: 8 },
+  ],
+};
+export const UTSEENDE_DELAR = [['golv', ['Floor', 'Golv']], ['vagg', ['Walls', 'Väggar']], ['kassa', ['Tills', 'Kassor']], ['skylt', ['Campaign sign', 'Kampanjskylten']]];
+
 // ---------- köpen i App Store (id: io.eightbitcat.supermarkettycoongrocery.<nyckel>) ----------
 export const KOP = {
   startkorg: { namn: ['Starter Basket', 'Startkorgen'], text: ['5,000 coins, 30 gems and the Golden Cart: every customer buys one more item.', '5 000 mynt, 30 gem och guldkundvagnen: varje kund köper en vara till.'], usd: '$1.99' },

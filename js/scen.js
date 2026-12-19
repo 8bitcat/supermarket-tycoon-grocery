@@ -4,7 +4,7 @@
 import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
-import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt } from './spar.js';
+import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning } from './butik.js';
 import * as R from './ritverk.js';
@@ -19,8 +19,8 @@ function kassorska(namn) { return kassorFigurer[namn] || (kassorFigurer[namn] = 
 export function klockslag() { const m = Math.floor(8 * 60 + (SIM.tid / DAG_SEK) * 12 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 
 export function ritaButik(t, H) {
-  const b = B(), typ = BUTIKER[S.butik].golv;
-  // golvet
+  // golvet: butikens eget eller det valda (s4)
+  const b = B(), typ = utseNu('golv') ?? BUTIKER[S.butik].golv;
   if (golvTyp !== typ || !golvMonster) { golvMonster = c.createPattern(R.golvRuta(typ), 'repeat'); golvTyp = typ; }
   c.save(); c.translate(0, L.top); c.fillStyle = golvMonster; c.fillRect(0, 0, L.w, L.h); c.restore();
   ritaVagg(t, H);
@@ -92,7 +92,7 @@ export function kvall() { const tim = 8 + (SIM.tid / DAG_SEK) * 12; return tim <
 
 function ritaVagg(t, H) {
   const w = L.w, top = L.top;
-  rita(R.vagg(w, BUTIKER[S.butik].golv), 0, top);
+  rita(R.vagg(w, BUTIKER[S.butik].golv, utseNu('vagg')), 0, top);
   rita(R.fonster(!dagOppen() ? 2 : kvall() > 0 ? 1 : 0, julPynt()), L.fonster.x, L.fonster.y);
   // s8: snöflingor som faller i fönstret
   if (julPynt()) for (let i = 0; i < 5; i++) { const fx = L.fonster.x + 3 + ((i * 7 + Math.floor(t * 0.7 + i) * 5) % 20), fy = L.fonster.y + 2 + Math.floor((t * 6 + i * 3.1) % 11); if (fx !== L.fonster.x + 12 && fx !== L.fonster.x + 13) prick1(fx, fy, F.blek); }
@@ -114,10 +114,14 @@ function ritaVagg(t, H) {
   const ks = vr.skylt, kamp = kampanj(), kOppen = avdOppen(kamp.avd);
   if (ks) {
     const { x: kx, w: kw, h: kh, rader, ik, ggr } = ks;
+    // s4: skyltens stil (röd, trä eller grönt och guld); grå när kampanjens avdelning inte finns
+    const st = R.SKYLT_STIL[utseNu('skylt')] || R.SKYLT_STIL.null, bas = kOppen ? st.bas : F.gra2, txt = kOppen ? st.text : F.blek;
     fyll(kx + 4, top + 1, 1, 4, F.gra2); fyll(kx + kw - 5, top + 1, 1, 4, F.gra2);
-    fyll(kx, top + 5, kw, kh, F.kant); fyll(kx + 1, top + 6, kw - 2, kh - 2, kOppen ? F.rod : F.gra2); fyll(kx + 1, top + 6, kw - 2, 1, kOppen ? F.rod0 : F.gra);
-    if (rader) rader.forEach((r, i) => skriv(r, kx + kw / 2, top + 7 + i * 9, { mitt: true, f: F.blek }));
-    else { rita(ik, kx + 5, top + 5 + Math.round((kh - ik.height) / 2)); skriv(ggr, kx + 7 + ik.width, top + 5 + Math.round((kh - 7) / 2), { f: F.blek }); }
+    fyll(kx, top + 5, kw, kh, F.kant); fyll(kx + 1, top + 6, kw - 2, kh - 2, kOppen && st.ram ? st.ram : bas);
+    const r1 = kOppen && st.ram ? 1 : 0;
+    fyll(kx + 1 + r1, top + 6 + r1, kw - 2 - 2 * r1, kh - 2 - 2 * r1, bas); fyll(kx + 1 + r1, top + 6 + r1, kw - 2 - 2 * r1, 1, kOppen ? st.ljus : F.gra);
+    if (rader) rader.forEach((r, i) => skriv(r, kx + kw / 2, top + 7 + i * 9, { mitt: true, f: txt }));
+    else { rita(ik, kx + 5, top + 5 + Math.round((kh - ik.height) / 2)); if (ggr) skriv(ggr, kx + 7 + ik.width, top + 5 + Math.round((kh - 7) / 2), { f: txt }); }
     yta('kampanj', kx, top + 3, kw, kh + 3, () => H.kampanj());
   }
   // lagerdörren: lagret och påfyllningen
@@ -259,7 +263,7 @@ function ritaLast(d, p, t, H) {
 }
 function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
   markskugga(k.x + k.w / 2, k.y + k.h - 1, 8);
-  rita(R.kassaBana(oppen, sjalv), k.x, k.y);
+  rita(R.kassaBana(oppen, sjalv, utseNu('kassa')), k.x, k.y);
   const kund = kundVidKassa(i), iKo = SIM.ko[i].length;
   // kassans nummer, utom när «Tryck!» eller antalet i kö sitter på samma plats
   if ((!kund || vem || sjalv) && iKo < 2) skriv(String(i + 1), k.x + 12, k.y - 8, { mitt: true, f: F.blek, sk: F.kant });
