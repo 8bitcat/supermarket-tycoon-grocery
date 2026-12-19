@@ -237,7 +237,9 @@ function klarAvd(d) {
 const STARTKASSA = 150;
 guideHandelser({
   st8,
-  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : !oppen()),
+  // m5 + a8: steg 5 (Mål) syns först när bageriet är klart och rutan «Bageri har öppnat!» är stängd; under bygget
+  // visas ingen nedtoning, så spelaren kan scanna och fylla på medan byggarna jobbar
+  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : steg === 'mal' ? !oppen() && B().bygge?.avd !== 'brod' : !oppen()),
   // m1: första lappen syns direkt; steget väntar på kunden och går vidare först när spelaren trycker på kassan
   vantar: (steg) => steg === 'kassa' && !kundVidKassa(0),
   start: (steg) => {

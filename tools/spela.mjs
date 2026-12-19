@@ -31,7 +31,10 @@ for (let i = 0; i < 12 && (await guide()) === 'kassa'; i++) await tryck('kassa_0
 await vanta(800); await bild('guide-hylla');
 await tryck('hylla_frukt'); await vanta(600); await bild('guide-bygg');
 await tryck('nav_bygg'); await vanta(900); await bild('guide-bygg-kvitto');
-await tryck('bygg_brod'); await vanta(9500); await bild('guide-brod-klar');
+await tryck('bygg_brod'); await vanta(2500); await bild('guide-bygger');
+// m5/a8: under bygget ingen nedtoning och ingen lapp (guidens spärr borta), steg 5 först efter belöningsrutan
+console.log('under bygget: guidens lapp', await p.evaluate(() => !!window.__yta('guide_hoppa')) ? 'SYNS (fel)' : 'syns inte');
+await vanta(7000); await bild('guide-brod-klar');
 await bild('belon'); await p.evaluate(() => window.__stang()); await vanta(500);
 await bild('guide-mal'); await tryck('nav_mal'); await vanta(900); await bild('mal');
 console.log('guide efter:', await guide());
