@@ -10,8 +10,8 @@
 require 'spaceship'
 
 BUNDLE = 'io.eightbitcat.supermarkettycoongrocery'
-# Supermarket Tycoon (1.0, 2026-12-18): kompisfunktionen och veckans topplista skickar ett slumpat installations-id, smeknamn ur
-# spelets lista, ryktesnivå, svit, veckans vunna dueller och antal kort i albumet till grocery.8bitcat.io = User ID + Gameplay Content,
+# Supermarket Tycoon: Grocery (1.0, 2026-12-19): kompisfunktionen och veckans topplista skickar ett slumpat installations-id, smeknamn ur
+# spelets lista, butiksnivå, svit, veckans och totalt antal kunder och vilken butik man nått till grocery.8bitcat.io = User ID + Gameplay Content,
 # för appens funktion, inte kopplat till någon identitet (inga konton), ingen spårning. Apples serveraviseringar (ASN) ger
 # servern produkt, pris, land och transaktionsnummer för varje köp = Purchase History, för analys, inte kopplat till dig.
 # Statistiken läggs till med stats-server/tools/privacy-statistik.rb (körs EFTER satt, som ersätter allt).
