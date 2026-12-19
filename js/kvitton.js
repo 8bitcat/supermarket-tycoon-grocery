@@ -74,13 +74,18 @@ function rad(r, y, o) {
   const kw = o.knapp ? Math.min(86, Math.max(44, bredden(o.knapp) + (o.kikon ? 18 : 10))) : 0;
   if (o.ikon) rita(o.ikon, r.ix, y + (o.ikonY ?? 2));
   const tx = r.ix + (o.ikon ? o.ikon.width + 4 : 0), tw = r.iw - (tx - r.ix) - kw - 4;
-  skriv(kapa(o.titel, tw), tx, y + 2, { f: o.tf || F.text });
-  let h = 13;
-  if (o.text) h += textblock(o.text, tx, y + 13, tw, { f: F.text2, lh: 10 }) - 1;
+  let h = 13, ky = y + 1;
+  if (o.titelBred) {
+    // titeln radbryts över hela bredden (inget «…»), och knappen flyttar ner bredvid texten
+    const rader = radbryt(o.titel, r.iw - (tx - r.ix));
+    rader.forEach((s, i) => skriv(s, tx, y + 2 + i * 10, { f: o.tf || F.text }));
+    h = 3 + rader.length * 10; ky = y + h - 2;
+  } else skriv(kapa(o.titel, tw), tx, y + 2, { f: o.tf || F.text });
+  if (o.text) h += textblock(o.text, tx, y + h, tw, { f: F.text2, lh: 10 }) - 1;
   if (o.matare != null) { matare(tx, y + h, tw, 5, o.matare, o.mfarg || F.gron, F.papp2); h += 8; }
-  if (o.knapp) tangent(o.id, r.ix + r.iw - kw, y + 1, kw, 18, o.knapp, o.gor, { farg: o.farg || 'gron', av: o.av, ocksaAv: o.ocksaAv, ikon: o.kikon });
-  if (o.lampa) lampa(r.ix + r.iw - 2, y + 1);
-  h = Math.max(h, o.knapp ? 22 : 14, o.ikon ? o.ikon.height + 4 : 0);
+  if (o.knapp) tangent(o.id, r.ix + r.iw - kw, ky, kw, 18, o.knapp, o.gor, { farg: o.farg || 'gron', av: o.av, ocksaAv: o.ocksaAv, ikon: o.kikon });
+  if (o.lampa) lampa(r.ix + r.iw - 2, ky);
+  h = Math.max(h, o.knapp ? ky - y + 21 : 14, o.ikon ? o.ikon.height + 4 : 0);
   streck(r.ix, y + h + 1, r.iw);
   return h + 5;
 }
@@ -177,14 +182,19 @@ const RUTOR = {
       // nästa avdelning och stamkunden som vill ha den
       if (d) {
         const st = STAM[AVD[d].stam], u = utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps });
-        y += rad(r, y, { ikon: portratt(u), titel: `${st.namn}: «${T(ONSKAN[d] || ['', ''])}»`, text: T(['Next: {0}. Cost {1}, needs level {2}.', 'Nästa: {0}. Kostar {1} och kräver nivå {2}.'], T(AVD[d].namn), tal(avdKost(d)), AVD[d].niva), id: 'mal_bygg', knapp: T(['Build', 'Bygg']), gor: () => { stang(); H.oppnaBygg(); } });
+        // önskan på hela bredden; knappen är grå och visar nivån när nivån inte räcker, och visar tiden medan det byggs
+        const kan = b.niva >= AVD[d].niva, bygger = b.bygge?.avd === d;
+        y += rad(r, y, { ikon: portratt(u), titel: `${st.namn}: «${T(ONSKAN[d] || ['', ''])}»`, titelBred: true, text: T(['{0} · {1} coins', '{0} · {1} mynt'], T(AVD[d].namn), tal(avdKost(d))), id: 'mal_bygg',
+          knapp: bygger ? langTid(byggKvar()) : kan ? T(['Build', 'Bygg']) : T(['Level {0}', 'Nivå {0}'], AVD[d].niva), av: !kan && !bygger, farg: bygger ? 'gul' : 'gron',
+          gor: bygger ? () => visa('bygget', { avd: d, ersatt: true }) : () => { stang(); H.oppnaBygg(); } });
       }
       skriv(T(['Today\'s jobs from the regulars', 'Dagens uppdrag från stamkunderna']), r.ix, y + 2, { f: F.rod2 }); y += 14;
       uppdragIdag().forEach((u, i) => {
         const st = STAM[u.stam], pu = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps }));
         const vad = u.typ === 'salj' ? T(['Sell {0} × {1}', 'Sälj {0} × {1}'], u.n, T(AVD[u.avd].namn)) : u.typ === 'kunder' ? T(['Serve {0} customers', 'Ta betalt av {0} kunder'], u.n) : u.typ === 'fyll' ? T(['Fill {0} shelves', 'Fyll på {0} hyllor'], u.n) : T(['Earn {0} coins', 'Tjäna {0} mynt'], tal(u.n));
         const klar = u.har >= u.n;
-        y += rad(r, y, { ikon: pu, titel: `${st.namn}: ${vad}`, text: `${tal(u.har)}/${tal(u.n)} · ${T(['reward {0} gems + {1}', 'belöning {0} gem + {1}'], u.gem, tal(u.mynt))}`, matare: u.har / u.n,
+        // bilden visar vem som ger uppdraget, så raden har bara uppdraget och belöningen
+        y += rad(r, y, { ikon: pu, titel: vad, titelBred: true, text: `${tal(u.har)}/${tal(u.n)} · ${T(['reward {0} gems + {1} coins', 'belöning {0} gem + {1} mynt'], u.gem, tal(u.mynt))}`, matare: u.har / u.n,
           id: 'uppdrag_' + i, knapp: u.hamtad ? '✓' : T(['Collect', 'Hämta']), av: !klar || u.hamtad, ocksaAv: true, farg: 'gul', gor: () => H.hamtaUppdrag(i), lampa: klar && !u.hamtad });
       });
       const sv = svitNu();

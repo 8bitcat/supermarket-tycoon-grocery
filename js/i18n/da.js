@@ -289,4 +289,6 @@ export default {
   "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?": "Kom og drive en købmandsbutik ved siden af min i Supermarket Tycoon! Min vennekode er {0}. Hvem betjener flest kunder denne uge?",
   "dubbla": "dubbla",
   "Tap the till! {0} in line": "Tryk på kassen! {0} i kø",
+  "reward {0} gems + {1} coins": "belønning {0} ædelsten + {1} mønter",
+  "{0} · {1} coins": "{0} · {1} mønter",
 };

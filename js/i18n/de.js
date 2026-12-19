@@ -289,4 +289,6 @@ export default {
   "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?": "Komm und führ einen Tante-Emma-Laden neben meinem in Supermarket Tycoon! Mein Freundescode ist {0}. Wer bedient diese Woche die meisten Kunden?",
   "dubbla": "dubbla",
   "Tap the till! {0} in line": "Tippe auf die Kasse! {0} warten",
+  "reward {0} gems + {1} coins": "Belohnung {0} Edelsteine + {1} Münzen",
+  "{0} · {1} coins": "{0} · {1} Münzen",
 };

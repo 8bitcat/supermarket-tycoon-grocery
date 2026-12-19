@@ -289,4 +289,6 @@ export default {
   "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?": "Gel, Supermarket Tycoon’da yanımda bir bakkal işlet! Arkadaş kodum {0}. Bu hafta kim en çok müşteriye hizmet edecek?",
   "dubbla": "dubbla",
   "Tap the till! {0} in line": "Kasaya dokun! Sırada {0} kişi",
+  "reward {0} gems + {1} coins": "ödül {0} elmas + {1} jeton",
+  "{0} · {1} coins": "{0} · {1} jeton",
 };
