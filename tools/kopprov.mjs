@@ -70,6 +70,27 @@ if (process.argv[2] === 'borta') {
   console.log(fel.join('\n') || 'inga fel');
   await br.close(); srv.close(); process.exit(0);
 }
+// node tools/kopprov.mjs dubbla: raden «Med Dubbla: +N mynt» i Medan du var borta och på dagens kvitto (p4). Ett tryck
+// startar köpet direkt (avbryt i borta-rutan, köp på kvittot); rutan står kvar och raden försvinner efter köpet.
+if (process.argv[2] === 'dubbla') {
+  const ruta = () => pg.evaluate(() => window.__D.namn);
+  const rad = (p) => pg.evaluate((p) => !!window.__yta('dubbla_' + p), p);
+  await pg.evaluate(() => { window.__S.borta = Date.now() - 2 * 3600e3; document.dispatchEvent(new Event('visibilitychange')); }); await vanta(1200);
+  console.log('borta:', await ruta(), '· raden', await rad('borta')); await pg.screenshot({ path: 'shots/p4-borta.png' });
+  await pg.evaluate(() => { window.__kopSvar = 'cancel'; }); await tryck('dubbla_borta'); await vanta(400);
+  console.log('efter avbrutet köp:', await ruta(), '· raden', await rad('borta'));
+  await stang(); await vanta(600);
+  await pg.evaluate(() => window.__visa('kvitto', { n: 4, kunder: 120, varor: 300, tappade: 0, salt: 9740, bonus: 974, rad: '', sedan: () => { window.__sedan = true; } })); await vanta(1400);
+  console.log('kvitto:', await ruta(), '· raden', await rad('kvitto')); await pg.screenshot({ path: 'shots/p4-kvitto.png' });
+  await pg.evaluate(() => { window.__kopSvar = 'ok'; }); await tryck('dubbla_kvitto'); await vanta(900);
+  console.log('efter köpet:', JSON.stringify(await pg.evaluate(() => ({ ruta: window.__D.namn, ko: window.__D.ko.map((x) => x[0]), dubbla: !!window.__S.kop.own.dubbla }))), '· raden', await rad('kvitto'));
+  await stang(); await vanta(300); await stang(); await vanta(300);
+  console.log('kvittots sedan körde:', await pg.evaluate(() => !!window.__sedan));
+  await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await vanta(5000);
+  console.log('köpen:', JSON.stringify(skickat.filter((h) => typeof h === 'object' && /^kop/.test(h.n)).map(({ t, ...r }) => r)));
+  console.log(fel.join('\n') || 'inga fel');
+  await br.close(); srv.close(); process.exit(0);
+}
 // node tools/kopprov.mjs lapp: lappen när mynten inte räcker (p2) — Gemfickan för hyllan, Startkorgen för bygge och personal
 if (process.argv[2] === 'lapp') {
   await pg.evaluate(() => { const S = window.__S; S.mynt = 0; S.erbj.start = Date.now() - 3600e3; S.erbj.startSedd = true; });

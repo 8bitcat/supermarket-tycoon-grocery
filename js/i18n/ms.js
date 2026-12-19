@@ -319,4 +319,5 @@ export default {
   "Closed! Serve the last customers.": "Tutup! Layan pelanggan terakhir.",
   "Collect and fill all shelves · {0}": "Ambil dan isi semua rak · {0}",
   "Level {0}!": "Tahap {0}!",
+  "With Double Takings: +{0} coins": "Dengan Hasil Berganda: +{0} syiling",
 };

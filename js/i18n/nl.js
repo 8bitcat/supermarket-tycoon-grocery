@@ -319,4 +319,5 @@ export default {
   "Closed! Serve the last customers.": "Gesloten! Reken af met de laatsten.",
   "Collect and fill all shelves · {0}": "Ophalen en alles vullen · {0}",
   "Level {0}!": "Level {0}!",
+  "With Double Takings: +{0} coins": "Met Dubbele Opbrengst: +{0} munten",
 };

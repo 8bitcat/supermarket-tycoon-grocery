@@ -319,4 +319,5 @@ export default {
   "Closed! Serve the last customers.": "Suljettu! Ota maksu viimeisiltä.",
   "Collect and fill all shelves · {0}": "Nouda ja täytä hyllyt · {0}",
   "Level {0}!": "Taso {0}!",
+  "With Double Takings: +{0} coins": "Tuplatuloilla: +{0} kolikkoa",
 };

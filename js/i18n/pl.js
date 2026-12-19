@@ -319,4 +319,5 @@ export default {
   "Closed! Serve the last customers.": "Zamknięte! Obsłuż ostatnich klientów.",
   "Collect and fill all shelves · {0}": "Odbierz i uzupełnij półki · {0}",
   "Level {0}!": "Poziom {0}!",
+  "With Double Takings: +{0} coins": "Z Podwójnym utargiem: +{0} monet",
 };

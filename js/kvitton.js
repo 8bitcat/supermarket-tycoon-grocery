@@ -92,6 +92,16 @@ function rad(r, y, o) {
   streck(r.ix, y + h + 1, r.iw);
   return h + 5;
 }
+// p4: en blå rad som visar vad Dubbla intäkter hade gett (dagens kvitto och Medan du var borta). Ett tryck öppnar köpet
+// direkt; ingen ruta stoppar spelaren. Raden bryts på två rader när texten inte ryms. → höjden
+function dubblaRad(r, y, extra, plats) {
+  if (ager('dubbla') || !(extra > 0)) return 0;
+  const id = 'dubbla_' + plats, s = T(['With Double Takings: +{0} coins', 'Med Dubbla: +{0} mynt'], tal(extra)), rader = radbryt(s, r.iw - 10), h = rader.length > 1 ? 28 : 18;
+  tangent(id, r.ix, y, r.iw, h, '', () => H.kop('dubbla', plats), { farg: 'bla' });
+  const nere = finger.ner && finger.yta?.id === id ? 2 : 0, ty = y + nere + Math.round((h - 3 - (rader.length * 10 - 3)) / 2) - 1;
+  rader.forEach((rr, i) => skriv(rr, r.ix + r.iw / 2, ty + i * 10, { mitt: true, f: F.blek }));
+  return h + 4;
+}
 // nästa mål på dagens kvitto: bygget som pågår, nästa avdelning (nivå eller mynt kvar) eller nästa butik
 function nastaMal() {
   const b = B(), d = nastaAvd();
@@ -305,6 +315,7 @@ const RUTOR = {
       post(T(['Closing bonus', 'Bonus vid stängning']), '+' + tal(d.bonus), F.gron3);
       streck(r.ix, y, r.iw); y += 5;
       skriv(T(['TOTAL', 'SUMMA']), r.ix, y, { f: F.text }); skriv(tal(d.salt + d.bonus), r.ix + r.iw, y, { hoger: true, f: F.text }); y += 14;
+      y += dubblaRad(r, y, d.salt + d.bonus, 'kvitto');
       // streckkoden
       for (let i = 0; i < r.iw - 20; i++) if ((i * 7 + d.n * 13) % 5 < 2 || i % 9 === 0) fyll(r.ix + 10 + i, y, 1, 12, F.text);
       y += 16;
@@ -327,6 +338,7 @@ const RUTOR = {
       if (d.kedja) y += textblock(T(['Your other shops earned {0} coins.', 'Dina andra butiker tjänade {0} mynt.'], tal(d.kedja)), r.ix, y, r.iw, { f: F.gron3, lh: 10 }) + 4;
       if (d.summa && !d.olle) y += textblock(T(['Only what stood on the shelves was sold. Olle refills them while you are away.', 'Bara det som stod på hyllorna såldes. Olle fyller på medan du är borta.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
       y += textblock(T(['The shop sells for at most {0} hours.', 'Butiken säljer i högst {0} timmar.'], BORTA_MAX_H), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
+      y += dubblaRad(r, y, d.summa + d.kedja, 'borta');
       // m15: det som såldes togs från hyllorna, så en knapp hämtar mynten och fyller alla hyllor direkt (samma pris och
       // logik som «Fyll alla hyllor» i Lagret). Den vanliga «Hämta» står kvar under, som grå knapp.
       const fyll = AVD_ORDNING.filter((a) => avdOppen(a)).reduce((s, a) => s + fyllKost(a), 0);

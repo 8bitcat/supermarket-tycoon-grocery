@@ -319,4 +319,5 @@ export default {
   "Closed! Serve the last customers.": "Kapandı! Son müşterilerden ödeme al.",
   "Collect and fill all shelves · {0}": "Al ve tüm rafları doldur · {0}",
   "Level {0}!": "Seviye {0}!",
+  "With Double Takings: +{0} coins": "Çifte Kazanç ile: +{0} jeton",
 };

@@ -183,6 +183,8 @@ async function kop(k, plats) {
   st8('kop_tryck_' + k);
   const r = await buy(k, plats);
   if (r === 'ok') { st8(`kop:${k}:d${speldagar()}`); kopt(k); }
+  // dagens kvitto och borta-rutan får inte ersättas (kvittot startar nästa dag när det stängs), så där blir det en lapp
+  else if (r === 'web' && (D.namn === 'kvitto' || D.namn === 'borta')) lapp(T(['Purchases are made in the app.', 'Köpen görs i appen.']));
   else if (r === 'web') visa('info', { titel: T(['In the app', 'I appen']), text: T(['Purchases are made in the iPhone and iPad app.', 'Köpen görs i appen på iPhone och iPad.']), ersatt: true });
   else if (r === 'pending') lapp(T(['Waiting for approval…', 'Väntar på godkännande …']));
   else if (r === 'error') lapp(T(['The purchase did not go through.', 'Köpet gick inte igenom.']), F.rod0);

@@ -32,7 +32,7 @@ await pg.goto(`http://127.0.0.1:9535/?lang=${LANG}&notch=1`);
 await pg.waitForFunction(() => window.__D?.namn === 'borta', null, { timeout: 20000 });
 await pg.waitForTimeout(900);
 const lage = () => pg.evaluate(() => ({ mynt: window.__S.mynt, hyllor: Object.entries(window.__S.b[0].avd).map(([d, h]) => `${d} ${h.lager}`).join(', ') }));
-console.log('före', JSON.stringify(await lage()), '· knappar', JSON.stringify(await pg.evaluate(() => ['borta_fyll', 'borta_ok', 'borta_dubbla'].filter((id) => !!window.__yta(id)))));
+console.log('före', JSON.stringify(await lage()), '· knappar', JSON.stringify(await pg.evaluate(() => ['borta_fyll', 'borta_ok', 'dubbla_borta'].filter((id) => !!window.__yta(id)))));
 await pg.screenshot({ path: `${ROOT}borta-${LANG}-${W}-1.png` });
 async function tryck(id) {
   const z = await pg.evaluate((id) => { const z = window.__yta(id); if (!z) return null; const r = document.getElementById('spel').getBoundingClientRect(); return { x: r.left + (z.x + z.w / 2) / window.__Y.b * r.width, y: r.top + (z.y + z.h / 2) / window.__Y.h * r.height }; }, id);

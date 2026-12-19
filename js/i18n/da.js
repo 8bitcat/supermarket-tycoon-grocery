@@ -319,4 +319,5 @@ export default {
   "Closed! Serve the last customers.": "Lukket! Tag betaling fra de sidste.",
   "Collect and fill all shelves · {0}": "Hent og fyld alle hylder · {0}",
   "Level {0}!": "Niveau {0}!",
+  "With Double Takings: +{0} coins": "Med Dobbelt Indtjening: +{0} mønter",
 };
