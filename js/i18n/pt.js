@@ -291,4 +291,6 @@ export default {
   "Tap the till! {0} in line": "Toque no caixa! {0} na fila",
   "reward {0} gems + {1} coins": "prêmio {0} gemas + {1} moedas",
   "{0} · {1} coins": "{0} · {1} moedas",
+  "Open · {0} works here": "Aberto · {0} trabalha aqui",
+  "Scans on its own, in every shop.": "Escaneia sozinho, em todas as lojas.",
 };

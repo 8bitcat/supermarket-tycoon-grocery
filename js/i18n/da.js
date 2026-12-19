@@ -291,4 +291,6 @@ export default {
   "Tap the till! {0} in line": "Tryk på kassen! {0} i kø",
   "reward {0} gems + {1} coins": "belønning {0} ædelsten + {1} mønter",
   "{0} · {1} coins": "{0} · {1} mønter",
+  "Open · {0} works here": "Åben · {0} arbejder her",
+  "Scans on its own, in every shop.": "Scanner selv, i alle butikker.",
 };

@@ -291,4 +291,6 @@ export default {
   "Tap the till! {0} in line": "Napauta kassaa! {0} jonossa",
   "reward {0} gems + {1} coins": "palkkio {0} jalokiveä + {1} kolikkoa",
   "{0} · {1} coins": "{0} · {1} kolikkoa",
+  "Open · {0} works here": "Auki · {0} on töissä täällä",
+  "Scans on its own, in every shop.": "Skannaa itse, joka kaupassa.",
 };

@@ -291,4 +291,6 @@ export default {
   "Tap the till! {0} in line": "Kasaya dokun! Sırada {0} kişi",
   "reward {0} gems + {1} coins": "ödül {0} elmas + {1} jeton",
   "{0} · {1} coins": "{0} · {1} jeton",
+  "Open · {0} works here": "Açık · {0} burada çalışıyor",
+  "Scans on its own, in every shop.": "Her dükkanda kendi kendine okutur.",
 };

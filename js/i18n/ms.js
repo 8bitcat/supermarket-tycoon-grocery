@@ -291,4 +291,6 @@ export default {
   "Tap the till! {0} in line": "Ketik kaunter! {0} beratur",
   "reward {0} gems + {1} coins": "ganjaran {0} permata + {1} syiling",
   "{0} · {1} coins": "{0} · {1} syiling",
+  "Open · {0} works here": "Dibuka · {0} bekerja di sini",
+  "Scans on its own, in every shop.": "Mengimbas sendiri, di setiap kedai.",
 };

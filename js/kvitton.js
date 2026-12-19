@@ -125,10 +125,12 @@ const RUTOR = {
       // kassorna
       for (let i = 1; i < KASSOR.length; i++) {
         const har = b.kassor > i, kan = b.niva >= KASSOR[i].niva;
-        y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(['Till {0}', 'Kassa {0}'], i + 1), text: har ? T(['Built. Hire a cashier to open it.', 'Byggd. Anställ en kassör så öppnar den.']) : kan ? T(['More tills, shorter queues.', 'Fler kassor, kortare köer.']) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], KASSOR[i].niva),
+        // vem som jobbar i kassan (Tove i kassa 2, Sixten i kassa 3), annars att den väntar på en kassör
+        const kassor = FOLK_ORDNING.find((n) => FOLK[n].kassa === i && harFolk(n));
+        y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(['Till {0}', 'Kassa {0}'], i + 1), text: har ? (kassor ? T(['Open · {0} works here', 'Öppen · {0} jobbar här'], FOLK[kassor].namn) : T(['Built. Hire a cashier to open it.', 'Byggd. Anställ en kassör så öppnar den.'])) : kan ? T(['More tills, shorter queues.', 'Fler kassor, kortare köer.']) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], KASSOR[i].niva),
           id: 'kassa_bygg_' + i, knapp: har ? '✓' : tal(kassaKost(i)), kikon: har ? null : R.ikon('mynt'), av: har || !kan || b.kassor !== i, ocksaAv: !har, gor: () => H.byggKassa() });
       }
-      y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(KOP.extrakassa.namn), text: T(KOP.extrakassa.text), id: 'kop_extrakassa', knapp: ager('extrakassa') ? '✓' : H.pris?.('extrakassa') || KOP.extrakassa.usd, av: ager('extrakassa'), farg: 'bla', gor: () => H.kop('extrakassa') });
+      y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(KOP.extrakassa.namn), text: T(['Scans on its own, in every shop.', 'Scannar själv, i alla butiker.']), id: 'kop_extrakassa', knapp: ager('extrakassa') ? '✓' : H.pris?.('extrakassa') || KOP.extrakassa.usd, av: ager('extrakassa'), farg: 'bla', gor: () => H.kop('extrakassa') });
       for (const n of FOLK_ORDNING) {
         const f = FOLK[n], har = harFolk(n), nv = folkNiva(n), tk = tranaKost(n);
         const las = b.niva < f.niva ? T(['Level {0}', 'Nivå {0}'], f.niva) : f.kassa != null && f.kassa >= b.kassor ? T(['Needs till {0}', 'Behöver kassa {0}'], f.kassa + 1) : null;

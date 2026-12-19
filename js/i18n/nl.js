@@ -291,4 +291,6 @@ export default {
   "Tap the till! {0} in line": "Tik op de kassa! {0} in de rij",
   "reward {0} gems + {1} coins": "beloning {0} edelstenen + {1} munten",
   "{0} · {1} coins": "{0} · {1} munten",
+  "Open · {0} works here": "Open · {0} werkt hier",
+  "Scans on its own, in every shop.": "Scant zelf, in elke winkel.",
 };
