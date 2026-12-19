@@ -107,18 +107,13 @@ function ritaVagg(t, H) {
   for (let i = 1; i <= 4; i++) prick1(cx + Math.round(Math.sin((mi / 60) * 6.283) * i), cy - Math.round(Math.cos((mi / 60) * 6.283) * i), F.rod2);
   yta('klocka', k.x - 4, k.y - 2, k.w + 8, k.h + 6, () => H.klocka());
   // dagens nummer under klockan
-  const ds = T(['Day {0}', 'Dag {0}'], B().dag.n);
-  skriv(ds, cx, k.y + 16 - 1, { mitt: true, f: F.blek, sk: F.mork });
-  // kampanjskylten hänger i taket mellan klockan och lagret
-  // namnet på en eller två rader om det får plats; annars avdelningens vara och «×1,5» (hela namnet visas vid tryck).
-  // Inget kapas med «…».
-  const kamp = kampanj(), kOppen = avdOppen(kamp.avd), ks = T(kamp.namn);
-  const kx = Math.round(cx + 18), maxW = L.lagerDorr.x - kx - 4, tmax = maxW - 6;
-  let rader = radbryt(ks, tmax);
-  if (rader.length > 2 || rader.some((r) => bredden(r) > tmax)) rader = null;
-  const ik = rader ? null : R.vara(kamp.avd, 0), ggr = '×' + String(KAMPANJ_F).replace('.', ['en', 'id', 'ms'].includes(SPRAK) ? '.' : ',');
-  const kw = rader ? Math.max(...rader.map((r) => bredden(r))) + 10 : ik.width + bredden(ggr) + 12, kh = rader ? 2 + rader.length * 9 : Math.max(11, ik.height + 4);
-  if (maxW > 30) {
+  const vr = vaggRutor();
+  skriv(vr.dag.s, cx, vr.dag.y, { mitt: true, f: F.blek, sk: F.mork });
+  // kampanjskylten hänger i taket mellan klockan och lagret (vaggRutor räknar ut den så att den aldrig täcker
+  // dagens nummer eller lagerdörrens text)
+  const ks = vr.skylt, kamp = kampanj(), kOppen = avdOppen(kamp.avd);
+  if (ks) {
+    const { x: kx, w: kw, h: kh, rader, ik, ggr } = ks;
     fyll(kx + 4, top + 1, 1, 4, F.gra2); fyll(kx + kw - 5, top + 1, 1, 4, F.gra2);
     fyll(kx, top + 5, kw, kh, F.kant); fyll(kx + 1, top + 6, kw - 2, kh - 2, kOppen ? F.rod : F.gra2); fyll(kx + 1, top + 6, kw - 2, 1, kOppen ? F.rod0 : F.gra);
     if (rader) rader.forEach((r, i) => skriv(r, kx + kw / 2, top + 7 + i * 9, { mitt: true, f: F.blek }));
@@ -127,8 +122,42 @@ function ritaVagg(t, H) {
   }
   // lagerdörren: lagret och påfyllningen
   const ld = L.lagerDorr; rita(R.lagerdorr(), ld.x, ld.y);
-  skriv(T(['STOCK', 'LAGER']), ld.x + 13, ld.y + 3, { mitt: true, f: F.blek, sk: F.kant });
+  skriv(vr.lager.s, vr.lager.x, vr.lager.y, { f: F.blek, sk: F.kant });
   yta('lager', ld.x - 2, ld.y, ld.w + 4, ld.h + 4, () => H.lager());
+}
+// Väggens texter och kampanjskylt som rutor (x, y, w, h i bildpunkter), så att de kan ritas utan att överlappa och
+// provas på alla språk (tools/vagg.mjs). Lagerdörrens text står mitt över dörren men skjuts in så att den inte går
+// utanför skärmen. Kampanjskylten börjar till höger om dagens nummer och slutar 3 bildpunkter före lagertexten; namnet
+// står på en eller två rader om det får plats, annars avdelningens vara och «×1,5» (hela namnet visas vid tryck), och
+// ryms inte ens det hängs ingen skylt. Inget kapas med «…».
+export function vaggRutor(kamp = kampanj(), dagN = B().dag.n) {
+  const top = L.top, k = L.klocka, cx = k.x + 7, ld = L.lagerDorr;
+  const ds = T(['Day {0}', 'Dag {0}'], dagN), dw = bredden(ds);
+  const dag = { s: ds, x: cx - Math.round(dw / 2), y: k.y + 15, w: dw, h: 9 };
+  const ls = T(['STOCK', 'LAGER']), lw = bredden(ls), lx = Math.max(ld.x - 8, Math.min(L.w - lw - 2, ld.x + 13 - Math.round(lw / 2)));
+  const lager = { s: ls, x: lx, y: ld.y + 3, w: lw, h: 9 };
+  // skylten får börja vid klockans högerkant om den är kort nog att hänga ovanför dagens nummer, annars till höger om det
+  const ks = T(kamp.namn), slut = Math.min(ld.x, lager.x) - 3;
+  const ggr = '×' + String(KAMPANJ_F).replace('.', ['en', 'id', 'ms'].includes(SPRAK) ? '.' : ',');
+  const forslag = [];
+  for (const kx of [Math.max(Math.round(cx + 18), dag.x + dag.w + 3), k.x + k.w + 2]) {
+    const maxW = slut - kx, tmax = maxW - 10;
+    let rader = radbryt(ks, tmax);
+    if (rader.length > 2 || rader.some((r) => bredden(r) > tmax)) rader = null;
+    const ik = rader ? null : R.vara(kamp.avd, 0);
+    // utan namn: varan och «×1,5», och är det för brett bara varan
+    let g = ggr, kw = rader ? Math.max(...rader.map((r) => bredden(r))) + 10 : ik.width + bredden(ggr) + 12;
+    if (!rader && kw > maxW) { g = ''; kw = ik.width + 10; }
+    const kh = rader ? 2 + rader.length * 9 : Math.max(11, ik.height + 4);
+    forslag.push({ x: kx, y: top + 1, w: kw, h: kh + 4, kh, rader, ik, ggr: g, ryms: kw <= maxW });
+  }
+  // helst till höger om dagens nummer; annars närmare klockan, men bara om skylten då slutar ovanför dagens nummer
+  const [hoger, nara] = forslag;
+  let skylt = null;
+  if (hoger.ryms) skylt = hoger;
+  else if (nara.ryms && nara.y + nara.h <= dag.y - 1) skylt = nara;
+  if (skylt) skylt.h = skylt.kh;
+  return { dag, lager, skylt: skylt && { ...skylt, y: top + 5 } };
 }
 
 // o.antal = så många varor som visas (avtäckningen ställer fram dem en i taget), o.fall = hur högt den senaste faller
