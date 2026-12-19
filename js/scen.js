@@ -1,9 +1,9 @@
 // Supermarket Tycoon – ritar butiken: golvet, väggen (fönster, klocka, anslagstavla, lagerdörr, kampanjskylt),
 // hyllorna med sina varor, byggplatsen, kassabanorna med personalen, kunderna med korgar och pratbubblor, entrén.
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
-import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
-import { T, mynt as tal, langTid } from './oversatt.js';
-import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, STAM, FOLK } from './data.js';
+import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
+import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
+import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, STAM, FOLK, KAMPANJ_F } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
 import { SIM, dagOppen, kundVidKassa } from './butik.js';
@@ -82,13 +82,20 @@ function ritaVagg(t, H) {
   const ds = T(['Day {0}', 'Dag {0}'], B().dag.n);
   skriv(ds, cx, k.y + 16 - 1, { mitt: true, f: F.blek, sk: F.mork });
   // kampanjskylten hänger i taket mellan klockan och lagret
+  // namnet på en eller två rader om det får plats; annars avdelningens vara och «×1,5» (hela namnet visas vid tryck).
+  // Inget kapas med «…».
   const kamp = kampanj(), kOppen = avdOppen(kamp.avd), ks = T(kamp.namn);
-  const kx = Math.round(cx + 18), kw = Math.min(L.lagerDorr.x - kx - 4, bredden(ks) + 10);
-  if (kw > 30) {
+  const kx = Math.round(cx + 18), maxW = L.lagerDorr.x - kx - 4, tmax = maxW - 6;
+  let rader = radbryt(ks, tmax);
+  if (rader.length > 2 || rader.some((r) => bredden(r) > tmax)) rader = null;
+  const ik = rader ? null : R.vara(kamp.avd, 0), ggr = '×' + String(KAMPANJ_F).replace('.', ['en', 'id', 'ms'].includes(SPRAK) ? '.' : ',');
+  const kw = rader ? Math.max(...rader.map((r) => bredden(r))) + 10 : ik.width + bredden(ggr) + 12, kh = rader ? 2 + rader.length * 9 : Math.max(11, ik.height + 4);
+  if (maxW > 30) {
     fyll(kx + 4, top + 1, 1, 4, F.gra2); fyll(kx + kw - 5, top + 1, 1, 4, F.gra2);
-    fyll(kx, top + 5, kw, 11, F.kant); fyll(kx + 1, top + 6, kw - 2, 9, kOppen ? F.rod : F.gra2); fyll(kx + 1, top + 6, kw - 2, 1, kOppen ? F.rod0 : F.gra);
-    skriv(kapa(ks, kw - 6), kx + kw / 2, top + 7, { mitt: true, f: F.blek });
-    yta('kampanj', kx, top + 3, kw, 14, () => H.kampanj());
+    fyll(kx, top + 5, kw, kh, F.kant); fyll(kx + 1, top + 6, kw - 2, kh - 2, kOppen ? F.rod : F.gra2); fyll(kx + 1, top + 6, kw - 2, 1, kOppen ? F.rod0 : F.gra);
+    if (rader) rader.forEach((r, i) => skriv(r, kx + kw / 2, top + 7 + i * 9, { mitt: true, f: F.blek }));
+    else { rita(ik, kx + 5, top + 5 + Math.round((kh - ik.height) / 2)); skriv(ggr, kx + 7 + ik.width, top + 5 + Math.round((kh - 7) / 2), { f: F.blek }); }
+    yta('kampanj', kx, top + 3, kw, kh + 3, () => H.kampanj());
   }
   // lagerdörren: lagret och påfyllningen
   const ld = L.lagerDorr; rita(R.lagerdorr(), ld.x, ld.y);

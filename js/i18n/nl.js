@@ -309,4 +309,10 @@ export default {
   "Music: {0}": "Muziek: {0}",
   "Sound: {0}": "Geluid: {0}",
   "Alerts: {0}": "Meldingen: {0}",
+  "nav:Stock": "Opslag",
+  "nav:Staff": "Team",
+  "nav:Build": "Bouwen",
+  "nav:Goals": "Doelen",
+  "nav:Shop": "Winkel",
+  "Your first customer is on the way to the till!": "Je eerste klant is op weg naar de kassa!",
 };

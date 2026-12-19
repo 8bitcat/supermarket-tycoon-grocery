@@ -309,4 +309,10 @@ export default {
   "Music: {0}": "Müzik: {0}",
   "Sound: {0}": "Ses: {0}",
   "Alerts: {0}": "Bildirimler: {0}",
+  "nav:Stock": "Stok",
+  "nav:Staff": "Ekip",
+  "nav:Build": "İnşa Et",
+  "nav:Goals": "Hedef",
+  "nav:Shop": "Dükkan",
+  "Your first customer is on the way to the till!": "İlk müşterin kasaya doğru geliyor!",
 };

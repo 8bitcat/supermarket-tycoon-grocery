@@ -309,4 +309,10 @@ export default {
   "Music: {0}": "Musiikki: {0}",
   "Sound: {0}": "Äänet: {0}",
   "Alerts: {0}": "Ilmoitukset: {0}",
+  "nav:Stock": "Hyllyt",
+  "nav:Staff": "Tiimi",
+  "nav:Build": "Raken-\nna",
+  "nav:Goals": "Teh-\ntävät",
+  "nav:Shop": "Kauppa",
+  "Your first customer is on the way to the till!": "Ensimmäinen asiakkaasi on matkalla kassalle!",
 };

@@ -309,4 +309,10 @@ export default {
   "Music: {0}": "Musik: {0}",
   "Sound: {0}": "Suara: {0}",
   "Alerts: {0}": "Notifikasi: {0}",
+  "nav:Stock": "Stok",
+  "nav:Staff": "Staf",
+  "nav:Build": "Bangun",
+  "nav:Goals": "Target",
+  "nav:Shop": "Toko",
+  "Your first customer is on the way to the till!": "Pelanggan pertamamu sedang menuju kasir!",
 };

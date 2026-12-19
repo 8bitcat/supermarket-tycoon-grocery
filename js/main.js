@@ -4,7 +4,7 @@
 // Skärmen uppifrån: prislapparna (mynt, nivå, gem, meny) · butiken · mätaren mot nästa avdelning · kassatangenterna.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
 import { T, mynt as tal, langTid, valjSprak } from './oversatt.js';
-import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
+import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
 import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER } from './data.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
@@ -237,7 +237,9 @@ function klarAvd(d) {
 const STARTKASSA = 150;
 guideHandelser({
   st8,
-  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : !oppen()) && (steg !== 'kassa' || !!kundVidKassa(0)),
+  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : !oppen()),
+  // m1: första lappen syns direkt; steget väntar på kunden och går vidare först när spelaren trycker på kassan
+  vantar: (steg) => steg === 'kassa' && !kundVidKassa(0),
   start: (steg) => {
     if (steg === 'kassa') {
       SIM.paus = true;
@@ -302,10 +304,29 @@ function visatSaldo() {
 }
 
 // ---------- skärmen ----------
-const HUD_H = 24, MAT_H = 18, NAV_H = 40;
+const HUD_H = 24, MAT_H = 18;
+// knappraden har egna, korta namn per språk (nycklarna «nav:…» i js/i18n; engelskan är det som står efter «nav:»).
+// Ett namn som ändå inte får plats bryts på två rader (\n i översättningen, mellanslag eller avstavning), och då blir
+// knappraden 8 bildpunkter högre. Inget namn kapas med «…».
 const NAV = [
-  ['lager', 'lager', ['Stock', 'Lager']], ['folk', 'folk', ['Staff', 'Folk']], ['bygg', 'bygg', ['Build', 'Bygg']], ['mal', 'mal', ['Goals', 'Mål']], ['kop', 'kop', ['Shop', 'Köp']],
+  ['lager', 'lager', ['nav:Stock', 'Lager']], ['folk', 'folk', ['nav:Staff', 'Folk']], ['bygg', 'bygg', ['nav:Build', 'Bygg']], ['mal', 'mal', ['nav:Goals', 'Mål']], ['kop', 'kop', ['nav:Shop', 'Köp']],
 ];
+const navBredd = () => Math.floor((Y.b - 8) / NAV.length);
+let navMinne = { b: 0, rader: [] };
+function navRader() {
+  if (navMinne.b === Y.b) return navMinne.rader;
+  const max = navBredd() - 6;
+  navMinne = { b: Y.b, rader: NAV.map(([, , namn]) => radbryt(T(namn).replace(/^nav:/, ''), max).flatMap((r) => avstava(r, max)).slice(0, 2)) };
+  return navMinne.rader;
+}
+// ett ord som är bredare än max delas med bindestreck
+function avstava(ord, max) {
+  const ut = [];
+  while (bredden(ord) > max && ord.length > 2) { let i = ord.length - 1; while (i > 2 && bredden(ord.slice(0, i) + '-') > max) i--; ut.push(ord.slice(0, i) + '-'); ord = ord.slice(i); }
+  ut.push(ord);
+  return ut;
+}
+const navH = () => (navRader().some((r) => r.length > 1) ? 48 : 40);
 function ritaHud(t) {
   const y = Y.ovan;
   fyll(0, 0, Y.b, y + HUD_H, F.mork); fyll(0, y + HUD_H - 1, Y.b, 1, F.kant);
@@ -358,14 +379,15 @@ function ritaMatare(t, y) {
 function ritaNav(t, y) {
   fyll(0, y, Y.b, Y.h - y, F.mork); fyll(0, y, Y.b, 2, F.brun2);
   // kassaapparatens tangentbord: fem tangenter på en metallplåt
-  const n = NAV.length, bw = Math.floor((Y.b - 8) / n);
-  NAV.forEach(([id, ik, namn], i) => {
+  const bw = navBredd(), alla = navRader(), tva = navH() > 40;
+  NAV.forEach(([id, ik], i) => {
     const x = 4 + i * bw, farg = id === 'kop' ? 'bla' : id === 'bygg' ? 'gul' : 'gradde';
     const gor = { lager: () => visa('lager'), folk: () => visa('folk'), bygg: () => visa('bygg', { flik: 0 }), mal: () => visa('mal'), kop: () => visa('kop') }[id];
-    tangent('nav_' + id, x + 1, y + 5, bw - 2, NAV_H - 8, '', gor, { farg });
+    tangent('nav_' + id, x + 1, y + 5, bw - 2, navH() - 8, '', gor, { farg });
     const ic = R.ikon(ik);
     rita(ic, x + Math.floor((bw - ic.width) / 2), y + 7);
-    skriv(kapa(T(namn), bw - 6), x + bw / 2, y + 21, { mitt: true, f: farg === 'bla' ? F.blek : F.text });
+    const rader = alla[i], ty = y + 21 + (tva && rader.length === 1 ? 4 : 0);
+    rader.forEach((s, j) => skriv(s, x + bw / 2, ty + j * 9, { mitt: true, f: farg === 'bla' ? F.blek : F.text }));
     const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0, kop: startKvar() > 0 && !ager('startkorg') }[id];
     if (har) lampa(x + bw - 6, y + 7);
   });
@@ -375,7 +397,7 @@ function ritaToast(nu) {
   if (!tt) return;
   const a = (nu - tt.t) / 1000;
   if (a > tt.d) { G.toast = null; return; }
-  const bas = Y.h - Y.nedan - NAV_H - MAT_H - 6;
+  const bas = Y.h - Y.nedan - navH() - MAT_H - 6;
   if (tt.kop && !ager(tt.kop)) {
     const w = Math.min(Y.b - 16, 190), x = Math.round((Y.b - w) / 2), yy = bas - 46;
     fyll(x, yy, w, 44, F.kant); fyll(x + 1, yy + 1, w - 2, 42, F.mork2);
@@ -390,7 +412,7 @@ function ritaToast(nu) {
   else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), Y.b / 2, yy + 4, { mitt: true, f: tt.f }); skriv(ord.slice(half).join(' '), Y.b / 2, yy + 14, { mitt: true, f: tt.f }); }
 }
 function ritaAllt(t, nu) {
-  const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - NAV_H, matY = navY - MAT_H, h = matY - top;
+  const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - navH(), matY = navY - MAT_H, h = matY - top;
   if (!L.klar || L.top !== top || L.w !== Y.b || L.h !== h) planera(top, Y.b, h);
   fyll(0, 0, Y.b, Y.h, F.mork);
   ritaButik(t, scenH);
@@ -421,7 +443,7 @@ if (nySpelare) st8('ny_spelare');
 // start: guiden för nya spelare, annars det som hänt medan spelaren var borta, gåvan och välkommen tillbaka
 {
   storlek();
-  const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - NAV_H; planera(top, Y.b, navY - MAT_H - top);
+  const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - navH(); planera(top, Y.b, navY - MAT_H - top);
   if (S.guide === 0) { if (nySpelare) guideStart(1); else S.guide = -1; }
   else if (guideAktiv()) guideStart(S.guide);
   const res = nySpelare ? null : bortaRakna();
