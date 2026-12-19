@@ -119,6 +119,7 @@ function ritaHylla(d, p, t, H) {
   let s = `${h.lager}/${cap}`, farg = 'papp';
   if (gml) { s = T(['Old!', 'Gammalt!']); farg = 'rod'; } else if (tom) { s = T(['Empty!', 'Tom!']); farg = Math.floor(t * 3) % 2 ? 'rod' : 'gul'; } else if (lagt) farg = 'gul';
   const lw = bredden(s) + 12, lx = p.x + p.w - lw - 2, ly = p.y + R.HYLLA_H - 7;
+  p.lappX = lx;   // kunderna ställer sig till vänster om lappen (plan.js vidHyllan)
   prislapp(lx, ly, lw, 10, { farg });
   skriv(s, lx + 8, ly + 1, { f: farg === 'rod' ? F.blek : F.text });
   yta('hylla_' + d, p.x, p.y, p.w, R.HYLLA_H + 2, () => H.hylla(d), { ljud: null });

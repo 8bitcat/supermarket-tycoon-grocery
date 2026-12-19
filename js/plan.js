@@ -20,8 +20,8 @@ export function planera(top, w, h) {
     const x = m + k * (sw + g), y = L.radY0 + r * L.rad;
     L.plats[d] = { x, y, w: sw, h: HYLLA_H, gangY: y + HYLLA_H + 8 };
   });
-  // korridorerna man går upp och ner i
-  L.korr = [Math.round(m / 2), m + sw + g / 2, m + 2 * sw + 1.5 * g, w - Math.round(m / 2) - 1];
+  // korridorerna man går upp och ner i; de yttersta ligger så långt in att hela figuren (16 bred) syns på skärmen (a3)
+  L.korr = [KANT + 2, m + sw + g / 2, m + 2 * sw + 1.5 * g, w - KANT - 3];
   // kassorna: disk + bana, från vänster
   L.dorrY = L.bot - DORR_H;
   L.kassaY = L.dorrY - KASSA_LH - 4;
@@ -44,6 +44,15 @@ export function vagMellan(a, b) {
   const mitt = (a.x + b.x) / 2;
   let k = L.korr[0];
   for (const x of L.korr) if (Math.abs(x - mitt) < Math.abs(k - mitt)) k = x;
-  k += a.fil || 0; // var och en går i sin egen fil, så att kunderna inte staplas på varandra
+  // var och en går i sin egen fil, så att kunderna inte staplas på varandra, men filen trycker aldrig ut någon utanför kanten
+  k = Math.max(KANT, Math.min(L.w - KANT, k + (a.fil || 0)));
   return [{ x: k, y: a.y }, { x: k, y: b.y }, { x: b.x, y: b.y }];
+}
+// figurerna är 16 bildpunkter breda och ritas från x − 8: närmare kanten än så går ingen
+export const KANT = 9;
+// var en kund (eller Olle) ställer sig vid hyllan: till vänster om prislappen, inte framför den (a3). Prislappens
+// vänsterkant (lappX) skrivs av scen.js när hyllan ritas; figurens huvud och kropp är 8–10 bildpunkter breda.
+export function vidHyllan(p, r = Math.random()) {
+  const lappX = p.lappX ?? p.x + p.w - 40, x0 = Math.max(KANT, p.x + 3), x1 = Math.max(x0, lappX - 6);
+  return { x: Math.round(x0 + r * (x1 - x0)), y: p.gangY };
 }

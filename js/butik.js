@@ -3,7 +3,7 @@
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
 import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK } from './data.js';
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid } from './spar.js';
-import { L, vagMellan } from './plan.js';
+import { L, vagMellan, vidHyllan } from './plan.js';
 import { HYLLA_H } from './ritverk.js';
 import { utseende } from './folk.js';
 
@@ -52,7 +52,7 @@ function gaTill(k, p) { k.vag = vagMellan(k, p); }
 function nastaMal(k) {
   if (k.lista.length) {
     const d = k.lista[0], p = L.plats[d];
-    gaTill(k, { x: p.x + 6 + Math.random() * (p.w - 12), y: p.gangY });
+    gaTill(k, vidHyllan(p));
     k.fas = 'handla';
     return;
   }
@@ -148,7 +148,7 @@ function personalTanker(f, dt) {
   if (!val.length) return;
   const d = val[0], p = L.plats[d];
   f.mal = d; f.fas = 'gar';
-  f.vag = vagMellan(f, { x: p.x + p.w / 2, y: p.gangY });
+  f.vag = vagMellan(f, vidHyllan(p, 0.5));
 }
 
 // ---------- varje bildruta ----------
