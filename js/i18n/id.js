@@ -302,4 +302,6 @@ export default {
   "gems": "permata",
   "item per customer": "barang per pembeli",
   "Golden Cart: forever, in every shop.": "Kereta Emas: selamanya, di setiap toko.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Target berikutnya: {0} di level {1}. Kamu di level {2}.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Target berikutnya: {0} seharga {1} koin. Kamu punya {2}.",
 };

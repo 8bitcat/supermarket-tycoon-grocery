@@ -302,4 +302,6 @@ export default {
   "gems": "elmas",
   "item per customer": "müşteri başı ürün",
   "Golden Cart: forever, in every shop.": "Altın Araba: sonsuza dek, her dükkanda.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Sıradaki hedef: {1}. seviyede {0}. Sen {2}. seviyedesin.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Sıradaki hedef: {1} jetona {0}. Sende {2} var.",
 };

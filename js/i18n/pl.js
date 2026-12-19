@@ -302,4 +302,6 @@ export default {
   "gems": "klejnotów",
   "item per customer": "towar na klienta",
   "Golden Cart: forever, in every shop.": "Złoty Wózek: na zawsze, w każdym sklepie.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Następny cel: {0} na poziomie {1}. Masz poziom {2}.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Następny cel: {0} za {1} monet. Masz {2}.",
 };

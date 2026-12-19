@@ -302,4 +302,6 @@ export default {
   "gems": "ædelsten",
   "item per customer": "vare pr. kunde",
   "Golden Cart: forever, in every shop.": "Den Gyldne Vogn: for altid, i alle butikker.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Næste mål: {0} på niveau {1}. Du er på niveau {2}.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Næste mål: {0} for {1} mønter. Du har {2}.",
 };

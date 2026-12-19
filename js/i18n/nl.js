@@ -302,4 +302,6 @@ export default {
   "gems": "edelstenen",
   "item per customer": "artikel per klant",
   "Golden Cart: forever, in every shop.": "Gouden Kar: voor altijd, in elke winkel.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Volgend doel: {0} op niveau {1}. Je bent niveau {2}.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Volgend doel: {0} voor {1} munten. Je hebt er {2}.",
 };

@@ -92,6 +92,20 @@ function rad(r, y, o) {
   streck(r.ix, y + h + 1, r.iw);
   return h + 5;
 }
+// nästa mål på dagens kvitto: bygget som pågår, nästa avdelning (nivå eller mynt kvar) eller nästa butik
+function nastaMal() {
+  const b = B(), d = nastaAvd();
+  if (b.bygge) return T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar()));
+  if (d) {
+    if (b.niva < AVD[d].niva) return T(['Next goal: {0} at level {1}. You are level {2}.', 'Nästa mål: {0} på nivå {1}. Du är på nivå {2}.'], T(AVD[d].namn), AVD[d].niva, b.niva);
+    if (S.mynt >= avdKost(d)) return T(['{0} can now be built!', '{0} kan byggas nu!'], T(AVD[d].namn));
+    return T(['Next goal: {0} for {1} coins. You have {2}.', 'Nästa mål: {0} för {1} mynt. Du har {2}.'], T(AVD[d].namn), tal(avdKost(d)), tal(S.mynt));
+  }
+  const n = nastaButik();
+  if (!n) return null;
+  if (kanNyButik()) return T(['{0} can now be built!', '{0} kan byggas nu!'], T(n.namn));
+  return T(['Next goal: {0} for {1} coins. You have {2}.', 'Nästa mål: {0} för {1} mynt. Du har {2}.'], T(n.namn), tal(n.kost), tal(S.mynt));
+}
 // innehållet i ett paket som brickor bredvid varandra: [ikon, värde, etikett], och en rad under → höjden
 function brickor(r, y, lista, under) {
   const n = lista.length, bw = Math.floor((r.iw - 4 * (n - 1)) / n);
@@ -290,6 +304,9 @@ const RUTOR = {
       for (let i = 0; i < r.iw - 20; i++) if ((i * 7 + d.n * 13) % 5 < 2 || i % 9 === 0) fyll(r.ix + 10 + i, y, 1, 12, F.text);
       y += 16;
       skriv(d.rad || T(['Thank you, see you tomorrow!', 'Tack och välkommen åter!']), r.ix + r.iw / 2, y, { mitt: true, f: F.text2 }); y += 14;
+      // nästa mål och hur långt kvar, så att det finns ett skäl att öppna nästa dag
+      const mal = nastaMal();
+      if (mal) { streck(r.ix, y - 2, r.iw); y += 3; y += textblock(mal, r.ix, y, r.iw, { f: F.rod2, lh: 10, mitt: true }) + 4; }
       tangent('ny_dag', r.ix, y, r.iw, 22, T(['Open day {0}', 'Öppna dag {0}'], d.n + 1), () => stang(), { farg: 'gron' }); y += 26;
       return y - y0;
     });

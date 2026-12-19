@@ -302,4 +302,6 @@ export default {
   "gems": "gemmes",
   "item per customer": "article par client",
   "Golden Cart: forever, in every shop.": "Chariot doré : pour toujours, dans chaque magasin.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Prochain objectif : {0} au niveau {1}. Tu es au niveau {2}.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Prochain objectif : {0} pour {1} pièces. Tu en as {2}.",
 };

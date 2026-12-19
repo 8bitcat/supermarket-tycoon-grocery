@@ -302,4 +302,6 @@ export default {
   "gems": "jalokiveä",
   "item per customer": "tuote per asiakas",
   "Golden Cart: forever, in every shop.": "Kultakärryt: ikuisesti, joka kaupassa.",
+  "Next goal: {0} at level {1}. You are level {2}.": "Seuraava tavoite: {0} tasolla {1}. Olet tasolla {2}.",
+  "Next goal: {0} for {1} coins. You have {2}.": "Seuraava tavoite: {0}, hinta {1} kolikkoa. Sinulla on {2}.",
 };
