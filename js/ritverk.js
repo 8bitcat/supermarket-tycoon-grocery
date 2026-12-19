@@ -261,6 +261,26 @@ export function lastbil() {
 export function lada(farg = 0xc98e52) {
   return cache(`lada:${farg}`, 10, 9, (P) => { P.rect(0, 0, 10, 9, farg); P.rect(0, 0, 10, 2, 0xe8b878); P.rect(0, 4, 10, 1, 0x7c4a2a); P.rect(4, 0, 2, 9, 0x7c4a2a); P.kontur(); });
 }
+// a7: leveranslådan i stort när den packas upp: lådan (24 × 15) och locket med rosett (26 × 9) var för sig
+export function storLada() {
+  return cache('storlada', 24, 15, (P) => {
+    P.rect(0, 0, 24, 15, 0xc98e52); P.rect(0, 0, 24, 2, 0x7c4a2a); P.rect(0, 2, 24, 1, 0xa46a3a);
+    for (const y of [7, 12]) { P.rect(0, y, 24, 1, 0xa46a3a); P.rect(0, y - 1, 24, 1, 0xe8b878); }
+    P.rect(0, 3, 1, 12, 0xe8b878); P.rect(23, 3, 1, 12, 0x7c4a2a); P.rect(0, 14, 24, 1, 0x7c4a2a);
+    P.rect(10, 0, 4, 15, 0xe8604c); P.rect(10, 0, 1, 15, 0xff9a84); P.rect(13, 0, 1, 15, 0xc23e3a);
+    P.kontur();
+  });
+}
+export function storLock() {
+  return cache('storlock', 26, 9, (P) => {
+    P.rect(0, 4, 26, 5, 0xc98e52); P.rect(0, 4, 26, 1, 0xe8b878); P.rect(0, 8, 26, 1, 0x7c4a2a); P.rect(25, 4, 1, 5, 0x7c4a2a);
+    P.rect(11, 4, 4, 5, 0xe8604c); P.rect(11, 4, 1, 5, 0xff9a84); P.rect(14, 4, 1, 5, 0xc23e3a);
+    // rosetten
+    P.rect(7, 1, 4, 3, 0xe8604c); P.rect(15, 1, 4, 3, 0xe8604c); P.rect(7, 1, 4, 1, 0xff9a84); P.rect(15, 1, 4, 1, 0xff9a84);
+    P.rect(11, 2, 4, 2, 0xc23e3a); P.px(8, 2, 0xc23e3a); P.px(17, 2, 0xc23e3a);
+    P.kontur();
+  });
+}
 export function gavolada() {
   return cache('gavolada', 12, 11, (P) => { P.rect(0, 2, 12, 9, 0xc98e52); P.rect(0, 2, 12, 2, 0xe8b878); P.rect(5, 2, 2, 9, 0xe8604c); P.rect(0, 5, 12, 2, 0xe8604c); P.rect(3, 0, 3, 2, 0xe8604c); P.rect(7, 0, 3, 2, 0xe8604c); P.kontur(); });
 }

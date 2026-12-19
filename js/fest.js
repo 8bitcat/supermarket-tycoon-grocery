@@ -88,13 +88,14 @@ function band(x, y, w, h) {
 }
 
 // ---------- a7: leveranslådan ----------
-// l = { t0, x, y (lådans mitt), titel }. Lådan faller ner och studsar (0–0,3 s), skakar (0,3–0,6), locket flyger av
+// l = { t0, x, y (lådans mitt), titel, dimTop (nedtoningen börjar under prislapparna) }. Lådan faller ner och studsar (0–0,3 s), skakar (0,3–0,6), locket flyger av
 // (LADA_OPPNA, main skickar mynten och gemen då) och lådan står kvar öppen med glitter. → 'slut' efteråt.
 export const LADA_OPPNA = 0.6, LADA_SEK = 1.6;
 export function ritaLada(l, t) {
   const a = t - l.t0;
   if (a >= LADA_SEK) return 'slut';
-  genom(Math.min(0.4, a * 2, (LADA_SEK - a) * 2), () => fyll(0, 0, Y.b, Y.h, '#1a1010'));
+  // butiken tonas ner lite, men inte prislapparna överst, så att räknarna syns när mynten och gemen kommer fram
+  genom(Math.min(0.4, a * 2, (LADA_SEK - a) * 2), () => fyll(0, l.dimTop || 0, Y.b, Y.h - (l.dimTop || 0), '#1a1010'));
   const kropp = R.storLada(), lock = R.storLock(), bx = Math.round(l.x - kropp.width / 2);
   let by = Math.round(l.y - kropp.height / 2), dx = 0;
   if (a < 0.3) { const e = a / 0.3; by -= Math.round((1 - e * e) * 60); if (e > 0.85) by += 1; }
@@ -120,8 +121,9 @@ export function ritaLada(l, t) {
   // rubriken stort ovanför lådan, eller i vanlig storlek om den inte får plats på bredden
   if (l.titel) {
     const tx = storText(l.titel, [F.blek, F.papp1, F.papp3]);
-    if (tx.width <= Y.b - 8) rita(tx, Math.round((Y.b - tx.width) / 2), by - tx.height - 14);
-    else skriv(l.titel, Y.b / 2, by - 24, { mitt: true, f: F.blek, ram: F.kant });
+    const ty = Math.round(l.y - kropp.height / 2) - 14;   // står still medan lådan faller
+    if (tx.width <= Y.b - 8) rita(tx, Math.round((Y.b - tx.width) / 2), ty - tx.height);
+    else skriv(l.titel, Y.b / 2, ty - 10, { mitt: true, f: F.blek, ram: F.kant });
   }
   return null;
 }

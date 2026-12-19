@@ -54,7 +54,7 @@ const fore = await pg.evaluate(() => ({ mynt: window.__S.mynt, gem: window.__S.g
 for (let n = 1; n <= 12; n++) {
   const ms = Date.now() - t0;
   await pg.screenshot({ path: `${ROOT}anim-${VAD}-${n}.png` });
-  console.log(n, ms + ' ms', JSON.stringify(await pg.evaluate(() => ({ ruta: window.__D.namn, avtack: !!window.__SIM.avtack, fest: !!window.__G.fest, lada: !!window.__G.lada, flyg: window.__G.flygMynt.length, hudMynt: window.__G.visat, hudGem: window.__G.gemVisat }))));
+  console.log(n, ms + ' ms', JSON.stringify(await pg.evaluate(() => ({ ruta: window.__D.namn, avtack: !!window.__SIM.avtack, fest: !!window.__G.fest, lada: !!window.__G.lada, flyg: window.__G.flygMynt.length, hudMynt: window.__G.visat, hudGem: window.__S.gem - window.__G.gemLuften }))));
   await pg.waitForTimeout(110);
 }
 console.log('före', JSON.stringify(fore), 'efter', JSON.stringify(await pg.evaluate(() => ({ mynt: window.__S.mynt, gem: window.__S.gem, niva: window.__S.b[0].niva }))));

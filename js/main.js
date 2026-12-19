@@ -15,7 +15,7 @@ import { L, planera, ritaButik, ritaPrat } from './scen.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
 import * as R from './ritverk.js';
-import { ritaNivaFest, NIVA_FLYG } from './fest.js';
+import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA } from './fest.js';
 import { portratt, utseende } from './folk.js';
 import * as ljud from './ljud.js';
 import { startShop, buy, restore, priceText, butikVisad } from './shop.js';
@@ -37,7 +37,7 @@ markeraDag();
 if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); }
 spara(true);
 
-const G = { flyt: [], flygMynt: [], iLuften: 0, visat: null, studs: 0, toast: null, toastT: {}, vanLista: [], topp: null, fler: [], info: '', forstaSalj: !!S.kunderTot };
+const G = { flyt: [], flygMynt: [], iLuften: 0, gemLuften: 0, lada: null, visat: null, studs: 0, toast: null, toastT: {}, vanLista: [], topp: null, fler: [], info: '', forstaSalj: !!S.kunderTot };
 window.__S = S; window.__SIM = SIM; window.__G = G; window.__D = D; window.__L = L;
 const oppnaUrl = (u) => { try { const Br = window.Capacitor?.Plugins?.Browser; if (Br?.open) Br.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
 // en lapp längst ner; samma sorts lapp visas högst var 12:e sekund (o.nyckel)
@@ -235,7 +235,14 @@ kvittoHandelser({
   },
   hamtaUppdrag: (i) => { const u = hamtaUppdrag(i); if (u) { ljud.spela('gava'); st8('uppdrag'); lapp(T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], STAM[u.stam].namn, u.gem), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, u.mynt); } },
   oppnaBygg: () => visa('bygg', { flik: 0 }),
-  taGava: () => { const g = hamtaGava(); if (!g) return; ljud.spela('gava'); st8('gava'); stang(); visa('belon', { titel: T(['Day {0} delivery!', 'Leverans dag {0}!'], g.dag), ikon: R.gavolada(), text: T(['{0} coins and {1} gems from the truck.', '{0} mynt och {1} gem från lastbilen.'], tal(g.mynt), g.gem) }); },
+  // a7: lådan packas upp i butiken: den landar, skakar, locket flyger av och mynten och gemen flyger till räknarna
+  // (fest.js). Mynten och gemen är redan sparade, men räknarna visar dem först när de har flugit fram.
+  taGava: () => {
+    const g = hamtaGava(); if (!g) return;
+    ljud.spela('fyll'); st8('gava'); stang();
+    G.iLuften += g.mynt; G.gemLuften += g.gem;
+    G.lada = { t0: performance.now() / 1000, x: Math.round(Y.b / 2), y: Math.round(Y.ovan + HUD_H + (Y.h - Y.ovan - HUD_H) * 0.4), titel: T(['Day {0} delivery!', 'Leverans dag {0}!'], g.dag), g, oppnad: false, dimTop: Y.ovan + HUD_H };
+  },
   musik: () => ljud.vaxlaMusik(), ljudAv: () => ljud.vaxlaLjud(),
   notisPa: () => notisOn(), notiser: () => setNotis(!notisOn()),
   sprak: (k) => valjSprak(k),
@@ -320,20 +327,25 @@ async function hamtaFler() {
 }
 
 // ---------- mynten flyger till prislappen ----------
-function skickaMynt(x, y, summa) {
+// o.gem = gem till gemräknaren i stället för mynt, o.reserv = summan ligger redan i luften (lådan, a7), o.n = antal,
+// o.hopp = hur högt bågen går
+function skickaMynt(x, y, summa, o = {}) {
   if (!summa) return;
-  const t = performance.now() / 1000, n = Math.min(6, 2 + Math.floor(Math.log10(summa + 1)));
-  for (let i = 0; i < n; i++) G.flygMynt.push({ x, y, t0: t + i * 0.06, v: i === n - 1 ? summa - Math.floor(summa / n) * (n - 1) : Math.floor(summa / n), dx: (Math.random() - 0.5) * 34 });
-  G.iLuften += summa;
+  const t = performance.now() / 1000, n = o.n || Math.min(6, 2 + Math.floor(Math.log10(summa + 1)));
+  for (let i = 0; i < n; i++) G.flygMynt.push({ x, y, t0: t + i * 0.06, v: i === n - 1 ? summa - Math.floor(summa / n) * (n - 1) : Math.floor(summa / n), dx: (Math.random() - 0.5) * (o.hopp ? 70 : 34), hopp: o.hopp || 46, gem: !!o.gem });
+  if (!o.reserv) { if (o.gem) G.gemLuften += summa; else G.iLuften += summa; }
 }
 function ritaFlygMynt(t) {
-  const tx = 22, ty = Y.ovan + 10, ik = R.ikon('mynt');
+  const ik = R.ikon('mynt'), gi = R.ikon('gem');
   G.flygMynt = G.flygMynt.filter((m) => {
-    const a = (t - m.t0) / 0.55;
-    if (a >= 1) { G.iLuften = Math.max(0, G.iLuften - m.v); G.studs = t; ljud.spela('mynt', { vol: 0.4 }); return false; }
+    const a = (t - m.t0) / 0.55, tx = m.gem ? (G.gemX ?? Y.b - 60) + 14 : 22, ty = Y.ovan + 10;
+    if (a >= 1) {
+      if (m.gem) { G.gemLuften = Math.max(0, G.gemLuften - m.v); G.gemStuds = t; } else { G.iLuften = Math.max(0, G.iLuften - m.v); G.studs = t; }
+      ljud.spela('mynt', { vol: 0.4 }); return false;
+    }
     if (a < 0) return true;
-    const e = a * a * (3 - 2 * a), cx = m.x + m.dx, cy = m.y - 46;
-    rita(ik, (1 - e) ** 2 * m.x + 2 * (1 - e) * e * cx + e * e * tx - 6, (1 - e) ** 2 * m.y + 2 * (1 - e) * e * cy + e * e * ty - 6);
+    const e = a * a * (3 - 2 * a), cx = m.x + m.dx, cy = m.y - m.hopp;
+    rita(m.gem ? gi : ik, (1 - e) ** 2 * m.x + 2 * (1 - e) * e * cx + e * e * tx - 6, (1 - e) ** 2 * m.y + 2 * (1 - e) * e * cy + e * e * ty - 6);
     return true;
   });
 }
@@ -388,10 +400,12 @@ function ritaHud(t) {
   matare(nx, y + 16, nw, 5, B().xp / xpNasta(), F.gul2, F.mork2);
   yta('hud_niva', nx, y + 1, nw, 22, () => visa('mal'));
   // gem
-  const gs = tal(S.gem);
-  prislapp(mx, y + 3, 46, 18, { farg: 'bla' });
-  rita(R.ikon('gem'), mx + 8, y + 6);
-  skriv(kapa(gs, 18), mx + 22, y + 8, { f: F.text });
+  // gem som flyger (lådan, a7) räknas in först när de är framme
+  const gs = tal(Math.max(0, S.gem - G.gemLuften)), gst = t - (G.gemStuds ?? -9) < 0.14 ? 1 : 0;
+  G.gemX = mx;
+  prislapp(mx, y + 3 - gst, 46, 18, { farg: 'bla' });
+  rita(R.ikon('gem'), mx + 8, y + 6 - gst);
+  skriv(kapa(gs, 18), mx + 22, y + 8 - gst, { f: gst ? F.blek : F.text });
   yta('hud_gem', mx - 2, y + 1, 50, 22, () => visa('kop', { plats: 'gem' }));
   tangent('hud_meny', Y.b - 26, y + 3, 22, 18, '', () => visa('meny'), { farg: 'mork', ikon: R.ikon('meny') });
 }
@@ -469,6 +483,15 @@ function ritaAllt(t, nu) {
   ritaHud(t);
   ritaMatare(t, matY);
   ritaNav(t, navY);
+  if (G.lada) {
+    const l = G.lada;
+    if (!l.oppnad && t - l.t0 >= LADA_OPPNA) {
+      l.oppnad = true; ljud.spela('gava');
+      skickaMynt(l.x, l.y - 4, l.g.mynt, { reserv: true, n: 8, hopp: 40 });
+      if (l.g.gem) skickaMynt(l.x, l.y - 4, l.g.gem, { reserv: true, gem: true, n: Math.min(6, l.g.gem), hopp: 50 });
+    }
+    if (ritaLada(l, t) === 'slut') { G.lada = null; lapp(T(['{0} coins and {1} gems from the truck.', '{0} mynt och {1} gem från lastbilen.'], tal(l.g.mynt), l.g.gem), F.gul0); }
+  }
   ritaFlygMynt(t);
   ritaKvitto(t);
   if (G.fest) {
