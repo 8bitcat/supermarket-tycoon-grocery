@@ -1,17 +1,17 @@
-// Notiserna (grundreglerna: lokala påminnelser + push från vår egen server grocery.8bitcat.io).
-// - Lokalt, schemalagt när appen går i bakgrunden: kassan är full (när personalens 8 timmar är slut), dagens
-//   specialbil och gåva (vid den tid man brukar spela, texterna roterar), och en sista efter 3 och 7 dagar.
+// Notiserna (grundregel 4 och 5): lokala påminnelser och push från vår egen server grocery.8bitcat.io.
+// - Lokalt, när appen går i bakgrunden: hyllorna är tomma (när butiken sålt i 8 timmar eller hyllorna tagit slut),
+//   dagens leverans vid den tid man brukar spela (texterna roterar), och en sista efter 3 och 7 dagar.
 //   Högst 2 per dag, aldrig 21–08, och ingenting efter 14 dagar utan appen.
-// - Frågan ställs efter första dagens mål: först spelets egen ruta (rutor.js «notis»), sedan Apples.
-// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis öppnade just Hamnen».
-import { T, SPRAK, tal } from './sprak.js';
-import { S, svitNu, bemanning, autoSek } from './lager.js';
-import { BILAR, PLATSER, BORTA_MAX_H } from './data.js';
+// - Frågan ställs efter första butiksdagen: först spelets egen ruta («notis» i kvitton.js), sedan Apples.
+// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis öppnade en kaffebar».
+import { T, SPRAK, mynt as tal } from './oversatt.js';
+import { S, B, svitNu, harFolk, kassorna } from './spar.js';
+import { BORTA_MAX_H } from './data.js';
 import { vanner } from './vanner.js';
 
 const KEY = 'grocery.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
-const TESTN = (() => { try { return new URLSearchParams(location.search).has('testnotis'); } catch { return false; } })();
+const TESTN = /[?&]testnotis/.test(location.search);
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const DAY = 864e5;
@@ -22,30 +22,26 @@ const N = read();
 const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch { /* ok */ } };
 
 export const DAGTEXT = [
-  ['Today\'s special car is waiting outside your car wash. It pays triple!', 'Dagens specialbil står och väntar utanför biltvätten. Den betalar trefaldigt!'],
-  ['An old vintage car just rolled in. Your daily gift is waiting too!', 'En gammal veteranbil rullade just in. Dagens gåva väntar också!'],
-  ['The ice cream van is covered in sprinkles and mud. Time for a wash?', 'Glassbilen är full av strössel och lera. Dags för en tvätt?'],
-  ['Glimmersby is waking up, and the first muddy cars are queuing.', 'Glimmersby vaknar, och de första leriga bilarna köar redan.'],
-  ['The fire engine is back from a muddy job. Your daily gift is waiting!', 'Brandbilen är tillbaka från ett lerigt jobb. Dagens gåva väntar!'],
+  ['Today\'s delivery has arrived at the stockroom. Come and unpack it!', 'Dagens leverans har kommit till lagret. Kom och packa upp den!'],
+  ['The shelves are gaping empty, Plumbrook wants to shop!', 'Hyllorna gapar tomma, Plumbrook vill handla!'],
+  ['Bertil is standing outside with his shopping bag. Open up!', 'Bertil står utanför med sin kasse. Dags att öppna!'],
+  ['Fresh bread smell all over Plumbrook. Your daily crate is waiting.', 'Det doftar nybakat i hela Plumbrook. Dagens låda väntar.'],
+  ['The regulars have new jobs for you today.', 'Stamkunderna har nya uppdrag åt dig i dag.'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
 
-// alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
   const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  // kassan är full: personalen har tvättat i 8 timmar
-  const folk = bemanning().filter((x) => x.namn);
-  if (folk.length) {
-    const f = PLATSER[S.plats].bilar.reduce((a, m) => a + BILAR[m].f, 0) / PLATSER[S.plats].bilar.length;
-    const bilar = Math.floor(folk.reduce((a, x) => a + BORTA_MAX_H * 3600 / autoSek(x.namn, f), 0));
-    const namn = folk[0].namn;
-    out.push({ id: IDS.kassa, prio: 0, t: now + BORTA_MAX_H * 3600e3, body: T(['The till is full! {0} and the team washed {1} cars for you.', 'Kassan är full! {0} och gänget har tvättat {1} bilar åt dig.'], namn.charAt(0).toUpperCase() + namn.slice(1), tal(bilar)) });
+  // kassan är full: butiken har sålt i 8 timmar (med Mira och Olle), annars när hyllorna tagit slut
+  if (kassorna().some(Boolean)) {
+    const tid = harFolk('olle') ? BORTA_MAX_H * 3600e3 : 40 * 60e3;
+    out.push({ id: IDS.kassa, prio: 0, t: now + tid, body: harFolk('olle') ? T(['The till is full! Your staff kept the shop running all day.', 'Kassan är full! Personalen har hållit butiken öppen hela dagen.']) : T(['The shelves are empty and customers are asking for more!', 'Hyllorna är tomma och kunderna vill ha mer!']) });
   }
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The queue outside your car wash is getting long. A welcome-back gift is waiting!', 'Kön utanför biltvätten börjar bli lång. En välkommen-tillbaka-gåva väntar!']) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['Muddy cars all over Glimmersby! Time to open the car wash again?', 'Leriga bilar i hela Glimmersby! Dags att öppna biltvätten igen?']) });
+  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The regulars miss you! A welcome-back gift is waiting in the stockroom.', 'Stamkunderna saknar dig! En välkommen tillbaka-gåva väntar i lagret.']) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['Plumbrook has run out of milk! Time to open the shop again?', 'Plumbrook har slut på mjölk! Dags att öppna butiken igen?']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Supermarket Tycoon'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
@@ -63,7 +59,7 @@ async function schedule() {
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: S.nick, sprak: SPRAK, rang: S.plats + 1, streak: svitNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: S.nick, sprak: SPRAK, rang: B().niva, streak: svitNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;

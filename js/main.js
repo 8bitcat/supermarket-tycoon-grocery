@@ -1,0 +1,446 @@
+// Supermarket Tycoon: Grocery – start och bildruta. Mormor Hildas slitna hörnbutik i Plumbrook ska bli stadens
+// mysigaste stormarknad. Här kopplas butiken (butik.js), bilden (scen.js), kvittona (kvitton.js), guiden, köpen,
+// notiserna, kompisarna och appens livscykel ihop.
+// Skärmen uppifrån: prislapparna (mynt, nivå, gem, meny) · butiken · mätaren mot nästa avdelning · kassatangenterna.
+import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
+import { T, mynt as tal, langTid, valjSprak } from './oversatt.js';
+import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
+import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER } from './data.js';
+import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
+  kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
+  uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
+  xpNasta, kassorna, intaktF } from './spar.js';
+import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, nollstall as tomButik } from './butik.js';
+import { L, planera, ritaButik, ritaPrat } from './scen.js';
+import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
+import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
+import * as R from './ritverk.js';
+import { portratt, utseende } from './folk.js';
+import * as ljud from './ljud.js';
+import { startShop, buy, restore, priceText } from './shop.js';
+import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
+import { happyMoment } from './rate.js';
+import { bjudIn } from './share.js';
+import { vanner } from './vanner.js';
+import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
+
+startaAppuppdatering();
+const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, forsta: new Date(S.skapad).toISOString().slice(0, 10) }); } catch { /* ok */ }
+if (!S.nick) {
+  const a = ['Happy', 'Busy', 'Lucky', 'Sunny', 'Jolly', 'Speedy', 'Cosy', 'Friendly', 'Clever', 'Merry'], b = ['Grocer', 'Cashier', 'Baker', 'Shopkeeper', 'Florist', 'Barista', 'Stocker', 'Manager'];
+  S.nick = `${a[Math.floor(Math.random() * a.length)]} ${b[Math.floor(Math.random() * b.length)]} ${10 + Math.floor(Math.random() * 90)}`;
+}
+const dagarBorta = (() => { const s = S.dagar[S.dagar.length - 1]; return s && s !== idag() ? Math.round((new Date(idag() + 'T12:00') - new Date(s + 'T12:00')) / 864e5) : 0; })();
+markeraDag();
+if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); }
+spara(true);
+
+const G = { flyt: [], flygMynt: [], iLuften: 0, visat: null, studs: 0, toast: null, toastT: {}, vanLista: [], topp: null, fler: [], info: '', forstaSalj: !!S.kunderTot };
+window.__S = S; window.__SIM = SIM; window.__G = G; window.__D = D; window.__L = L;
+const oppnaUrl = (u) => { try { const Br = window.Capacitor?.Plugins?.Browser; if (Br?.open) Br.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
+// en lapp längst ner; samma sorts lapp visas högst var 12:e sekund (o.nyckel)
+function lapp(s, f = F.blek, o = {}) {
+  const nu = performance.now();
+  if (o.nyckel) { if (nu - (G.toastT[o.nyckel] || -1e9) < (o.var ?? 12000)) return; G.toastT[o.nyckel] = nu; }
+  G.toast = { s, f, t: nu, d: o.d || 2.8, kop: o.kop };
+}
+const flyttext = (x, y, s, f = F.gul) => G.flyt.push({ x, y, s, f, t: 0 });
+const musikNu = () => ljud.musik(oppnaAvd().length + S.butik);
+
+// ---------- kunderna betalar ----------
+function sattNiva(upp) {
+  if (!upp) return;
+  ljud.spela('niva'); st8('niva_' + B().niva);
+  S.gem += 2 * upp; spara();
+  const d = nastaAvd(), las = d && AVD[d].niva === B().niva;
+  lapp(T(['Level {0}! +{1} gems', 'Nivå {0}! +{1} gem'], B().niva, 2 * upp), F.gul0);
+  if (las) setTimeout(() => lapp(T(['{0} can now be built!', '{0} kan byggas nu!'], T(AVD[d].namn)), F.gul0), 2900);
+  if (B().niva % 3 === 0) happyMoment('niva', speldagar());
+}
+simHandelser({
+  betalt: (k, summa, i) => {
+    geMynt(summa);
+    const kx = L.kassor[i].banaX, ky = L.kassor[i].betalY - 18;
+    flyttext(kx, ky, '+' + tal(summa)); skickaMynt(kx, ky, summa);
+    ljud.spela('kassa');
+    raknaKund(k.korg.length);
+    const glad = k.ledsen === 0;
+    sattNiva(geXp(k.korg.length + (glad ? 2 : 0)));
+    uppdragSteg('kunder'); uppdragSteg('tjana', summa);
+    for (const v of k.korg) uppdragSteg('salj', 1, v.d);
+    if (glad && Math.random() < 0.3) k.bubbla = { typ: 'hjarta', t: 0 };
+    if (!G.forstaSalj) { G.forstaSalj = true; st8('forsta_vinst'); st8('forsta_kund'); }
+    if (S.kunderTot === 10) st8('tio_kunder');
+    guideHandelse('betalt');
+    if (SIM.guideKund === k) SIM.guideKund = null;
+  },
+  pip: (i) => { ljud.spela('pip'); SIM.blink = SIM.blink || []; SIM.blink[i] = performance.now() / 1000; },
+  tappad: () => {
+    ljud.spela('arg'); st8('kund_gick');
+    lapp(T(['A customer got tired of queueing and left!', 'En kund tröttnade på kön och gick!']), F.rod0, { nyckel: 'tappad', var: 15000 });
+    if (B().dag.tappade >= 3 && !ager('extrakassa') && !S.erbj.extrakassa && !guideAktiv() && S.kunderTot > 40) { S.erbj.extrakassa = true; spara(); setTimeout(() => erbjud('extrakassa', T(['The queues are long and customers are leaving. A self-checkout scans on its own, forever.', 'Köerna är långa och kunderna går. En självscanningskassa scannar själv, för alltid.'])), 400); }
+  },
+  tom: (k, d) => { ljud.spela('tom'); st8('hylla_tom'); lapp(T(['The {0} shelf is empty! Tap it to refill.', 'Hyllan med {0} är tom! Tryck på den och fyll på.'], T(AVD[d].namn).toLowerCase()), F.ora0 || F.gul0, { nyckel: 'tom' }); },
+  gammalt: (k, d) => { lapp(T(['Old {0}! Tap the shelf to swap in fresh goods.', 'Gammal {0}! Tryck på hyllan och byt till färska varor.'], T(AVD[d].namn).toLowerCase()), F.gul0, { nyckel: 'gml', var: 20000 }); },
+  stam: (k) => { const s = Math.random() < 0.35 && nastaAvd() && ONSKAN[nastaAvd()] ? ONSKAN[nastaAvd()] : SKVALLER[Math.floor(Math.random() * SKVALLER.length)]; k.prat = T(s); st8('stamkund'); },
+  fyllt: (d) => { uppdragSteg('fyll', 1); flygLada(d); ljud.spela('fyll', { vol: 0.5 }); },
+  dorr: () => ljud.spela('dorr', { vol: 0.5 }),
+  framme: () => {},
+  plockat: () => {},
+  tomhant: () => {},
+  dagSlut: () => dagSlut(),
+});
+// dagen är slut: kvittot skrivs ut
+function dagSlut() {
+  const d = B().dag, bonus = Math.round(d.salt * 0.1);
+  S.mynt += bonus; spara(true);
+  ljud.spela('kassa'); st8('dag_' + Math.min(d.n, 30));
+  const rekord = d.salt > (B().basta || 0); if (rekord) B().basta = d.salt;
+  visa('kvitto', { n: d.n, kunder: d.kunder, varor: d.varor, tappade: d.tappade, salt: d.salt, bonus, rad: rekord && d.n > 1 ? T(['A new record day!', 'Ett nytt rekord!']) : '', sedan: () => {
+    Object.assign(B().dag, { n: d.n + 1, salt: 0, kunder: 0, tappade: 0, varor: 0 }); spara(true);
+    nyDag(); rapportera();
+    if (rekord && d.n > 2) happyMoment('rekord', speldagar());
+    if (canAsk() && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
+    if (d.salt >= 10000 * butikF() && !ager('dubbla') && !S.erbj.dubbla) { S.erbj.dubbla = true; spara(); setTimeout(() => erbjud('dubbla', T(['What a day! Double Takings would have made it {0} coins.', 'Vilken dag! Med dubbla intäkter hade det blivit {0} mynt.'], tal(d.salt * 2))), 300); }
+    setTimeout(erbjudanden, 500);
+  } });
+}
+
+// ---------- spelaren trycker i butiken ----------
+function fyllPa(d, kalla = 'hylla') {
+  const n = fyllHylla(d);
+  if (n > 0) {
+    flygLada(d); ljud.spela('fyll'); uppdragSteg('fyll', 1);
+    const p = L.plats[d]; flyttext(p.x + p.w / 2, p.y - 2, `+${n}`, F.gron0);
+    if (!S.sett.fyllt) { S.sett.fyllt = true; st8('forsta_fyll'); }
+    guideHandelse('fyllt');
+    return true;
+  }
+  if (n === 0) { if (kalla === 'hylla') lapp(T(['This shelf is already full.', 'Hyllan är redan full.']), F.blek, { nyckel: 'full', var: 3000 }); return false; }
+  saknas();
+  return false;
+}
+function saknas() {
+  ljud.spela('varning'); skakaTangent(senasteYta()); st8('mynt_saknas');
+  lapp(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), F.gul0, { d: 4, kop: S.sessioner >= 2 && !guideAktiv() ? 'gemficka' : null });
+}
+const scenH = {
+  hylla: (d) => fyllPa(d),
+  kassa: (i) => {
+    const k = kundVidKassa(i);
+    if (!k) { if (!SIM.ko[i]?.length) lapp(T(['No one at this till yet.', 'Ingen vid den här kassan än.']), F.blek, { nyckel: 'ingen', var: 6000 }); return; }
+    tryckKassa(i);
+  },
+  nyKassa: () => visa('folk'), vanner: () => visa('vanner'), lager: () => visa('lager'),
+  byggPlats: () => visa('bygg', { flik: 0 }), bygget: (d) => visa('bygget', { avd: d }), gava: () => visa('gava'),
+  klocka: () => visa('info', { titel: T(['Opening hours', 'Öppettider']), text: T(['The shop is open 08:00–20:00. A day takes two and a half minutes. At closing time the till prints the day\'s receipt and a bonus.', 'Butiken har öppet 08:00–20:00. En dag tar två och en halv minut. Vid stängning skriver kassan ut dagens kvitto och en bonus.']) }),
+  kampanj: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: avdOppen(k.avd) ? T(['This week {0} sells for 150% and more customers want it.', 'Den här veckan säljs {0} för 150 % och fler kunder vill ha det.'], T(AVD[k.avd].namn)) : T(['This week is {0}, but you have no {1} yet. Build it to join in!', 'Den här veckan är det {0}, men du har ingen {1} än. Bygg den och var med!'], T(k.namn), T(AVD[k.avd].namn)) }); },
+};
+
+// ---------- erbjudanden (G2 Startkorgen och köpen där spelaren möter dem) ----------
+const START_H = 72;
+const startKvar = () => (S.erbj.start ? Math.max(0, S.erbj.start + START_H * 3600e3 - Date.now()) : 0);
+function erbjud(k, skal, o = {}) { if (ager(k)) return; st8('erbjudande_visat'); st8('erbj_' + k); visa('erbj', { k, skal, ...o }); }
+function erbjudanden() {
+  if (oppen() || guideAktiv()) return;
+  const sess = S.ab === 'b' ? 2 : 3;
+  if (!ager('startkorg') && !S.erbj.start && avdOppen('brod') && S.sessioner >= sess) { S.erbj.start = Date.now(); spara(); }
+  if (startKvar() && !S.erbj.startSedd && !ager('startkorg')) { S.erbj.startSedd = true; spara(); erbjud('startkorg', T(['A one-time offer for new shopkeepers!', 'Ett engångserbjudande för nya butiksägare!']), { kvar: startKvar }); return; }
+  if (nastaAvd() === 'kaffe' && B().niva >= 11 && !ager('chef') && !S.erbj.chef) { S.erbj.chef = true; spara(); erbjud('chef', T(['Bertil dreams of a coffee bar. The Store Manager Pack opens it right away.', 'Bertil drömmer om en kaffebar. Butikschefspaketet öppnar den direkt.'])); }
+}
+
+// ---------- köpen ----------
+async function kop(k) {
+  if (ager(k)) return;
+  st8('kop_tryck_' + k);
+  const r = await buy(k);
+  if (r === 'ok') { st8(`kop:${k}:d${speldagar()}`); kopt(k); }
+  else if (r === 'web') visa('info', { titel: T(['In the app', 'I appen']), text: T(['Purchases are made in the iPhone and iPad app.', 'Köpen görs i appen på iPhone och iPad.']), ersatt: true });
+  else if (r === 'pending') lapp(T(['Waiting for approval…', 'Väntar på godkännande …']));
+  else if (r === 'error') lapp(T(['The purchase did not go through.', 'Köpet gick inte igenom.']), F.rod0);
+}
+function kopt(k) {
+  ljud.spela('kassa');
+  if (D.namn === 'erbj' || D.namn === 'kop') stang();
+  musikNu();
+  visa('belon', { titel: T(['Thank you!', 'Tack!']), ikon: 'gem', text: T(['{0} is yours. Plumbrook thanks you!', '{0} är din. Plumbrook tackar!'], T(KOP[k].namn)) });
+}
+
+// ---------- kvittonas knappar ----------
+kvittoHandelser({
+  ljud: (n) => ljud.spela(n),
+  visad: (namn) => {
+    st8('ruta_' + namn); guideHandelse('ruta_' + namn);
+    if (namn === 'kop') st8('butik_oppnad');
+    if (namn === 'vanner') { vanner.lista(idag()).then((l) => { G.vanLista = l?.vanner || []; }).catch(() => {}); G.topp = null; rapportera(true); vanner.topp(idag()).then((t) => { G.topp = t || { topp: [] }; }).catch(() => { G.topp = { topp: [] }; }); }
+    if (namn === 'fler') hamtaFler();
+    if (namn === 'bygg' && guideSteg() === 'brod' || namn === 'bygg' && guideSteg() === 'bygg') { const k = avdKost('brod'); if (S.mynt < k) { S.mynt = k; spara(); } }
+  },
+  stangd: (namn) => { if (['kop', 'bygg', 'folk', 'mal', 'lager'].includes(namn)) setTimeout(erbjudanden, 60); },
+  fyll: (d) => fyllPa(d, 'lager'),
+  fyllAlla: () => { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas(); },
+  snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },
+  skylt: () => { if (S.gem < GEM_SKYLT) { visa('kop', { ersatt: true }); return; } S.gem -= GEM_SKYLT; S.skylt = Date.now() + SKYLT_SEK * 1000; spara(true); ljud.spela('hurra'); st8('gem_skylt'); stang(); lapp(T(['Sale sign is up: twice as many customers!', 'Reaskylten sitter uppe: dubbelt så många kunder!']), F.gul0); },
+  byggKassa: () => { if (byggKassa()) { ljud.spela('bygg'); st8('kassa_' + B().kassor); lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], B().kassor), F.gul0); } else saknas(); },
+  anstall: (n) => { if (anstall(n)) { ljud.spela('hurra'); st8('anstalld_' + n); lapp(T(['{0} is hired!', '{0} är anställd!'], FOLK[n].namn), F.gul0); } else saknas(); },
+  trana: (n) => { if (trana(n)) { ljud.spela('niva'); st8('tranad_' + n); lapp(T(['{0} got faster!', '{0} blev snabbare!'], FOLK[n].namn), F.gul0); } else saknas(); },
+  bygg: (d) => {
+    if (!kanBygga(d)) { if (B().niva < AVD[d].niva) lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], AVD[d].niva), F.gul0); else if (B().bygge) lapp(T(['The builders are busy with another department.', 'Byggarna håller på med en annan avdelning.']), F.gul0); else saknas(); return; }
+    byggAvd(d); ljud.spela('bygg'); st8('bygg_' + d); guideHandelse('byggt');
+    if (avdOppen(d)) klarAvd(d); else stang();
+    if (byggKvar() > 3600 && !S.erbj.gemsack) { S.erbj.gemsack = true; spara(); setTimeout(() => erbjud('gemsack', T(['The builders need {0}. Gems finish it right away.', 'Byggarna behöver {0}. Med gem blir det klart direkt.'], langTid(byggKvar()))), 500); }
+  },
+  byggNu: (gem) => { if (byggNu(gem)) { st8('gem_bygg'); stang(); } else visa('kop', { ersatt: true }); },
+  forb: (k) => { if (kopForb(k)) { ljud.spela('bygg'); st8(`forb_${k}_${B().forb[k]}`); lapp(T(['{0} improved!', '{0} förbättrad!'], T(FORB[k].namn)), F.gul0); } else saknas(); },
+  bytButik: (i) => { if (bytButik(i)) { tomButik(); R.rensa(); stang(); musikNu(); lapp(T(BUTIKER[i].namn), F.gul0); } },
+  nyButik: () => {
+    if (!oppnaButik()) { saknas(); return; }
+    tomButik(); R.rensa(); stang(); musikNu(); ljud.spela('hurra'); st8('butik_' + S.butik);
+    visa('belon', { titel: T(['Welcome to {0}!', 'Välkommen till {0}!'], T(BUTIKER[S.butik].del)), ikon: 'hem', text: T(['{0} opens its doors. Prices here are ×{1}, and your old shop keeps earning money for you.', '{0} öppnar sina dörrar. Priserna här är ×{1}, och din gamla butik fortsätter tjäna pengar åt dig.'], T(BUTIKER[S.butik].namn), BUTIKER[S.butik].f), sedan: () => happyMoment('butik', speldagar()) });
+  },
+  hamtaUppdrag: (i) => { const u = hamtaUppdrag(i); if (u) { ljud.spela('gava'); st8('uppdrag'); lapp(T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], STAM[u.stam].namn, u.gem), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, u.mynt); } },
+  oppnaBygg: () => visa('bygg', { flik: 0 }),
+  taGava: () => { const g = hamtaGava(); if (!g) return; ljud.spela('gava'); st8('gava'); stang(); visa('belon', { titel: T(['Day {0} delivery!', 'Leverans dag {0}!'], g.dag), ikon: R.gavolada(), text: T(['{0} coins and {1} gems from the truck.', '{0} mynt och {1} gem från lastbilen.'], tal(g.mynt), g.gem) }); },
+  musik: () => ljud.vaxlaMusik(), ljudAv: () => ljud.vaxlaLjud(),
+  notisPa: () => notisOn(), notiser: () => setNotis(!notisOn()),
+  sprak: (k) => valjSprak(k),
+  guide: () => { st8('guide_omstart'); S.guide = 3; guideStart(3); },
+  betyg: () => { st8('betyg_lank'); oppnaUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
+  lank: (k) => oppnaUrl(WEB + (k === 'privacy' ? 'privacy.html' : 'support.html')),
+  nollstall: async () => { const r = await vanner.nollstall(); lapp(r.ok ? T(['Friend code erased. You have a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); if (r.ok) G.vanLista = []; },
+  versionsrad: () => G.info || `${NAMN} ${VERSION}`,
+  aterstall: async () => { const n = await restore(false); if (n === 'web') lapp(T(['Purchases are made in the app.', 'Köpen görs i appen.'])); else if (n === 'error') lapp(T(['Could not reach the App Store.', 'Kunde inte nå App Store.']), F.rod0); else lapp(n ? T(['{0} purchases restored.', '{0} köp återställda.'], n) : T(['No purchases to restore.', 'Inga köp att återställa.'])); },
+  minKod: () => vanner.kod(),
+  bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); bjudIn(k); } else lapp(T(['No connection right now.', 'Inget nät just nu.'])); },
+  vanLista: () => G.vanLista,
+  laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; lapp(T(['Friend added!', 'Kompis tillagd!']), F.gul0); st8('van_tillagd'); } else lapp({ kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), F.rod0); },
+  topp: () => G.topp,
+  flerLista: () => G.fler, oppnaApp: (a) => { st8('fler_spel_tryck'); oppnaUrl(a.url); },
+  notisJa: () => askOnce(), notisNej: () => declineAsk(),
+  pris: (k) => priceText(k), kop, startKvar,
+});
+// en ny avdelning öppnar
+function klarAvd(d) {
+  ljud.spela('hurra'); musikNu(); st8('avd_' + d);
+  guideHandelse('byggt');
+  if (D.namn === 'bygg' || D.namn === 'bygget') stang();
+  const st = STAM[AVD[d].stam];
+  visa('belon', { titel: T(['{0} is open!', '{0} har öppnat!'], T(AVD[d].namn)), ikon: R.vara(d, 0), text: T(['{0} is the first in line. More departments bring more customers, and they buy more.', '{0} står först i kön. Fler avdelningar ger fler kunder, och de köper mer.'], st.namn),
+    sedan: () => { if (AVD_ORDNING.indexOf(d) >= 3) happyMoment('avd', speldagar()); setTimeout(erbjudanden, 300); } });
+  if (!guideAktiv()) setTimeout(() => nyKund({ stam: AVD[d].stam, lista: [d, d] }), 600);
+}
+
+// ---------- guiden ----------
+guideHandelser({
+  st8,
+  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : !oppen()) && (steg !== 'kassa' || !!kundVidKassa(0)),
+  start: (steg) => {
+    if (steg === 'kassa') {
+      SIM.paus = true;
+      const k = nyKund({ lista: ['frukt'], n: 1 }); k.talamod = 9999; k.fart = 2.4; SIM.guideKund = k;
+    }
+    if (steg === 'hylla') { SIM.paus = true; const h = B().avd.frukt; h.lager = 1; h.alder = 0; if (S.mynt < fyllKost('frukt')) S.mynt = fyllKost('frukt') + 20; spara(); }
+    if (steg === 'bygg') { SIM.paus = false; SIM.ingaNya = false; const k = avdKost('brod'); if (S.mynt < k) S.mynt = k; spara(); }
+  },
+  klar: () => { SIM.paus = false; st8('intro_klar'); lapp(T(['Your shop is open. Good luck!', 'Din butik är öppen. Lycka till!']), F.gul0); },
+  hoppad: () => { SIM.paus = false; SIM.guideKund = null; },
+});
+
+// ---------- kompisar och topplistan ----------
+let sistRapport = 0;
+function rapportera(nu = false) {
+  if (!nu && Date.now() - sistRapport < 20000) return;
+  sistRapport = Date.now();
+  try { vanner.rapportera({ dag: idag(), stjarnor: S.vecka.v === veckaNu() ? S.vecka.kunder : 0, tips: S.kunderTot, ledtradar: S.butik, streak: svitNu(), rang: B().niva }); } catch { /* inget nät */ }
+}
+// «Fler spel från 8bitcat» (grundregel 9): listan kommer från appar.8bitcat.io; det här är reserven utan nät
+const RESERV = {
+  6818844405: 'Pixelcity: Life Sim', 6844266864: 'Add & Conquer', 6845627013: 'Kurvkungen', 6845551031: 'Survive the Sea', 6843474604: 'Moon Dust Inc',
+  6843512242: 'Last Fire: Survive the Night', 6839119728: 'Smartphone Empire: Tycoon', 6840295031: 'Imperium: Laws & Nations', 6846817380: 'Tinker Lane',
+};
+const flerLank = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=grocery-flerspel&mt=8`;
+async function hamtaFler() {
+  if (G.fler.length) return;
+  const reserv = Object.entries(RESERV).map(([id, namn]) => ({ id, namn, ikon: `img/more/${id}.jpg` }));
+  let lista = reserv;
+  try { const l = await window.flerspel8?.hamta({ app: STATS_APP, bundle: BUNDLE, reserv }); if (l?.length) lista = l; } catch { /* reserven */ }
+  G.fler = lista.filter((a) => String(a.id) !== APP_STORE_ID).map((a) => { const b = new Image(); b.src = a.ikon || `img/more/${a.id}.jpg`; return { ...a, url: flerLank(a.id), bild: b }; });
+}
+
+// ---------- mynten flyger till prislappen ----------
+function skickaMynt(x, y, summa) {
+  if (!summa) return;
+  const t = performance.now() / 1000, n = Math.min(6, 2 + Math.floor(Math.log10(summa + 1)));
+  for (let i = 0; i < n; i++) G.flygMynt.push({ x, y, t0: t + i * 0.06, v: i === n - 1 ? summa - Math.floor(summa / n) * (n - 1) : Math.floor(summa / n), dx: (Math.random() - 0.5) * 34 });
+  G.iLuften += summa;
+}
+function ritaFlygMynt(t) {
+  const tx = 22, ty = Y.ovan + 10, ik = R.ikon('mynt');
+  G.flygMynt = G.flygMynt.filter((m) => {
+    const a = (t - m.t0) / 0.55;
+    if (a >= 1) { G.iLuften = Math.max(0, G.iLuften - m.v); G.studs = t; ljud.spela('mynt', { vol: 0.4 }); return false; }
+    if (a < 0) return true;
+    const e = a * a * (3 - 2 * a), cx = m.x + m.dx, cy = m.y - 46;
+    rita(ik, (1 - e) ** 2 * m.x + 2 * (1 - e) * e * cx + e * e * tx - 6, (1 - e) ** 2 * m.y + 2 * (1 - e) * e * cy + e * e * ty - 6);
+    return true;
+  });
+}
+function visatSaldo() {
+  const mal = S.mynt - G.iLuften;
+  if (G.visat == null || mal < G.visat) G.visat = mal;
+  else if (mal > G.visat) G.visat = Math.min(mal, G.visat + Math.max(1, Math.ceil((mal - G.visat) * 0.2)));
+  return G.visat;
+}
+
+// ---------- skärmen ----------
+const HUD_H = 24, MAT_H = 18, NAV_H = 40;
+const NAV = [
+  ['lager', 'lager', ['Stock', 'Lager']], ['folk', 'folk', ['Staff', 'Folk']], ['bygg', 'bygg', ['Build', 'Bygg']], ['mal', 'mal', ['Goals', 'Mål']], ['kop', 'kop', ['Shop', 'Köp']],
+];
+function ritaHud(t) {
+  const y = Y.ovan;
+  fyll(0, 0, Y.b, y + HUD_H, F.mork); fyll(0, y + HUD_H - 1, Y.b, 1, F.kant);
+  // mynten på en gul prislapp
+  const st = t - G.studs < 0.14 ? 1 : 0, ms = tal(visatSaldo()), mw = Math.max(58, bredden(ms) + 30);
+  prislapp(4, y + 3 - st, mw, 18, { farg: 'gul' });
+  rita(R.ikon('mynt'), 13, y + 6 - st);
+  skriv(ms, 27, y + 8 - st, { f: st ? F.blek : F.text });
+  yta('hud_mynt', 2, y + 1, mw + 4, 22, () => visa('kop'));
+  // nivån: stjärna och mätare
+  const nx = 4 + mw + 6, mx = Y.b - 4 - 22 - 4 - 46;
+  const nw = Math.max(30, mx - nx - 4);
+  rita(R.ikon('stjarna'), nx, y + 3);
+  skriv(String(B().niva), nx + 15, y + 5, { f: F.gul0 });
+  matare(nx, y + 16, nw, 5, B().xp / xpNasta(), F.gul2, F.mork2);
+  yta('hud_niva', nx, y + 1, nw, 22, () => visa('mal'));
+  // gem
+  const gs = tal(S.gem);
+  prislapp(mx, y + 3, 46, 18, { farg: 'bla' });
+  rita(R.ikon('gem'), mx + 8, y + 6);
+  skriv(kapa(gs, 18), mx + 22, y + 8, { f: F.text });
+  yta('hud_gem', mx - 2, y + 1, 50, 22, () => visa('kop'));
+  tangent('hud_meny', Y.b - 26, y + 3, 22, 18, '', () => visa('meny'), { farg: 'mork', ikon: R.ikon('meny') });
+}
+// mätaren mot nästa avdelning, med stamkunden som vill ha den
+function ritaMatare(t, y) {
+  fyll(0, y, Y.b, MAT_H, F.mork2); fyll(0, y, Y.b, 1, F.brun);
+  const d = nastaAvd(), b = B();
+  let s, andel, lamp = false, gor = () => visa('bygg', { flik: 0 }), pu = null;
+  if (b.bygge) { s = T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar())); andel = 1 - byggKvar() / b.bygge.tid; gor = () => visa('bygget', { avd: b.bygge.avd }); }
+  else if (d) {
+    const st = STAM[AVD[d].stam]; pu = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps }));
+    if (b.niva < AVD[d].niva) { s = T(['Next: {0} at level {1}', 'Nästa: {0} på nivå {1}'], T(AVD[d].namn), AVD[d].niva); andel = (b.niva - 1 + b.xp / xpNasta()) / Math.max(1, AVD[d].niva - 1); }
+    else { s = T(['Next: {0} · {1}', 'Nästa: {0} · {1}'], T(AVD[d].namn), tal(avdKost(d))); andel = S.mynt / avdKost(d); lamp = andel >= 1; }
+  } else if (nastaButik()) { s = T(['Next shop: {0} · {1}', 'Nästa butik: {0} · {1}'], T(nastaButik().del), tal(nastaButik().kost)); andel = S.mynt / nastaButik().kost; lamp = kanNyButik(); gor = () => visa('bygg', { flik: 2 }); }
+  else { s = T(['Every shop in town is yours!', 'Alla butiker i stan är dina!']); andel = 1; }
+  let x = 4;
+  if (pu) { rita(pu, x, y + 2); x += 17; }
+  const w = Y.b - x - 4;
+  matare(x, y + 4, w, 11, andel, lamp ? F.gul : F.gron, F.mork);
+  skriv(kapa(s, w - 6), x + 4, y + 6, { f: F.blek, sk: F.kant });
+  if (lamp) lampa(Y.b - 6, y + 4);
+  yta('matare', 0, y, Y.b, MAT_H, gor);
+}
+function ritaNav(t, y) {
+  fyll(0, y, Y.b, Y.h - y, F.mork); fyll(0, y, Y.b, 2, F.brun2);
+  // kassaapparatens tangentbord: fem tangenter på en metallplåt
+  const n = NAV.length, bw = Math.floor((Y.b - 8) / n);
+  NAV.forEach(([id, ik, namn], i) => {
+    const x = 4 + i * bw, farg = id === 'kop' ? 'bla' : id === 'bygg' ? 'gul' : 'gradde';
+    const gor = { lager: () => visa('lager'), folk: () => visa('folk'), bygg: () => visa('bygg', { flik: 0 }), mal: () => visa('mal'), kop: () => visa('kop') }[id];
+    tangent('nav_' + id, x + 1, y + 5, bw - 2, NAV_H - 8, '', gor, { farg });
+    const ic = R.ikon(ik);
+    rita(ic, x + Math.floor((bw - ic.width) / 2), y + 7);
+    skriv(kapa(T(namn), bw - 6), x + bw / 2, y + 21, { mitt: true, f: farg === 'bla' ? F.blek : F.text });
+    const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0, kop: startKvar() > 0 && !ager('startkorg') }[id];
+    if (har) lampa(x + bw - 6, y + 7);
+  });
+}
+function ritaToast(nu) {
+  const tt = G.toast;
+  if (!tt) return;
+  const a = (nu - tt.t) / 1000;
+  if (a > tt.d) { G.toast = null; return; }
+  const bas = Y.h - Y.nedan - NAV_H - MAT_H - 6;
+  if (tt.kop && !ager(tt.kop)) {
+    const w = Math.min(Y.b - 16, 190), x = Math.round((Y.b - w) / 2), yy = bas - 46;
+    fyll(x, yy, w, 44, F.kant); fyll(x + 1, yy + 1, w - 2, 42, F.mork2);
+    skriv(kapa(tt.s, w - 10), Y.b / 2, yy + 6, { mitt: true, f: tt.f });
+    tangent('lapp_kop', x + 6, yy + 18, w - 12, 20, `${T(KOP[tt.kop].namn)} · ${priceText(tt.kop) || KOP[tt.kop].usd}`, () => { G.toast = null; kop(tt.kop); }, { farg: 'bla', ikon: R.ikon('gem') });
+    return;
+  }
+  const rader = bredden(tt.s) + 16 > Y.b - 16 ? 2 : 1, w = Math.min(Y.b - 16, bredden(tt.s) + 16), x = Math.round((Y.b - w) / 2);
+  const yy = bas - 10 - rader * 10 + Math.round(Math.max(0, 0.15 - a) * 60);
+  fyll(x, yy, w, 8 + rader * 10, F.kant); fyll(x + 1, yy + 1, w - 2, 6 + rader * 10, F.mork2);
+  if (rader === 1) skriv(tt.s, Y.b / 2, yy + 4, { mitt: true, f: tt.f });
+  else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), Y.b / 2, yy + 4, { mitt: true, f: tt.f }); skriv(ord.slice(half).join(' '), Y.b / 2, yy + 14, { mitt: true, f: tt.f }); }
+}
+function ritaAllt(t, nu) {
+  const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - NAV_H, matY = navY - MAT_H, h = matY - top;
+  if (!L.klar || L.top !== top || L.w !== Y.b || L.h !== h) planera(top, Y.b, h);
+  fyll(0, 0, Y.b, Y.h, F.mork);
+  ritaButik(t, scenH);
+  G.flyt = G.flyt.filter((f) => { f.t += 1 / 60; skriv(f.s, f.x, Math.round(f.y - f.t * 14), { mitt: true, f: f.f, ram: F.kant }); return f.t < 1.3; });
+  ritaPrat(t);
+  ritaHud(t);
+  ritaMatare(t, matY);
+  ritaNav(t, navY);
+  ritaFlygMynt(t);
+  ritaToast(nu);
+  ritaKvitto(t);
+  ritaGuide(t);
+}
+
+// ---------- fingret och appens livscykel ----------
+lyssna({ tryck: () => {}, ljud: (n) => ljud.spela(n), vacka: () => ljud.vacka() });
+document.addEventListener('visibilitychange', () => {
+  ljud.tyst(document.hidden);
+  if (document.hidden) { S.borta = Date.now(); spara(true); rapportera(true); return; }
+  const res = bortaRakna();
+  if (res && !guideAktiv() && (res.summa + res.kedja > 0 || res.sek > 900)) { visa('borta', { res }); st8('borta_salt'); }
+});
+startShop((k) => { if (k) kopt(k); });
+startNotify((djup) => { if (djup === 'kassa') visa('folk'); else if (gavaKlar()) visa('gava'); });
+const visaInfo = () => appinfo().then((i) => { G.info = `${NAMN} ${i.spel}` + (i.app ? ` · app ${i.app}` : '') + (i.vantar ? ` · ${T(['update ready', 'uppdatering klar'])}` : ''); }).catch(() => {});
+vidAppinfo(visaInfo); visaInfo();
+if (nySpelare) st8('ny_spelare');
+// start: guiden för nya spelare, annars det som hänt medan spelaren var borta, gåvan och välkommen tillbaka
+{
+  storlek();
+  const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - NAV_H; planera(top, Y.b, navY - MAT_H - top);
+  if (S.guide === 0) { if (nySpelare) guideStart(1); else S.guide = -1; }
+  else if (guideAktiv()) guideStart(S.guide);
+  const res = nySpelare ? null : bortaRakna();
+  if (res && !guideAktiv() && (res.summa + res.kedja > 0 || res.sek > 3600)) visa('borta', { res });
+  if (dagarBorta >= 3 && !nySpelare) {
+    const gava = Math.round((dagarBorta >= 14 ? 1500 : dagarBorta >= 7 ? 800 : 400) * butikF() * (1 + B().niva * 0.2));
+    S.mynt += gava; S.gem += 3; spara(true); st8('valkommen_tillbaka');
+    visa('belon', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['The regulars missed you! A welcome-back gift: {0} coins and 3 gems.', 'Stamkunderna har saknat dig! En välkommen tillbaka-gåva: {0} mynt och 3 gem.'], tal(gava)) });
+  }
+  if (!guideAktiv() && gavaKlar() && !nySpelare) visa('gava');
+  if (!guideAktiv()) setTimeout(erbjudanden, 500);
+}
+window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = ytaMed; window.__guide = () => guideSteg(); window.__nyKund = nyKund;
+
+// ---------- bildrutan ----------
+let forra = performance.now(), sekund = 0;
+function bildruta(nu) {
+  const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
+  const t = nu / 1000;
+  if (!oppen() || D.namn === 'kvitto') uppdatera(oppen() ? 0 : dt);
+  sekund += dt;
+  if (sekund >= 1) {
+    sekund = 0;
+    const d = byggKoll(); if (d) klarAvd(d);
+    if (B().dag.tid !== undefined) B().dag.tid = SIM.tid;
+  }
+  ritaAllt(t, nu);
+  ytorKlara();
+  requestAnimationFrame(bildruta);
+}
+addEventListener('resize', storlek);
+SIM.tid = Math.min(B().dag.tid || 0, 140);
+musikNu();
+requestAnimationFrame(bildruta);
+setInterval(() => { if (!document.hidden) rapportera(); }, 120000);

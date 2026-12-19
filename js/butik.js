@@ -1,0 +1,219 @@
+// Supermarket Tycoon – det som händer i butiken varje bildruta: kunderna kommer in med en inköpslista, plockar varor
+// ur hyllorna, ställer sig i kön och betalar; personalen scannar, fyller på och byter ut gamla färskvaror.
+// Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
+import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK } from './data.js';
+import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid } from './spar.js';
+import { L, vagMellan } from './plan.js';
+import { utseende } from './folk.js';
+
+export const SIM = {
+  kunder: [], ko: [[], [], [], []], skanTid: [0, 0, 0, 0], tid: 0, nastaKund: 1.5, slutSkickat: false, folk: [],
+  flyg: [], paus: false, guideKund: null, sistStam: -40, mal: { dag: 0, salt: 0 }, taktFonster: 0, taktSumma: 0,
+};
+let H = {};
+export const simHandelser = (h) => { H = h; };
+const GA = 26;           // bildpunkter per sekund
+let nastaId = 1;
+
+// ---------- kunderna ----------
+function oppnaKassor() {
+  const k = kassorna(), ut = [];
+  k.forEach((vem, i) => { if (i === 0 || vem) ut.push(i); });
+  return ut;
+}
+function valjLista(n) {
+  const oppna = oppnaAvd(), kamp = kampanj().avd, lista = [];
+  if (!oppna.length) return lista;
+  for (let i = 0; i < n; i++) {
+    const vikt = oppna.map((d) => (d === kamp ? 2.5 : 1)), sum = vikt.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum, d = oppna[0];
+    for (let j = 0; j < oppna.length; j++) { r -= vikt[j]; if (r <= 0) { d = oppna[j]; break; } }
+    lista.push(d);
+  }
+  // närmast först: lägg varorna i den ordning raderna kommer, nerifrån
+  return lista.sort((a, b) => L.plats[b].y - L.plats[a].y || L.plats[a].x - L.plats[b].x);
+}
+export function nyKund(o = {}) {
+  const max = 1 + Math.min(4, 1 + forb('vagn') + (ager('startkorg') ? 1 : 0)), n = o.n || 1 + Math.floor(Math.random() * max);
+  const stam = o.stam ?? -1;
+  const u = stam >= 0 ? utseende(STAM[stam].seed, { gammal: !!STAM[stam].gammal, barn: !!STAM[stam].barn, lang: !!STAM[stam].lang, keps: !!STAM[stam].keps }) : utseende(Math.floor(Math.random() * 1e6));
+  const k = {
+    id: nastaId++, u, x: L.in.x, y: L.in.y + 10, rikt: 1, t: Math.random(), vag: [], fas: 'in', lista: o.lista || valjLista(n), korg: [],
+    plock: 0, talamod: TALAMOD * (1 + forb('musik') * 0.25), kassa: -1, skannade: 0, stam, bubbla: null, ledsen: 0,
+  };
+  k.vag = [{ x: L.in.x, y: L.in.y }];
+  SIM.kunder.push(k);
+  H.dorr?.();
+  return k;
+}
+function gaTill(k, p) { k.vag = vagMellan(k, p); }
+function nastaMal(k) {
+  if (k.lista.length) {
+    const d = k.lista[0], p = L.plats[d];
+    gaTill(k, { x: p.x + 6 + Math.random() * (p.w - 12), y: p.gangY });
+    k.fas = 'handla';
+    return;
+  }
+  if (!k.korg.length) { lamna(k, false); return; }
+  const kassor = oppnaKassor();
+  let bast = -1;
+  for (const i of kassor) if (bast < 0 || SIM.ko[i].length < SIM.ko[bast].length) bast = i;
+  if (bast < 0 || SIM.ko[bast].length >= 5) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); return; }
+  k.kassa = bast; SIM.ko[bast].push(k); k.fas = 'ko';
+  const p = koPlats(bast, SIM.ko[bast].length - 1), topp = L.kassaY - 46;
+  k.vag = k.y < topp ? [...vagMellan(k, { x: p.x, y: topp }), p] : [{ x: p.x, y: Math.min(k.y, topp) }, p];
+}
+const koPlats = (i, n) => (n === 0 ? { x: L.kassor[i].banaX, y: L.kassor[i].betalY } : { x: L.kassor[i].banaX, y: L.kassor[i].koY - (n - 1) * 9 });
+function lamna(k, glad) {
+  k.fas = 'ut';
+  k.vag = [{ x: k.x, y: L.dorrY + 4 }, { x: k.x, y: L.bot + 10 }];
+  if (!glad && !k.korg.length) H.tomhant?.(k);
+}
+function tappa(k) {
+  if (k.kassa >= 0) { const q = SIM.ko[k.kassa]; const i = q.indexOf(k); if (i >= 0) q.splice(i, 1); flyttaKo(k.kassa); }
+  k.kassa = -1; k.korg = []; k.lista = [];
+  B().dag.tappade++;
+  k.fas = 'ut'; k.vag = [{ x: L.in.x, y: k.y }, { x: L.in.x, y: L.bot + 10 }];
+  H.tappad?.(k);
+}
+function flyttaKo(i) { SIM.ko[i].forEach((k, n) => { const p = koPlats(i, n); if (k.vag.length <= 1) k.vag = [p]; else k.vag[k.vag.length - 1] = p; if (n === 0 && (k.x !== p.x || k.y !== p.y)) k.framme = false; }); }
+
+// en vara scannas (av spelaren eller personalen) → true om kunden blev klar
+function skanna(i) {
+  const k = SIM.ko[i][0];
+  if (!k || !k.framme) return false;
+  k.skannade++;
+  H.pip?.(i, k);
+  if (k.skannade < k.korg.length) return false;
+  // betalt
+  const summa = Math.round(k.korg.reduce((a, v) => a + v.p, 0) * intaktF());
+  SIM.ko[i].shift(); flyttaKo(i);
+  SIM.taktSumma += summa;
+  H.betalt?.(k, summa, i);
+  k.kassa = -1;
+  lamna(k, true);
+  return true;
+}
+// spelaren trycker på en kassa: en vara per tryck
+export function tryckKassa(i) { return skanna(i); }
+export const kundVidKassa = (i) => { const k = SIM.ko[i]?.[0]; return k && k.framme ? k : null; };
+
+// ---------- personalen som går omkring ----------
+function personal() {
+  // Olle och Greta: skapas när de anställs, står vid lagerdörren när de inte har något att göra
+  for (const namn of ['olle', 'greta']) {
+    if (harFolk(namn) && !SIM.folk.find((f) => f.namn === namn)) {
+      SIM.folk.push({ namn, u: utseende(FOLK[namn].farg * 13 + 5, { personal: true, lang: namn === 'greta', barn: false, gammal: false, keps: false }), x: L.lagerDorr.fot.x, y: L.lagerDorr.fot.y, rikt: 0, t: 0, vag: [], fas: 'vila', vila: 1 });
+    }
+  }
+  SIM.folk = SIM.folk.filter((f) => harFolk(f.namn));
+}
+function personalTanker(f, dt) {
+  if (f.fas !== 'vila') return;
+  f.vila -= dt;
+  if (f.vila > 0) return;
+  f.vila = 1.2;
+  const upptagna = SIM.folk.filter((x) => x !== f && x.mal).map((x) => x.mal);
+  const val = oppnaAvd().filter((d) => !upptagna.includes(d)).filter((d) => (f.namn === 'greta' ? gammal(d) : !gammal(d) && B().avd[d].lager <= Math.floor(kap() * 0.34) && fyllKost(d) > 0 && S.mynt >= Math.min(fyllKost(d), 1)));
+  if (!val.length) return;
+  const d = val[0], p = L.plats[d];
+  f.mal = d; f.fas = 'gar';
+  f.vag = vagMellan(f, { x: p.x + p.w / 2, y: p.gangY });
+}
+
+// ---------- varje bildruta ----------
+function rorelse(o, dt, fart) {
+  const p = o.vag[0];
+  if (!p) return true;
+  const dx = p.x - o.x, dy = p.y - o.y, l = Math.hypot(dx, dy), s = fart * (o.fart || 1) * dt;
+  if (Math.abs(dx) > Math.abs(dy)) o.rikt = dx < 0 ? 2 : 3; else if (l > 0.5) o.rikt = dy < 0 ? 1 : 0;
+  if (l <= s) { o.x = p.x; o.y = p.y; o.vag.shift(); return !o.vag.length; }
+  o.x += (dx / l) * s; o.y += (dy / l) * s; o.t += dt * 6;
+  return false;
+}
+export const dagOppen = () => SIM.tid < DAG_SEK;
+export function uppdatera(dt) {
+  if (!L.klar) return;
+  personal();
+  const oppna = oppnaAvd(), oppen = dagOppen() || SIM.kunder.length > 0;
+  if (!SIM.paus && oppen) SIM.tid = Math.min(DAG_SEK, SIM.tid + dt);
+  // färskvarorna åldras medan butiken är öppen
+  if (!SIM.paus && oppen) for (const d of oppna) if (farskTid(d)) B().avd[d].alder += dt;
+  // nya kunder
+  const skylt = S.skylt > Date.now() ? 2 : 1;
+  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt;
+  const max = Math.min(18, 4 + oppna.length * 2);
+  if (!SIM.paus && !SIM.ingaNya && dagOppen()) {
+    SIM.nastaKund -= dt;
+    if (SIM.nastaKund <= 0 && SIM.kunder.filter((k) => k.fas !== 'ut').length < max) {
+      SIM.nastaKund = intervall * (0.6 + Math.random() * 0.8);
+      const stamNu = SIM.tid - SIM.sistStam > 30 && Math.random() < 0.14 && !SIM.kunder.some((k) => k.stam >= 0);
+      if (stamNu) { SIM.sistStam = SIM.tid; nyKund({ stam: Math.floor(Math.random() * STAM.length) }); } else nyKund();
+    }
+  }
+  // kunderna
+  for (const k of SIM.kunder) {
+    if (k.bubbla) { k.bubbla.t += dt; if (k.bubbla.t > (k.bubbla.typ === 'prat' ? 4.5 : 1.4)) k.bubbla = null; }
+    if (k.fas === 'in') { if (rorelse(k, dt, GA)) nastaMal(k); continue; }
+    if (k.fas === 'handla') {
+      if (rorelse(k, dt, GA)) { k.fas = 'plocka'; k.plock = PLOCK_SEK; k.rikt = 1; }
+      continue;
+    }
+    if (k.fas === 'plocka') {
+      if (SIM.paus && SIM.guideKund !== k) continue;
+      k.plock -= dt;
+      if (k.plock > 0) continue;
+      const d = k.lista.shift(), h = B().avd[d];
+      if (h && h.lager > 0) {
+        const gml = gammal(d);
+        h.lager--;
+        k.korg.push({ d, p: gml ? Math.round(pris(d) * 0.5) : pris(d), gml });
+        if (gml) { k.ledsen++; k.bubbla = { typ: 'fy', t: 0 }; H.gammalt?.(k, d); }
+        H.plockat?.(k, d);
+      } else { k.ledsen++; k.bubbla = { typ: 'tom', t: 0 }; H.tom?.(k, d); }
+      if (k.stam >= 0 && !k.pratat) { k.pratat = true; k.bubbla = { typ: 'prat', t: 0 }; H.stam?.(k); }
+      nastaMal(k);
+      continue;
+    }
+    if (k.fas === 'ko') {
+      const q = SIM.ko[k.kassa], n = q.indexOf(k);
+      if (rorelse(k, dt, GA) && n === 0 && !k.framme) { k.framme = true; k.rikt = 3; H.framme?.(k); }
+      if (!k.framme && n > 0 && !SIM.paus) { k.talamod -= dt; if (k.talamod <= 0) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } }
+      if (k.framme && !SIM.paus) { k.talamod -= dt * 0.35; if (k.talamod <= -10) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } }
+      continue;
+    }
+    if (k.fas === 'ut') { if (rorelse(k, dt, GA * 1.1)) k.borta = true; }
+  }
+  SIM.kunder = SIM.kunder.filter((k) => !k.borta);
+  // kassorna med personal scannar själva
+  kassorna().forEach((vem, i) => {
+    if (!vem || SIM.paus) return;
+    const k = SIM.ko[i][0];
+    if (!k || !k.framme) { SIM.skanTid[i] = 0; return; }
+    const takt = vem === 'själv' ? 1.0 : SCAN_SEK / (1 + 0.35 * (folkNiva(vem) - 1));
+    SIM.skanTid[i] += dt;
+    if (SIM.skanTid[i] >= takt) { SIM.skanTid[i] = 0; skanna(i); }
+  });
+  // Olle och Greta
+  for (const f of SIM.folk) {
+    personalTanker(f, dt);
+    if (f.fas === 'gar' && rorelse(f, dt, GA * (1 + 0.2 * (folkNiva(f.namn) - 1)))) {
+      const n = fyllHylla(f.mal);
+      if (n > 0) { H.fyllt?.(f.mal, n, f); }
+      f.fas = 'tillbaka'; f.vag = vagMellan(f, L.lagerDorr.fot);
+    } else if (f.fas === 'tillbaka' && rorelse(f, dt, GA)) { f.fas = 'vila'; f.mal = null; f.rikt = 0; f.vila = 0.6; }
+  }
+  // flygande lådor
+  SIM.flyg = SIM.flyg.filter((o) => (o.t += dt) < o.dur);
+  // takten (mynt per sekund) till uträkningen när spelaren är borta
+  SIM.taktFonster += dt;
+  if (SIM.taktFonster >= 20) { const t = SIM.taktSumma / SIM.taktFonster; B().takt = Math.round(((B().takt || t) * 0.6 + t * 0.4) * 100) / 100; SIM.taktFonster = 0; SIM.taktSumma = 0; }
+  // dagen är slut när klockan slagit åtta och sista kunden gått
+  if (!dagOppen() && !SIM.kunder.length && !SIM.slutSkickat) { SIM.slutSkickat = true; H.dagSlut?.(); }
+}
+export function nyDag() { SIM.tid = 0; SIM.slutSkickat = false; SIM.nastaKund = 1; }
+// en låda flyger från lagret till hyllan
+export function flygLada(d) { const p = L.plats[d]; SIM.flyg.push({ x0: L.lagerDorr.fot.x, y0: L.lagerDorr.fot.y - 10, x1: p.x + p.w / 2, y1: p.y + 8, t: 0, dur: 0.45, d }); }
+// när butiken byter (ny butik): töm allt
+export function nollstall() { SIM.kunder = []; SIM.ko = [[], [], [], []]; SIM.folk = []; SIM.flyg = []; nyDag(); }
+export const AVD_NAMN = (d) => AVD[d].namn;

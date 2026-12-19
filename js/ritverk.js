@@ -1,0 +1,337 @@
+// Supermarket Tycoon – all butiksgrafik, ritad i kod med ARK.Pix (Drömgården-stilen: ljus uppifrån vänster,
+// 3–5 toner per material, sel-out-kontur, varma bruna skuggor, inga bildfiler). Allt cachas första gången.
+const A = () => window.ARK;
+const minne = new Map();
+function cache(nyckel, w, h, f) {
+  let b = minne.get(nyckel);
+  if (b) return b;
+  const P = A().Pix(w, h);
+  f(P);
+  b = P.canvas(); minne.set(nyckel, b);
+  return b;
+}
+export const rensa = () => minne.clear();
+
+// Bokstäverna i kartorna nedan → färg (heltal). Versal = ljusare ton av samma material.
+const K = {
+  r: 0xe8604c, R: 0xff9a84, d: 0xc23e3a, D: 0x8c2636, y: 0xf6d050, Y: 0xfff0a0, j: 0xd8a030, J: 0xa87020,
+  o: 0xf08a3c, O: 0xffbc8c, b: 0xc98e52, B: 0x7c4a2a, l: 0xe8b878, n: 0xa46a3a, N: 0x56321e,
+  g: 0x67a63e, G: 0xa8d65a, h: 0x386c2e, H: 0x86c04a, w: 0xfff8ec, W: 0xd8c8ac, e: 0xf0e4cc,
+  u: 0x5a90dc, U: 0xb8d8ff, q: 0x3d6cb8, p: 0xf4a0b0, P: 0xffd0d8, v: 0xa874d0, V: 0xe0b8f0, x: 0x7a4ca8,
+  k: 0x443e3c, s: 0xb0a898, S: 0xd8d0c0, t: 0x8a8278, c: 0xf2e0b8, C: 0xe0c890, m: 0xd8786a, M: 0xf4b0a0,
+  a: 0x6cc4e4, A: 0xa8e4f0, z: 0x2a70b0, f: 0xffe0c0, F: 0xd8986e, i: 0x9c7a48, '#': 0x2a1c1e,
+};
+// en liten bild ur en karta med tecken, med sel-out-kontur runt om (bilden blir 2 punkter större)
+export function karta(nyckel, rader) {
+  const h = rader.length, w = Math.max(...rader.map((r) => r.length));
+  return cache('k:' + nyckel, w + 2, h + 2, (P) => {
+    rader.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') P.px(x + 1, y + 1, K[r[x]]); });
+    P.kontur();
+  });
+}
+
+// ---------- varorna (5×5–6×6, 3 sorter per avdelning) ----------
+const VAROR = {
+  frukt: [
+    ['..h..', '.rRr.', 'rRrrr', 'rrrrd', '.rdd.'],
+    ['....y', '...yj', '.yyj.', 'yYyj.', '.jj..'],
+    ['..g..', '.oOo.', 'oOooo', 'ooooj', '.ojj.'],
+  ],
+  brod: [
+    ['.lll.', 'lbbbl', 'bbbbn', 'nnnnn'],
+    ['....l', '...lb', '..lbn', '.lbn.', 'lbn..', 'bn...'],
+    ['.lbl.', 'lbBbl', 'bBlBb', '.bnb.'],
+  ],
+  mejeri: [
+    ['.ww.', 'wuuw', 'wUuw', 'wwwW', 'wuuW', 'wwWW'],
+    ['....y', '..yYy', '.yYyy', 'yyjyj', 'jjjjj'],
+    ['ppppp', 'wwwww', 'wwwwW', '.wwW.'],
+  ],
+  frys: [
+    ['.ppp.', 'pPwPp', 'wwwww', 'uuuuu', 'quuuq'],
+    ['rrrrr', 'rYyrr', 'ryYyr', 'rrrrd', 'ddddd'],
+    ['.GG..', 'GgggG', 'gGgHg', 'ggggh', '.hhh.'],
+  ],
+  kott: [
+    ['.mmm.', 'mMwMm', 'mmwmm', 'dmmmd', '.ddd.'],
+    ['.r.r.', 'rRrRr', 'rrrrr', 'd.d.d'],
+    ['..lb.', '.lbbb', 'lbbbn', '.wnn.', '..w..'],
+  ],
+  godis: [
+    ['.pRp.', 'pRwRp', 'RwpwR', '.pRp.', '..W..', '..W..'],
+    ['rrrrr', 'rBBBr', 'rBNBr', 'rrrrd'],
+    ['.Vvv.', 'VvpVv', 'vYvpv', 'vvvvx', '.xxx.'],
+  ],
+  blommor: [
+    ['.r.r.', 'rRrRr', '.rdr.', '..g..', '.hgh.'],
+    ['.y.y.', 'yYoYy', '.yoy.', '..g..', '.hgh.'],
+    ['.v.v.', 'vVvVv', '.vxv.', '..g..', '.hgh.'],
+  ],
+  kaffe: [
+    ['.www.', 'wBBBw', 'wnnnww', 'wwwwW', '.WWW.'],
+    ['...p.', '..pwp', '.pwwp', 'cwwwC', 'CCCCi'],
+    ['.lll..', 'lbybbl', 'bylybn', '.nnnn.'],
+  ],
+  halsa: [
+    ['.gg.', '.ww.', 'gGGg', 'gGgg', 'gggh', 'hhhh'],
+    ['cccc.', 'cyCcj', 'cCyCj', 'cccCj', 'CCCj.'],
+    ['..h..', '.gGh.', 'gGyGh', 'gyYgh', '.hhh.'],
+  ],
+  deli: [
+    ['.mm..', 'mMwmm', 'mwMmd', 'mmmdd', '.ddd.'],
+    ['.ss.', 'UhhU', 'UhGU', 'UhhU', 'sssS'],
+    ['..yyy', '.yYyj', 'yYyjj', 'yyjjj', 'jjjj.'],
+  ],
+};
+export const vara = (d, v) => karta(`v${d}${v % 3}`, VAROR[d][v % 3]);
+
+// ---------- hyllorna ----------
+// Varje avdelning har en egen sorts hylla. hylla(d, w) ger hyllans bild (w × 30) och var varorna står (2 rader).
+const TYP_FARG = {
+  lador: [0xe8b878, 0xc98e52, 0xa46a3a, 0x7c4a2a], brodhylla: [0xd8a868, 0xb98450, 0x96643c, 0x74482c],
+  kyl: [0xe8f4fa, 0xc8dce8, 0x8cb0c0, 0x4e6e86], frysbox: [0xf4f8fa, 0xd0e2ec, 0x9ab8c8, 0x5a7a90],
+  disk: [0xfff8ec, 0xf0e4cc, 0xd8c8ac, 0x8a8278], burkar: [0xf4c6d8, 0xe08aa8, 0xb85c82, 0x7a3a5c],
+  hinkar: [0x9ad67e, 0x67a63e, 0x4c8a36, 0x2e5e2a], bar: [0x8c5a3c, 0x6c4028, 0x4c2c1c, 0x2e1a12],
+  hylla: [0xf2dca0, 0xe2c27e, 0xc8a062, 0xa07c48], deli: [0xfff4dc, 0xf2e0b8, 0xe0c890, 0x9c7a48],
+};
+export const HYLLA_H = 30;
+export function hylla(typ, w) {
+  return cache(`h:${typ}:${w}`, w, HYLLA_H, (P) => {
+    const [l, b, m, mm] = TYP_FARG[typ];
+    if (typ === 'frysbox') {
+      // en frysbox sedd snett uppifrån: vitt lock av glas med blå insida
+      P.rect(1, 6, w - 2, 22, b); P.rect(1, 6, w - 2, 1, l); P.rect(1, 22, w - 2, 6, m); P.rect(1, 27, w - 2, 1, mm);
+      P.rect(3, 8, w - 6, 13, 0x6cc4e4); P.rect(3, 8, w - 6, 1, 0x3e9ad0);
+      for (let x = 5; x < w - 4; x += 9) P.px(x, 22 + 2, 0x6a8ea4);
+      P.rect(w / 2 - 4, 24, 8, 1, mm);
+    } else {
+      // ryggen med två hyllplan och en sockel
+      P.rect(1, 0, w - 2, 23, m); P.rect(2, 1, w - 4, 21, b); P.rect(2, 1, w - 4, 1, l); P.rect(2, 1, 1, 21, l);
+      P.rect(2, 10, w - 4, 2, mm); P.rect(2, 10, w - 4, 1, l);
+      P.rect(0, 21, w, 8, mm); P.rect(1, 21, w - 2, 1, l); P.rect(1, 22, w - 2, 5, m); P.rect(1, 27, w - 2, 1, 0x2a1c1e);
+      if (typ === 'kyl') { P.rect(1, 0, w - 2, 2, 0x5a90dc); for (let x = Math.floor(w / 3); x < w - 4; x += Math.floor(w / 3)) P.rect(x, 2, 1, 19, 0x8cb0c0); }
+      if (typ === 'lador' || typ === 'brodhylla') for (let x = 3; x < w - 3; x += 10) { P.rect(x, 4, 8, 6, 0x96643c); P.rect(x, 4, 8, 1, 0xd8a868); P.rect(x, 13, 8, 7, 0x96643c); P.rect(x, 13, 8, 1, 0xd8a868); }
+      if (typ === 'burkar') for (let x = 4; x < w - 4; x += 8) { P.rect(x, 2, 6, 8, 0xe8f4fa); P.rect(x, 2, 6, 1, 0xfff8ec); P.rect(x, 12, 6, 8, 0xe8f4fa); P.rect(x + 1, 1, 4, 1, 0xe8604c); P.rect(x + 1, 11, 4, 1, 0x5a90dc); }
+      if (typ === 'hinkar') for (let x = 3; x < w - 4; x += 9) { P.rect(x, 6, 7, 4, 0x8a8278); P.rect(x, 6, 7, 1, 0xd8d0c0); P.rect(x, 16, 7, 4, 0x8a8278); P.rect(x, 16, 7, 1, 0xd8d0c0); }
+      if (typ === 'bar') { P.rect(w - 14, 1, 11, 9, 0xb0a898); P.rect(w - 14, 1, 11, 1, 0xd8d0c0); P.rect(w - 11, 4, 2, 4, 0x443e3c); P.rect(w - 7, 3, 2, 2, 0xe8604c); }
+      if (typ === 'disk' || typ === 'deli') {
+        const r1 = typ === 'disk' ? 0xe8604c : 0x67a63e;
+        for (let x = 1; x < w - 1; x++) { P.px(x, 0, Math.floor(x / 4) % 2 ? r1 : 0xfff8ec); P.px(x, 1, Math.floor(x / 4) % 2 ? r1 : 0xfff8ec); }
+        for (let x = 1; x < w - 1; x += 4) P.px(x + 1, 2, Math.floor(x / 4) % 2 ? r1 : 0xfff8ec);
+      }
+      if (typ === 'hylla') { P.rect(2, 21, w - 4, 1, 0x67a63e); P.rect(1, 0, w - 2, 1, 0x67a63e); }
+    }
+    P.kontur();
+  });
+}
+// var varorna står på en hylla (x, y för varans övre vänstra hörn), i den ordning de fylls
+export function platser(typ, w, antal) {
+  const ut = [], rader = typ === 'frysbox' ? [9, 14] : [3, 13], per = Math.ceil(antal / 2), steg = (w - 10) / per;
+  for (let r = 1; r >= 0; r--) for (let i = 0; i < per && ut.length < antal; i++) ut.push([Math.round(4 + i * steg + (r === 0 ? steg / 3 : 0)), rader[r]]);
+  return ut;
+}
+// glaset framför kylen, disken och frysboxen (ritas ovanpå varorna)
+export function glas(typ, w) {
+  if (!['kyl', 'disk', 'deli', 'frysbox'].includes(typ)) return null;
+  return cache(`g:${typ}:${w}`, w, HYLLA_H, (P) => {
+    const y0 = typ === 'frysbox' ? 8 : 3, h = typ === 'frysbox' ? 13 : 18;
+    for (let x = 4; x < w - 4; x += 14) for (let i = 0; i < 5; i++) P.px(x + i, y0 + h - 1 - i * 2, 0xffffff, 0.45);
+    P.rect(2, y0, w - 4, 1, 0xffffff, 0.5);
+  });
+}
+// gamla varor: små flugor och en brun ton
+export const fluga = () => karta('fluga', ['k.k', '.k.']);
+export const gammalTon = (w) => cache(`gt:${w}`, w, 22, (P) => P.rect(1, 1, w - 2, 20, 0x7c4a2a, 0.28));
+
+// ---------- golvet, väggen, dörrarna ----------
+// golvtyp: 0 varma brädor, 1 rutigt linoleum, 2 stenplattor, 3 ljusa klinkers
+export function golvRuta(typ) {
+  return cache(`golv:${typ}`, 16, 16, (P) => {
+    if (typ === 0) {
+      const t = [0xd8a868, 0xc99a5e, 0xb98450];
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const bracka = Math.floor(y / 4), off = (bracka % 2) * 8;
+        P.px(x, y, (x + off) % 16 === 0 ? 0x96643c : t[(bracka + Math.floor((x + off) / 16)) % 3]);
+      }
+      for (let y = 3; y < 16; y += 4) for (let x = 0; x < 16; x++) P.px(x, y, 0xa87648);
+      P.px(5, 1, 0xe8b878); P.px(12, 9, 0xe8b878);
+    } else if (typ === 1) {
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, (x < 8) === (y < 8) ? 0xfff4dc : 0x8cb0c0);
+      P.px(1, 1, 0xffffff); P.px(9, 9, 0xffffff);
+    } else if (typ === 2) {
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x === 0 || y === 0 ? 0x8a8278 : (x + y) % 7 ? 0xd8d0c0 : 0xc8c0b0);
+    } else {
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) P.px(x, y, x % 8 === 0 || y % 8 === 0 ? 0xe0c890 : 0xfff8ec);
+      P.px(3, 3, 0xffffff);
+    }
+  });
+}
+export function vagg(w, typ) {
+  const fg = [[0xa8d65a, 0x86c04a], [0x8cb0c0, 0x6a8ea4], [0xe8b878, 0xc98e52], [0xe0b8f0, 0xa874d0]][typ % 4];
+  return cache(`vagg:${w}:${typ}`, w, 30, (P) => {
+    P.rect(0, 0, w, 30, fg[0]);
+    for (let x = 0; x < w; x += 6) P.rect(x, 0, 3, 18, fg[1]);
+    P.rect(0, 0, w, 2, 0x56321e);
+    P.rect(0, 18, w, 10, 0xa46a3a); P.rect(0, 18, w, 1, 0xe8b878); P.rect(0, 27, w, 1, 0x56321e);
+    for (let x = 2; x < w; x += 12) P.rect(x, 20, 1, 6, 0x7c4a2a);
+    P.rect(0, 28, w, 2, 0x2a1c1e);
+  });
+}
+// fönstret i väggen (himmel och en bit av gatan)
+export function fonster() {
+  return cache('fonster', 26, 16, (P) => {
+    P.rect(0, 0, 26, 16, 0x7c4a2a); P.rect(2, 2, 22, 12, 0x6cc4e4); P.rect(2, 9, 22, 5, 0xa8d65a);
+    P.rect(4, 6, 6, 4, 0xe8705a); P.rect(4, 5, 6, 1, 0xa03a32); P.rect(15, 5, 7, 5, 0xf2dca0); P.rect(15, 4, 7, 1, 0x4e6e86);
+    P.rect(12, 2, 2, 12, 0x7c4a2a); P.rect(2, 7, 22, 1, 0x7c4a2a); P.rect(3, 3, 3, 1, 0xffffff); P.rect(0, 0, 26, 1, 0xc98e52);
+    P.kontur();
+  });
+}
+export function lagerdorr() {
+  return cache('lagerdorr', 24, 28, (P) => {
+    P.rect(0, 0, 24, 28, 0x56321e); P.rect(2, 2, 20, 26, 0x8a8278); P.rect(2, 2, 20, 1, 0xb0a898);
+    for (let y = 6; y < 28; y += 5) P.rect(3, y, 18, 1, 0x645e58);
+    P.rect(17, 14, 2, 3, 0xf6d050);
+    // lådor framför dörren
+    P.rect(0, 20, 9, 8, 0xc98e52); P.rect(0, 20, 9, 1, 0xe8b878); P.rect(4, 20, 1, 8, 0x7c4a2a);
+    P.kontur();
+  });
+}
+export function anslagstavla() {
+  return cache('anslag', 24, 16, (P) => {
+    P.rect(0, 0, 24, 16, 0x7c4a2a); P.rect(1, 1, 22, 14, 0xc98e52);
+    P.rect(3, 3, 7, 6, 0xfff4dc); P.rect(12, 2, 8, 5, 0xffd0d8); P.rect(5, 9, 8, 5, 0xb8d8ff); P.rect(15, 8, 6, 6, 0xfff0a0);
+    P.px(6, 3, 0xe8604c); P.px(16, 2, 0x5a90dc); P.px(8, 9, 0x67a63e); P.px(17, 8, 0xe8604c);
+    P.kontur();
+  });
+}
+export function klocka() {
+  return cache('klocka', 15, 15, (P) => { P.ellips(7, 7, 7, 7, 0x7c4a2a); P.ellips(7, 7, 5, 5, 0xfff8ec); P.px(7, 2, 0x443e3c); P.px(12, 7, 0x443e3c); P.px(7, 12, 0x443e3c); P.px(2, 7, 0x443e3c); P.kontur(); });
+}
+// entrén längst ner: glasdörrar som glider isär när någon kommer
+export function dorrblad() {
+  return cache('dorrblad', 10, 14, (P) => { P.rect(0, 0, 10, 14, 0x8a8278); P.rect(1, 1, 8, 12, 0xa8e4f0); P.rect(2, 2, 2, 5, 0xffffff); P.rect(1, 6, 8, 1, 0x8a8278); P.kontur(); });
+}
+export function matta(w) {
+  return cache(`matta:${w}`, w, 6, (P) => { P.rect(0, 0, w, 6, 0xa03a32); P.rect(1, 1, w - 2, 4, 0xc8503e); for (let x = 2; x < w - 2; x += 3) P.px(x, 3, 0xe8705a); P.kontur(); });
+}
+
+// ---------- kassorna ----------
+export const KASSA_W = 44, KASSA_H = 24;
+export function kassadisk(oppen, sjalv) {
+  return cache(`kassa:${oppen}:${sjalv}`, KASSA_W, KASSA_H, (P) => {
+    // disken med löpande band
+    P.rect(1, 8, 42, 14, 0xa46a3a); P.rect(1, 8, 42, 1, 0xe8b878); P.rect(1, 18, 42, 4, 0x7c4a2a);
+    P.rect(4, 10, 26, 6, 0x443e3c); for (let x = 5; x < 30; x += 3) P.px(x, 12, 0x645e58);
+    // kassaapparaten
+    P.rect(31, 2, 11, 10, sjalv ? 0x5a90dc : 0xd8d0c0); P.rect(31, 2, 11, 1, sjalv ? 0xb8d8ff : 0xfff8ec);
+    P.rect(33, 3, 7, 3, oppen ? 0x86c04a : 0x645e58); P.rect(32, 8, 9, 3, sjalv ? 0x3d6cb8 : 0xb0a898);
+    for (let x = 33; x < 41; x += 2) P.px(x, 9, 0x8a8278);
+    // lampan med kassans nummer
+    P.rect(34, 0, 5, 2, oppen ? 0xf6d050 : 0x8a8278);
+    P.kontur();
+  });
+}
+export function stangtSkylt() { return karta('stangt', ['wwwwwww', 'wrrrrrw', 'wwwwwww', '...W...', '...W...']); }
+
+// ---------- bygget, låset, lastbilen ----------
+export function byggplats(w) {
+  return cache(`bygg:${w}`, w, HYLLA_H, (P) => {
+    for (let x = 0; x < w; x++) for (let y = 22; y < 26; y++) P.px(x, y, Math.floor((x + y) / 3) % 2 ? 0xf6d050 : 0x443e3c);
+    P.rect(3, 4, 2, 18, 0xb0a898); P.rect(w - 5, 4, 2, 18, 0xb0a898); P.rect(3, 4, w - 6, 2, 0xb0a898); P.rect(3, 13, w - 6, 1, 0x8a8278);
+    P.rect(8, 15, 10, 7, 0xc98e52); P.rect(8, 15, 10, 1, 0xe8b878); P.rect(w - 16, 17, 8, 5, 0xd8d0c0);
+    for (const x of [Math.round(w / 2) - 3]) { P.rect(x, 16, 5, 6, 0xf08a3c); P.rect(x + 1, 13, 3, 3, 0xf08a3c); P.rect(x, 18, 5, 1, 0xfff8ec); }
+    P.kontur();
+  });
+}
+export function lastbil() {
+  return cache('lastbil', 34, 20, (P) => {
+    P.rect(0, 2, 22, 13, 0xfff8ec); P.rect(0, 2, 22, 1, 0xffffff); P.rect(2, 6, 18, 4, 0x67a63e);
+    P.rect(22, 6, 10, 9, 0xe8604c); P.rect(23, 7, 6, 4, 0xa8e4f0); P.rect(22, 6, 10, 1, 0xff9a84);
+    P.rect(0, 14, 33, 2, 0x645e58);
+    for (const x of [5, 25]) { P.ellips(x, 16, 3, 3, 0x443e3c); P.px(x, 16, 0xb0a898); }
+    P.kontur();
+  });
+}
+export function lada(farg = 0xc98e52) {
+  return cache(`lada:${farg}`, 10, 9, (P) => { P.rect(0, 0, 10, 9, farg); P.rect(0, 0, 10, 2, 0xe8b878); P.rect(0, 4, 10, 1, 0x7c4a2a); P.rect(4, 0, 2, 9, 0x7c4a2a); P.kontur(); });
+}
+export function gavolada() {
+  return cache('gavolada', 12, 11, (P) => { P.rect(0, 2, 12, 9, 0xc98e52); P.rect(0, 2, 12, 2, 0xe8b878); P.rect(5, 2, 2, 9, 0xe8604c); P.rect(0, 5, 12, 2, 0xe8604c); P.rect(3, 0, 3, 2, 0xe8604c); P.rect(7, 0, 3, 2, 0xe8604c); P.kontur(); });
+}
+
+// ---------- ikonerna (10×10 med kontur = 12×12) ----------
+const IKON = {
+  mynt: ['..yyyy..', '.yYYyyj.', 'yYyjjyjJ', 'yYyjyyjJ', 'yYyjyyjJ', 'yyyjjyjJ', '.yjjjjJ.', '..JJJJ..'],
+  gem: ['..aAAa..', '.aAwAaz.', 'aAAaaazz', 'zaaaazzz', '.zaaazz.', '..zazz..', '...zz...'],
+  stjarna: ['...y....', '...yy...', 'yyyYyyyy', '.yyYyyj.', '..yyyj..', '.yyjjyj.', '.yj..jj.'],
+  lager: ['bbbbbbbb', 'lllnllll', 'bbbnbbbb', 'bbbnbbbb', 'nnnnnnnn', 'bbbnbbbb', 'bbbnbbbB', 'BBBBBBBB'],
+  folk: ['..NNN...', '.NNNNN..', '.NfffN..', '..fFf...', '.ggggg..', 'gggGggg.', 'gggggg..', '.g...g..'],
+  bygg: ['.ssss...', 'sSSssk..', '.ssssk..', '...bk...', '...b....', '...b....', '...b....', '...n....'],
+  mal: ['..sss...', 'bbWWWbb.', 'bwwwwwb.', 'bwkkwwb.', 'bwwwwwb.', 'bwkkkwb.', 'bwwwwwb.', 'bbbbbbb.'],
+  kop: ['..BB.B..', '.B..B...', 'yyyyyyy.', 'yaAaayj.', 'yAaazyj.', 'yaazzyj.', 'yjjjjjj.', '.JJJJJ..'],
+  meny: ['wwwwwwww', '........', 'wwwwwwww', '........', 'wwwwwwww'],
+  gava: ['.rr..rr.', 'r..rr..r', 'bbbrrbbb', 'llllrlll', 'bbbrrbbb', 'bbbrrbbb', 'bbbrrbbb', 'nnnnnnnn'],
+  vanner: ['.NN..BB.', 'NffNBffB', '.ff..ff.', 'uuuurrrr', 'uUuurRrr', 'uuuurrrr'],
+  las: ['..sss...', '.s...s..', '.s...s..', 'yyyyyyy.', 'yYyjyyj.', 'yyjJjyj.', 'yyyjyyj.', 'jjjjjjj.'],
+  bock: ['.......g', '......gg', 'g....gg.', 'gg..gg..', '.gggg...', '..gg....'],
+  kryss: ['r.....r', '.r...r.', '..r.r..', '...r...', '..r.r..', '.r...r.', 'r.....r'],
+  klocka: ['..WWW...', '.WwwwW..', 'WwwkwwW.', 'WwwkkwW.', 'WwwwwwW.', '.WwwwW..', '..WWW...'],
+  vagn: ['k.......', '.kssssss', '.ksSsSss', '.kssssss', '..ssssss', '..k...k.', '..k...k.'],
+  skylt: ['bbbbbbbb', 'bYyyyyyb', 'byrrrryb', 'byyyyyyb', 'bbbbbbbb', '...nn...', '...nn...'],
+  hylla: ['bbbbbbbb', 'brgyruyb', 'bbbbbbbb', 'byrugryb', 'bbbbbbbb', 'n......n'],
+  kyl: ['.U..U..U', '..U.U.U.', '...UUU..', 'UUUUUUUU', '...UUU..', '..U.U.U.', '.U..U..U'],
+  radio: ['......k.', '.....k..', 'rrrrrrrr', 'rkkkrwwr', 'rkkkrwwr', 'rkkkrrrr', 'rrrrrrrr'],
+  rea: ['...yyyyy', '..yYyyyy', '.yyyyrry', 'ykyyyyyy', '.yyyrryy', '..yyyyyy', '...jjjjj'],
+  kassa: ['...GGG..', '..sssss.', 'ssssssss', 'sSkSkSks', 'ssssssss', 'bbbbbbbb', 'nnnnnnnn'],
+  blixt: ['....yy..', '...yy...', '..yyyy..', '...yy...', '..yy....', '.yy.....'],
+  topp: ['yyyyyyy.', 'yYyyyyj.', '.yyyyj..', '..yyj...', '...j....', '..jjj...', '.JJJJJ..'],
+  ljud: ['...k....', '..kk.k..', 'kkkk..k.', 'kkkk..k.', '..kk.k..', '...k....'],
+  musik: ['...kkkk.', '...k..k.', '...k..k.', '.kkk.kk.', 'kkkkkkk.', '.kk.kk..'],
+  notis: ['...y....', '..yyy...', '.yYyyj..', '.yyyyj..', '.yyyyj..', 'yyyyyyj.', '...j....'],
+  sprak: ['..uuu...', '.ugugu..', 'uggguuu.', 'uguggu u', '.ugguu..', '..uuu...'],
+  hjalp: ['.www..', 'w...w.', '...w..', '..w...', '......', '..w...'],
+  hem: ['...r....', '..rrr...', '.rrrrr..', 'rrrrrrr.', '.wwbww..', '.wwbww..'],
+  bok: ['rrrrrr..', 'rwwwwr..', 'rwkkwr..', 'rwwwwr..', 'rwkkwr..', 'rrrrrr..'],
+};
+export function ikon(namn) { return karta('i:' + namn, (IKON[namn] || IKON.hjalp).map((r) => r.replace(/ /g, '.'))); }
+
+// ---------- kassabanan: disken står lodrätt med löpande band uppifrån och kassaapparaten längst ner ----------
+export function kassaBana(oppen, sjalv) {
+  return cache(`bana:${oppen}:${sjalv}`, 16, 34, (P) => {
+    P.rect(1, 0, 14, 32, 0xa46a3a); P.rect(1, 0, 14, 1, 0xe8b878); P.rect(1, 0, 1, 32, 0xc98e52); P.rect(14, 0, 1, 32, 0x7c4a2a);
+    P.rect(1, 30, 14, 3, 0x56321e);
+    // bandet
+    P.rect(3, 2, 6, 18, 0x443e3c); for (let y = 3; y < 20; y += 3) P.rect(4, y, 4, 1, 0x645e58);
+    P.rect(3, 20, 6, 2, 0xb0a898);
+    // kassaapparaten
+    const kf = sjalv ? [0x5a90dc, 0xb8d8ff, 0x3d6cb8] : [0xd8d0c0, 0xfff8ec, 0xb0a898];
+    P.rect(4, 22, 10, 8, kf[0]); P.rect(4, 22, 10, 1, kf[1]); P.rect(5, 23, 6, 3, oppen ? 0x86c04a : 0x645e58); P.rect(5, 27, 8, 2, kf[2]);
+    // lampan på stolpen
+    P.rect(11, 2, 2, 6, 0x8a8278); P.rect(10, 0, 4, 3, oppen ? 0xf6d050 : 0x8a8278);
+    P.kontur();
+  });
+}
+export function tomBana() {
+  return cache('tombana', 16, 34, (P) => { for (let y = 0; y < 34; y += 3) { P.px(0, y, 0xc8a062); P.px(15, y, 0xc8a062); } for (let x = 0; x < 16; x += 3) { P.px(x, 0, 0xc8a062); P.px(x, 33, 0xc8a062); } });
+}
+// skyltfönstret längst ner (glas med dörr) och entréns skjutdörr
+export function fasad(w) {
+  return cache(`fasad:${w}`, w, 22, (P) => {
+    P.rect(0, 0, w, 22, 0x7c4a2a); P.rect(0, 0, w, 2, 0x56321e);
+    for (let x = 2; x < w - 2; x += 22) { P.rect(x, 4, 19, 14, 0xa8e4f0); P.rect(x + 2, 5, 3, 6, 0xffffff); P.rect(x, 4, 19, 1, 0x6cc4e4); }
+    P.rect(0, 19, w, 3, 0x8a8278); P.rect(0, 19, w, 1, 0xb0a898);
+  });
+}
+// en tom plats i Hildas gamla butik: dammiga kartonger, en kvast och spindelväv (försvinner när avdelningen byggs)
+export function dammigt(w, n) {
+  return cache(`damm:${w}:${n}`, w, 20, (P) => {
+    const r = A().rng(n * 97 + 3);
+    for (let i = 0; i < 3; i++) {
+      const bw = 9 + Math.floor(r() * 6), bh = 6 + Math.floor(r() * 5), x = 2 + Math.floor(r() * (w - bw - 4)), y = 19 - bh;
+      P.rect(x, y, bw, bh, 0xc8a062); P.rect(x, y, bw, 1, 0xe2c27e); P.rect(x + Math.floor(bw / 2), y, 1, bh, 0xa07c48);
+    }
+    if (n % 2) { P.rect(w - 8, 4, 1, 15, 0x7c4a2a); P.rect(w - 10, 16, 5, 3, 0xd8a030); }
+    for (let i = 0; i < 6; i++) P.px(Math.floor(r() * w), 12 + Math.floor(r() * 8), 0xd8c8ac);
+    P.kontur();
+  });
+}

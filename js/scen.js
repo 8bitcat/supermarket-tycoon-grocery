@@ -1,0 +1,209 @@
+// Supermarket Tycoon – ritar butiken: golvet, väggen (fönster, klocka, anslagstavla, lagerdörr, kampanjskylt),
+// hyllorna med sina varor, byggplatsen, kassabanorna med personalen, kunderna med korgar och pratbubblor, entrén.
+// Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
+import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, markskugga, prislapp, lampa, yta } from './yta.js';
+import { T, mynt as tal, langTid } from './oversatt.js';
+import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, STAM, FOLK } from './data.js';
+import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva } from './spar.js';
+import { L, planera, VAGG_H, DORR_H } from './plan.js';
+import { SIM, dagOppen, kundVidKassa } from './butik.js';
+import * as R from './ritverk.js';
+import { figur, korg, utseende } from './folk.js';
+
+export { L, planera };
+let golvMonster = null, golvTyp = -1;
+const kassorFigurer = {};
+function kassorska(namn) { return kassorFigurer[namn] || (kassorFigurer[namn] = utseende(FOLK[namn].farg * 13 + 5, { personal: true, lang: namn !== 'sixten', keps: false, barn: false, gammal: false })); }
+
+// klockan på väggen: 08:00 → 20:00 under dagen
+export function klockslag() { const m = Math.floor(8 * 60 + (SIM.tid / DAG_SEK) * 12 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
+
+export function ritaButik(t, H) {
+  const b = B(), typ = BUTIKER[S.butik].golv;
+  // golvet
+  if (golvTyp !== typ || !golvMonster) { golvMonster = c.createPattern(R.golvRuta(typ), 'repeat'); golvTyp = typ; }
+  c.save(); c.translate(0, L.top); c.fillStyle = golvMonster; c.fillRect(0, 0, L.w, L.h); c.restore();
+  ritaVagg(t, H);
+  const lista = [];
+  // hyllorna och platserna
+  const nasta = nastaAvd();
+  for (const d of AVD_ORDNING) {
+    const p = L.plats[d];
+    if (avdOppen(d)) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaHylla(d, p, t, H) });
+    else if (b.bygge?.avd === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaBygge(d, p, t, H) });
+    else if (d === nasta) lista.push({ y: p.y, f: () => ritaLast(d, p, t, H) });
+    else lista.push({ y: p.y + R.HYLLA_H - 4, f: () => rita(R.dammigt(p.w, AVD_ORDNING.indexOf(d)), p.x, p.y + 8) });
+  }
+  // kassorna
+  const vem = kassorna();
+  L.kassor.forEach((k, i) => {
+    if (i < vem.length) {
+      const sjalv = vem[i] === 'själv', oppen = i === 0 || !!vem[i];
+      lista.push({ y: k.y + k.h - 2, f: () => ritaKassa(i, k, oppen, sjalv, vem[i], t, H) });
+      if (vem[i] && !sjalv) lista.push({ y: k.betalY + 1, f: () => { const u = kassorska(vem[i]); markskugga(k.x + k.w + 6, k.betalY + 1, 4); rita(figur(u, 2, Math.floor(t * 2) % 2 && SIM.ko[i][0]?.framme ? 2 : 0), k.x + k.w, k.betalY - 16); } });
+    } else if (i === vem.length && i < 3) {
+      lista.push({ y: k.y, f: () => { rita(R.tomBana(), k.x, k.y); genom(0.6, () => rita(R.ikon('las'), k.x + 2, k.y + 11)); yta('ny_kassa', k.x - 2, k.y, k.w + 4, k.h, () => H.nyKassa()); } });
+    }
+  });
+  // folk
+  for (const k of SIM.kunder) lista.push({ y: k.y, f: () => ritaKund(k, t) });
+  for (const f of SIM.folk) lista.push({ y: f.y, f: () => { markskugga(f.x, f.y, 4); rita(figur(f.u, f.rikt, f.fas === 'vila' ? 0 : Math.floor(f.t) % 4), Math.round(f.x - 6), Math.round(f.y - 17)); } });
+  lista.sort((a, b2) => a.y - b2.y);
+  for (const o of lista) o.f();
+  // lådorna som flyger från lagret
+  for (const o of SIM.flyg) {
+    const a = o.t / o.dur, x = o.x0 + (o.x1 - o.x0) * a, y = o.y0 + (o.y1 - o.y0) * a - Math.sin(a * Math.PI) * 18;
+    rita(R.lada(), Math.round(x - 5), Math.round(y - 4));
+  }
+  ritaFasad(t, H);
+}
+
+function ritaVagg(t, H) {
+  const w = L.w, top = L.top;
+  rita(R.vagg(w, BUTIKER[S.butik].golv), 0, top);
+  rita(R.fonster(), L.fonster.x, L.fonster.y);
+  // anslagstavlan: kompisar och topplistan
+  rita(R.anslagstavla(), L.anslag.x, L.anslag.y);
+  yta('anslag', L.anslag.x - 2, L.anslag.y - 2, L.anslag.w + 4, L.anslag.h + 6, () => H.vanner());
+  // klockan med visare
+  const k = L.klocka; rita(R.klocka(), k.x, k.y);
+  const andel = SIM.tid / DAG_SEK, tim = (8 + andel * 12) % 12, mi = (andel * 12 * 60) % 60;
+  const cx = k.x + 7, cy = k.y + 7;
+  for (let i = 1; i <= 3; i++) prick1(cx + Math.round(Math.sin((tim / 12) * 6.283) * i), cy - Math.round(Math.cos((tim / 12) * 6.283) * i), F.mork);
+  for (let i = 1; i <= 4; i++) prick1(cx + Math.round(Math.sin((mi / 60) * 6.283) * i), cy - Math.round(Math.cos((mi / 60) * 6.283) * i), F.rod2);
+  yta('klocka', k.x - 4, k.y - 2, k.w + 8, k.h + 6, () => H.klocka());
+  // dagens nummer under klockan
+  const ds = T(['Day {0}', 'Dag {0}'], B().dag.n);
+  skriv(ds, cx, k.y + 16 - 1, { mitt: true, f: F.blek, sk: F.mork });
+  // kampanjskylten hänger i taket mellan klockan och lagret
+  const kamp = kampanj(), kOppen = avdOppen(kamp.avd), ks = T(kamp.namn);
+  const kx = Math.round(cx + 18), kw = Math.min(L.lagerDorr.x - kx - 4, bredden(ks) + 10);
+  if (kw > 30) {
+    fyll(kx + 4, top + 1, 1, 4, F.gra2); fyll(kx + kw - 5, top + 1, 1, 4, F.gra2);
+    fyll(kx, top + 5, kw, 11, F.kant); fyll(kx + 1, top + 6, kw - 2, 9, kOppen ? F.rod : F.gra2); fyll(kx + 1, top + 6, kw - 2, 1, kOppen ? F.rod0 : F.gra);
+    skriv(kapa(ks, kw - 6), kx + kw / 2, top + 7, { mitt: true, f: F.blek });
+    yta('kampanj', kx, top + 3, kw, 14, () => H.kampanj());
+  }
+  // lagerdörren: lagret och påfyllningen
+  const ld = L.lagerDorr; rita(R.lagerdorr(), ld.x, ld.y);
+  skriv(T(['STOCK', 'LAGER']), ld.x + 13, ld.y + 3, { mitt: true, f: F.blek, sk: F.kant });
+  yta('lager', ld.x - 2, ld.y, ld.w + 4, ld.h + 4, () => H.lager());
+}
+
+function ritaHylla(d, p, t, H) {
+  const a = AVD[d], h = B().avd[d], typ = a.typ, cap = kap();
+  markskugga(p.x + p.w / 2, p.y + R.HYLLA_H - 1, Math.floor(p.w / 2) - 2);
+  rita(R.hylla(typ, p.w), p.x, p.y);
+  const pl = R.platser(typ, p.w, cap), gml = gammal(d);
+  for (let i = 0; i < h.lager && i < pl.length; i++) rita(R.vara(d, i * 7 + (i >> 1)), p.x + pl[i][0], p.y + pl[i][1]);
+  const glas = R.glas(typ, p.w); if (glas) rita(glas, p.x, p.y);
+  if (gml) {
+    rita(R.gammalTon(p.w), p.x, p.y);
+    for (let i = 0; i < 3; i++) { const fx = p.x + 8 + ((i * 17 + Math.floor(t * 9) * (i + 2)) % (p.w - 16)), fy = p.y + 2 + Math.round(Math.sin(t * 7 + i * 2) * 3) + i * 4; rita(R.fluga(), fx, fy); }
+  }
+  // lappen under hyllan: antal, «Tom!» eller «Gammalt»
+  const tom = h.lager === 0, lagt = h.lager <= Math.floor(cap / 3);
+  let s = `${h.lager}/${cap}`, farg = 'papp';
+  if (gml) { s = T(['Old!', 'Gammalt!']); farg = 'rod'; } else if (tom) { s = T(['Empty!', 'Tom!']); farg = Math.floor(t * 3) % 2 ? 'rod' : 'gul'; } else if (lagt) farg = 'gul';
+  const lw = bredden(s) + 12, lx = p.x + p.w - lw - 2, ly = p.y + R.HYLLA_H - 7;
+  prislapp(lx, ly, lw, 10, { farg });
+  skriv(s, lx + 8, ly + 1, { f: farg === 'rod' ? F.blek : F.text });
+  yta('hylla_' + d, p.x, p.y, p.w, R.HYLLA_H + 2, () => H.hylla(d), { ljud: null });
+}
+function ritaBygge(d, p, t, H) {
+  rita(R.byggplats(p.w), p.x, p.y);
+  const kvar = byggKvar(), s = langTid(kvar), w = bredden(s) + 14;
+  prislapp(p.x + (p.w - w) / 2, p.y + 6, w, 11, { farg: 'gul' });
+  skriv(s, p.x + (p.w - w) / 2 + 9, p.y + 8, { f: F.text });
+  skriv(kapa(T(AVD[d].namn), p.w - 4), p.x + p.w / 2, p.y - 9, { mitt: true, f: F.blek, sk: F.kant });
+  yta('bygget', p.x, p.y - 8, p.w, R.HYLLA_H + 8, () => H.bygget(d));
+}
+function ritaLast(d, p, t, H) {
+  // streckad ruta där nästa avdelning ska stå
+  const puls = Math.floor(t * 2) % 2;
+  for (let x = 0; x < p.w; x += 4) { fyll(p.x + x, p.y + 2, 2, 1, puls ? F.gul : F.papp); fyll(p.x + x, p.y + R.HYLLA_H - 2, 2, 1, puls ? F.gul : F.papp); }
+  for (let y = 2; y < R.HYLLA_H - 1; y += 4) { fyll(p.x, p.y + y, 1, 2, puls ? F.gul : F.papp); fyll(p.x + p.w - 1, p.y + y, 1, 2, puls ? F.gul : F.papp); }
+  const nv = B().niva >= AVD[d].niva;
+  const s1 = T(AVD[d].namn), s2 = nv ? tal(avdKost(d)) : T(['Level {0}', 'Nivå {0}'], AVD[d].niva);
+  skriv(kapa(s1, p.w - 6), p.x + p.w / 2, p.y + 6, { mitt: true, f: F.blek, sk: F.kant });
+  const ik = R.ikon(nv ? 'mynt' : 'las'), w = bredden(s2) + ik.width + 3;
+  rita(ik, p.x + (p.w - w) / 2, p.y + 15);
+  skriv(s2, p.x + (p.w - w) / 2 + ik.width + 3, p.y + 17, { f: nv && S.mynt >= avdKost(d) ? F.gul0 : F.blek, sk: F.kant });
+  if (nv && S.mynt >= avdKost(d) && !B().bygge) lampa(p.x + p.w - 3, p.y + 3);
+  yta('tomt_' + d, p.x, p.y, p.w, R.HYLLA_H, () => H.byggPlats(d));
+}
+function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
+  markskugga(k.x + k.w / 2, k.y + k.h - 1, 8);
+  rita(R.kassaBana(oppen, sjalv), k.x, k.y);
+  skriv(String(i + 1), k.x + 12, k.y - 8, { mitt: true, f: F.blek, sk: F.kant });
+  if (!oppen) { rita(R.stangtSkylt(), k.x + 3, k.y + 4); }
+  const kund = kundVidKassa(i);
+  if (kund) {
+    // varorna på bandet och en röd scannerblink
+    const kvar = kund.korg.length - kund.skannade;
+    for (let j = 0; j < Math.min(kvar, 4); j++) rita(R.vara(kund.korg[kund.skannade + j].d, j), k.x + 3, k.y + 3 + j * 5);
+    if (SIM.blink?.[i] && t - SIM.blink[i] < 0.12) fyll(k.x + 2, k.y + 21, 8, 1, F.rod);
+    // spelarens kassa utan kassörska: tryck för att scanna
+    if (!vem && !sjalv) {
+      const b = Math.floor(t * 3) % 2, s = T(['Tap!', 'Tryck!']), w = bredden(s) + 8;
+      fyll(k.x + k.w + 2, k.y + 6 - b, w, 11, F.kant); fyll(k.x + k.w + 3, k.y + 7 - b, w - 2, 9, F.gul);
+      skriv(s, k.x + k.w + 6, k.y + 8 - b, { f: F.text });
+    }
+  }
+  yta('kassa_' + i, k.x - 12, k.y - 4, k.w + 26, k.h + 8, () => H.kassa(i), { ljud: null });
+}
+function ritaKund(k, t) {
+  const st = k.fas === 'plocka' || (k.fas === 'ko' && !k.vag.length) ? 0 : Math.floor(k.t) % 4;
+  markskugga(k.x, k.y, 4);
+  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 6), y = Math.round(k.y - b.height + 1);
+  rita(b, x, y);
+  if (k.korg.length && k.rikt !== 1) rita(korg(k.korg.length), x + (k.rikt === 2 ? -2 : k.rikt === 3 ? 6 : 7), y + (k.u.barn ? 9 : 10));
+  if (k.stam >= 0) rita(R.karta('stamstj', ['..y..', '.yYy.', 'yyyyy', '.y.y.']), x + 3, y - 6);
+  if (k.bubbla) bubbla(k, x + 6, y - 2, t);
+}
+const BUBBLA = { tom: ['..rrr..', '..rrr..', '..rrr..', '...r...', '.......', '...r...'], fy: ['.g...g.', '..g.g..', '.......', '.ggggg.', 'g.....g'], arg: ['r.r.r.r', '.rrrrr.', 'rr.r.rr', '.rrrrr.', 'r.r.r.r'], hjarta: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] };
+function bubbla(k, x, y, t) {
+  if (k.bubbla.typ === 'prat') return;   // skvallret ritas av main (texten ovanpå allt)
+  const ik = R.karta('bub_' + k.bubbla.typ, BUBBLA[k.bubbla.typ]), w = ik.width + 4, h = ik.height + 4, bx = Math.round(x - w / 2), by = Math.round(y - h - 3 - Math.min(3, k.bubbla.t * 10));
+  fyll(bx, by, w, h, F.kant); fyll(bx + 1, by + 1, w - 2, h - 2, F.blek); fyll(x - 1, by + h, 2, 2, F.kant);
+  rita(ik, bx + 2, by + 2);
+}
+function ritaFasad(t, H) {
+  const y = L.dorrY;
+  rita(R.fasad(L.w), 0, y);
+  // dörröppningar vid kassabanorna (ut) och skjutdörren till höger (in)
+  for (let i = 0; i < Math.max(1, B().kassor + 1); i++) { const k = L.kassor[i]; fyll(k.banaX - 6, y + 2, 12, 17, F.papp1); rita(R.matta(12), k.banaX - 6, y + 13); }
+  const nara = SIM.kunder.some((k) => Math.abs(k.y - L.in.y) < 22 && Math.abs(k.x - L.in.x) < 16);
+  SIM.dorr = Math.max(0, Math.min(1, (SIM.dorr || 0) + (nara ? 0.12 : -0.08)));
+  const dx = Math.round(L.in.x - 10), op = Math.round(SIM.dorr * 8);
+  fyll(dx, y + 2, 20, 17, F.papp1); rita(R.matta(20), dx, y + 13);
+  rita(R.dorrblad(), dx - op, y + 3); rita(R.dorrblad(), dx + 10 + op, y + 3);
+  skriv(T(['IN', 'IN']), dx + 10, y - 8, { mitt: true, f: F.blek, sk: F.kant });
+  // dagens leverans står vid entrén när den väntar
+  if (gavaKlar()) {
+    const g = L.gava, hopp = Math.abs(Math.round(Math.sin(t * 4) * 2));
+    markskugga(g.x + 6, g.y + 12, 6);
+    rita(R.gavolada(), g.x, g.y - hopp);
+    lampa(g.x + 12, g.y - 2 - hopp);
+    yta('gava', g.x - 4, g.y - 6, g.w + 8, g.h + 10, () => H.gava());
+  }
+}
+// skvallerbubblan med text över en stamkund (ritas sist, ovanpå allt)
+export function ritaPrat(t) {
+  for (const k of SIM.kunder) {
+    if (k.bubbla?.typ !== 'prat' || !k.prat) continue;
+    const max = Math.min(L.w - 20, 150), rader = radbrytPrat(k.prat, max - 8), w = Math.max(...rader.map((r) => bredden(r))) + 10, h = rader.length * 10 + 15;
+    const x = Math.max(4, Math.min(L.w - w - 4, Math.round(k.x - w / 2))), y = Math.max(L.top + 2, Math.round(k.y - 18 - h - 6));
+    fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, F.blek);
+    fyll(Math.round(k.x) - 1, y + h, 3, 2, F.kant);
+    skriv(STAM[k.stam].namn, x + 5, y + 3, { f: F.rod2 });
+    rader.forEach((r, i) => skriv(r, x + 5, y + 13 + i * 10, { f: F.text }));
+  }
+}
+function radbrytPrat(s, max) {
+  const ut = []; let r = '';
+  for (const o of s.split(' ')) { const p = r ? r + ' ' + o : o; if (!r || bredden(p) <= max) r = p; else { ut.push(r); r = o; } }
+  ut.push(r);
+  return ut;
+}
+export { DORR_H, VAGG_H };
