@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Ambil dan isi semua rak · {0}",
   "Level {0}!": "Level {0}!",
   "With Double Takings: +{0} coins": "Dengan Pendapatan Ganda: +{0} koin",
+  "This week's stall: {0}": "Lapak pekan ini: {0}",
+  "Sold from the stall today: {0}/{1}": "Terjual dari lapak hari ini: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Satu centang untuk tiap hari kamu menjual {0}. {1} centang memberi {2} permata.",
+  "Full cards: {0}": "Kartu penuh: {0}",
+  "A tick for the stall! {0}/{1}": "Satu centang untuk lapak! {0}/{1}",
+  "The stall card is full! +{0} gems": "Kartu lapak penuh! +{0} permata",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Pelanggan membeli camilan pekan ini di sini seharga 150%. Jual {0} dalam sehari untuk satu centang di Target. {1} centang memberi {2} permata.",
 };

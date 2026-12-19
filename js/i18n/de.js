@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Abholen, alle Regale füllen · {0}",
   "Level {0}!": "Stufe {0}!",
   "With Double Takings: +{0} coins": "Mit Doppelten Einnahmen: +{0} Münzen",
+  "This week's stall: {0}": "Stand der Woche: {0}",
+  "Sold from the stall today: {0}/{1}": "Heute am Stand verkauft: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Ein Haken für jeden Tag mit {0} Verkäufen. {1} Haken geben {2} Edelsteine.",
+  "Full cards: {0}": "Volle Karten: {0}",
+  "A tick for the stall! {0}/{1}": "Ein Haken für den Stand! {0}/{1}",
+  "The stall card is full! +{0} gems": "Die Standkarte ist voll! +{0} Edelsteine",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Hier kaufen die Kunden die Leckereien der Woche für 150 %. Verkaufe {0} an einem Tag für einen Haken in Ziele. {1} Haken geben {2} Edelsteine.",
 };

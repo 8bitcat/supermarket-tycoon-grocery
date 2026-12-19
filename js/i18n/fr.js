@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Encaisser et tout remplir · {0}",
   "Level {0}!": "Niveau {0} !",
   "With Double Takings: +{0} coins": "Avec Double recette : +{0} pièces",
+  "This week's stall: {0}": "Stand de la semaine : {0}",
+  "Sold from the stall today: {0}/{1}": "Vendu au stand aujourd'hui : {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Une coche pour chaque jour où tu en vends {0}. {1} coches donnent {2} gemmes.",
+  "Full cards: {0}": "Cartes pleines : {0}",
+  "A tick for the stall! {0}/{1}": "Une coche pour le stand ! {0}/{1}",
+  "The stall card is full! +{0} gems": "La carte du stand est pleine ! +{0} gemmes",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Les clients achètent ici les gourmandises de la semaine à 150 %. Vends-en {0} en une journée pour une coche dans Objectifs. {1} coches donnent {2} gemmes.",
 };

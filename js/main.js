@@ -5,11 +5,11 @@
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
 import { T, mynt as tal, langTid, valjSprak } from './oversatt.js';
 import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
-import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER } from './data.js';
+import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND } from './data.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
-  xpNasta, kassorna, intaktF } from './spar.js';
+  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik } from './butik.js';
 import { L, planera, ritaButik, ritaPrat } from './scen.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
@@ -72,6 +72,13 @@ simHandelser({
     sattNiva(geXp(k.korg.length + (glad ? 2 : 0)), kx - 6, ky);
     uppdragSteg('kunder'); uppdragSteg('tjana', summa);
     for (const v of k.korg) uppdragSteg('salj', 1, v.d);
+    // s1: varorna från veckans stånd räknas mot dagens bock i Mål; siffran stiger över vagnen
+    const franStand = k.korg.filter((v) => v.stand).length;
+    if (franStand) {
+      const r = standSalt(franStand), p = L.plats.stand;
+      flyttext(p.x + p.w / 2, p.y - 14, `${Math.min(r.n, STAND.perDag)}/${STAND.perDag}`, r.n >= STAND.perDag ? F.gron0 : F.gul0);
+      if (r.bock) { ljud.spela('hurra'); st8('stand_bock_' + r.bockar); lapp(T(['A tick for the stall! {0}/{1}', 'En bock för ståndet! {0}/{1}'], r.bockar, STAND.bockar), F.gron0); }
+    }
     if (glad && Math.random() < 0.3) k.bubbla = { typ: 'hjarta', t: 0 };
     if (!G.forstaSalj) { G.forstaSalj = true; st8('forsta_vinst'); st8('forsta_kund'); }
     if (S.kunderTot === 10) st8('tio_kunder');
@@ -151,6 +158,7 @@ const scenH = {
   nyKassa: () => visa('folk'), vanner: () => visa('vanner'), lager: () => visa('lager'),
   byggPlats: () => visa('bygg', { flik: 0 }), bygget: (d) => visa('bygget', { avd: d }), gava: () => visa('gava'),
   klocka: () => visa('info', { titel: T(['Opening hours', 'Öppettider']), text: T(['The shop is open 08:00–20:00. A day takes two and a half minutes. At closing time the till prints the day\'s receipt and a bonus.', 'Butiken har öppet 08:00–20:00. En dag tar två och en halv minut. Vid stängning skriver kassan ut dagens kvitto och en bonus.']) }),
+  stand: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: T(['Customers buy this week\'s treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.', 'Kunderna köper veckans godsaker här för 150 %. Sälj {0} på en dag så får du en bock i Mål. {1} bockar ger {2} gem.'], STAND.perDag, STAND.bockar, STAND.gem) }); },
   kampanj: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: avdOppen(k.avd) ? T(['This week {0} sells for 150% and more customers want it.', 'Den här veckan säljs {0} för 150 % och fler kunder vill ha det.'], T(AVD[k.avd].namn)) : T(['This week is {0}, but you have no {1} yet. Build it to join in!', 'Den här veckan är det {0}, men du har ingen {1} än. Bygg den och var med!'], T(k.namn), T(AVD[k.avd].namn)) }); },
 };
 
@@ -237,6 +245,7 @@ kvittoHandelser({
   },
   hamtaUppdrag: (i) => { const u = hamtaUppdrag(i); if (u) { ljud.spela('gava'); st8('uppdrag'); lapp(T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], STAM[u.stam].namn, u.gem), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, u.mynt); } },
   oppnaBygg: () => visa('bygg', { flik: 0 }),
+  hamtaStand: () => { const g = hamtaStand(); if (g) { ljud.spela('gava'); st8('stand_kort'); lapp(T(['The stall card is full! +{0} gems', 'Ståndets kort är fullt! +{0} gem'], g), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, g, { gem: true, n: 5 }); } },
   // a7: lådan packas upp i butiken: den landar, skakar, locket flyger av och mynten och gemen flyger till räknarna
   // (fest.js). Mynten och gemen är redan sparade, men räknarna visar dem först när de har flugit fram.
   taGava: () => {
@@ -451,7 +460,7 @@ function ritaNav(t, y) {
     rita(ic, x + Math.floor((bw - ic.width) / 2), y + 7);
     const rader = alla[i], ty = y + 21 + (tva && rader.length === 1 ? 4 : 0);
     rader.forEach((s, j) => skriv(s, x + bw / 2, ty + j * 9, { mitt: true, f: farg === 'bla' ? F.blek : F.text }));
-    const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0, kop: startKvar() > 0 && !ager('startkorg') }[id];
+    const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0 || standAttHamta(), kop: startKvar() > 0 && !ager('startkorg') }[id];
     if (har) lampa(x + bw - 6, y + 7);
   });
 }

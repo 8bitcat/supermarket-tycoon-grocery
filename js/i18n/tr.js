@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Al ve tüm rafları doldur · {0}",
   "Level {0}!": "Seviye {0}!",
   "With Double Takings: +{0} coins": "Çifte Kazanç ile: +{0} jeton",
+  "This week's stall: {0}": "Haftanın tezgâhı: {0}",
+  "Sold from the stall today: {0}/{1}": "Bugün tezgâhtan satılan: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "{0} sattığın her gün için bir tik. {1} tik {2} elmas verir.",
+  "Full cards: {0}": "Dolu kartlar: {0}",
+  "A tick for the stall! {0}/{1}": "Tezgâh için bir tik! {0}/{1}",
+  "The stall card is full! +{0} gems": "Tezgâh kartı doldu! +{0} elmas",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Müşteriler haftanın lezzetlerini burada %150 fiyata alır. Bir günde {0} sat, Hedefler'de bir tik kazan. {1} tik {2} elmas verir.",
 };

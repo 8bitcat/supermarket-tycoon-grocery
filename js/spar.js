@@ -1,7 +1,7 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP } from './data.js';
+  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 const nyButik = () => ({
@@ -14,6 +14,7 @@ function ny() {
     kop: { own: {}, tx: [] }, svit: { n: 0, sista: '' }, gava: { sista: '' }, mal: { dag: '', lista: [] },
     vecka: { v: '', kunder: 0 }, kunderTot: 0, saltTot: 0, ljud: { musik: 0.7, ljud: 1 }, sett: {}, erbj: {},
     ab: Math.random() < 0.5 ? 'a' : 'b', nick: '', borta: 0, skylt: 0, guide: 0, stamSett: {},
+    stand: { v: '', dagar: [], dag: '', n: 0, hamtad: false }, standKort: 0,
   };
 }
 let last = null;
@@ -106,6 +107,31 @@ export function kampanj(t = Date.now()) {
   const v = Math.floor(dagNr(veckaNu(t)) / 7), har = KAMPANJER.filter((k) => avdOppen(k.avd));
   const lista = har.length ? har : KAMPANJER;
   return lista[((v % lista.length) + lista.length) % lista.length];
+}
+// ---------- s1: veckans stånd och samlarkortet i Mål ----------
+// ståndet står i butiken när bageriet finns (guiden är klar) och kampanjens avdelning är byggd
+export const standOppen = () => avdOppen('brod') && avdOppen(kampanj().avd);
+// kortet gäller en vecka (måndag–söndag) och börjar om när veckan byter
+export function standLage() {
+  const v = veckaNu();
+  if (!S.stand || S.stand.v !== v) S.stand = { v, dagar: [], dag: '', n: 0, hamtad: false };
+  if (S.stand.dag !== idag()) { S.stand.dag = idag(); S.stand.n = 0; }
+  return S.stand;
+}
+// n varor från ståndet är betalda → { n, bock (en ny bock i dag), bockar }
+export function standSalt(n) {
+  const s = standLage();
+  s.n += n;
+  let bock = false;
+  if (s.n >= STAND.perDag && !s.dagar.includes(s.dag) && s.dagar.length < STAND.bockar) { s.dagar.push(s.dag); bock = true; }
+  spara();
+  return { n: s.n, bock, bockar: s.dagar.length };
+}
+export const standAttHamta = () => { const s = standLage(); return s.dagar.length >= STAND.bockar && !s.hamtad; };
+export function hamtaStand() {
+  if (!standAttHamta()) return 0;
+  S.stand.hamtad = true; S.gem += STAND.gem; S.standKort = (S.standKort || 0) + 1; spara(true);
+  return STAND.gem;
 }
 export const forb = (k) => B().forb[k] || 0;
 export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1));

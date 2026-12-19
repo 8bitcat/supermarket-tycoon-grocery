@@ -34,7 +34,9 @@ await tryck('nav_bygg'); await vanta(900); await bild('guide-bygg-kvitto');
 await tryck('bygg_brod'); await vanta(2500); await bild('guide-bygger');
 // m5/a8: under bygget ingen nedtoning och ingen lapp (guidens spärr borta), steg 5 först efter belöningsrutan
 console.log('under bygget: guidens lapp', await p.evaluate(() => !!window.__yta('guide_hoppa')) ? 'SYNS (fel)' : 'syns inte');
-await vanta(7000); await bild('guide-brod-klar');
+// bygget kollas en gång i sekunden och avtäckningen tar 1,25 s: vänta på rutan i stället för en fast tid
+for (let i = 0; i < 40 && !(await p.evaluate(() => window.__D.namn === 'belon')); i++) await vanta(300);
+await bild('guide-brod-klar');
 await bild('belon'); await p.evaluate(() => window.__stang()); await vanta(500);
 await bild('guide-mal'); await tryck('nav_mal'); await vanta(900); await bild('mal');
 console.log('guide efter:', await guide());

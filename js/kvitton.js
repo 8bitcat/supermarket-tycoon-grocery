@@ -4,9 +4,9 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND } from './data.js';
 import { S, B, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
-  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin } from './spar.js';
+  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta } from './spar.js';
 import * as R from './ritverk.js';
 import { portratt, utseende } from './folk.js';
 
@@ -131,6 +131,37 @@ function brickor(r, y, lista, under) {
   if (under) h += textblock(under, r.ix, y + h, r.iw, { f: F.text, lh: 10 }) + 4;
   return h;
 }
+// s1: samlarkortet för veckans stånd i Mål: dagens försäljning från vagnen, fem rutor som bockas en per dag och
+// gemen när kortet är fullt. → höjden
+function standKort(r, y) {
+  const s = standLage(), kamp = kampanj(), y0 = y, ik = R.ikon('stand'), tx = r.ix + ik.width + 4, tw = r.iw - (tx - r.ix);
+  rita(ik, r.ix, y + 2);
+  const rader = radbryt(T(['This week\'s stall: {0}', 'Veckans stånd: {0}'], T(kamp.namn)), tw);
+  rader.forEach((rr, i) => skriv(rr, tx, y + 2 + i * 10, { f: F.text }));
+  y += 3 + rader.length * 10;
+  const n = Math.min(s.n, STAND.perDag), idag = s.dagar.includes(s.dag);
+  y += textblock(T(['Sold from the stall today: {0}/{1}', 'Sålt från ståndet i dag: {0}/{1}'], n, STAND.perDag), tx, y, tw, { f: F.text2, lh: 10 }) - 1;
+  matare(tx, y, tw, 5, idag ? 1 : n / STAND.perDag, idag ? F.gron : F.gul2, F.papp2); y += 9;
+  // rutorna: en bock per dag då ståndet sålde dagens antal
+  for (let i = 0; i < STAND.bockar; i++) {
+    const bx = tx + i * 15, har = i < s.dagar.length;
+    fyll(bx, y, 13, 13, F.papp3); fyll(bx + 1, y + 1, 11, 11, har ? F.gron0 : F.blek); fyll(bx + 1, y + 11, 11, 1, har ? F.gron : F.papp2);
+    if (har) rita(R.ikon('bock'), bx + 1, y + 3);
+  }
+  // belöningen bredvid rutorna och Hämta till höger
+  const gx = tx + STAND.bockar * 15 + 2, gi = R.ikon('gem');
+  rita(gi, gx, y + 1); skriv(String(STAND.gem), gx + gi.width + 2, y + 3, { f: F.rod2 });
+  // knappen står på samma rad om den ryms bredvid belöningen, annars på raden under (långa ord på t.ex. franska)
+  const full = s.dagar.length >= STAND.bockar, kw = Math.min(86, Math.max(44, bredden(T(['Collect', 'Hämta'])) + 10)), kx = r.ix + r.iw - kw;
+  const under = gx + gi.width + 2 + bredden(String(STAND.gem)) + 4 > kx, ky = under ? y + 16 : y - 2;
+  tangent('stand_hamta', kx, ky, kw, 18, s.hamtad ? '✓' : T(['Collect', 'Hämta']), () => H.hamtaStand(), { farg: 'gul', av: !full || s.hamtad, ocksaAv: true });
+  if (standAttHamta()) lampa(r.ix + r.iw - 2, ky);
+  y += under ? 38 : 18;
+  y += textblock(T(['A tick for each day you sell {0}. {1} ticks give {2} gems.', 'En bock för varje dag du säljer {0}. {1} bockar ger {2} gem.'], STAND.perDag, STAND.bockar, STAND.gem), r.ix, y, r.iw, { f: F.text2, lh: 10 });
+  if (S.standKort) y += textblock(T(['Full cards: {0}', 'Fyllda kort: {0}'], S.standKort), r.ix, y, r.iw, { f: F.text2, lh: 10 });
+  streck(r.ix, y + 2, r.iw);
+  return y - y0 + 7;
+}
 function flikar(r, y, namn) {
   const w = Math.floor(r.iw / namn.length);
   namn.forEach((s, i) => tangent('flik_' + i, r.ix + i * w, y, w - 2, 18, kapa(s, w - 8), () => { D.flik = i; D.rull = 0; }, { farg: D.flik === i ? 'gul' : 'gradde', ljud: 'tap' }));
@@ -240,6 +271,7 @@ const RUTOR = {
           knapp: bygger ? langTid(byggKvar()) : kan ? T(['Build', 'Bygg']) : T(['Level {0}', 'Nivå {0}'], AVD[d].niva), av: !kan && !bygger, farg: bygger ? 'gul' : 'gron',
           gor: bygger ? () => visa('bygget', { avd: d, ersatt: true }) : () => { stang(); H.oppnaBygg(); } });
       }
+      if (standOppen()) y += standKort(r, y);
       skriv(T(['Today\'s jobs from the regulars', 'Dagens uppdrag från stamkunderna']), r.ix, y + 2, { f: F.rod2 }); y += 14;
       uppdragIdag().forEach((u, i) => {
         const st = STAM[u.stam], pu = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps }));

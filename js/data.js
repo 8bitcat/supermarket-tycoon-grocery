@@ -113,6 +113,10 @@ export const KAMPANJER = [
 ];
 export const JUL = { namn: ['Christmas Feast', 'Julbord'], avd: 'deli' };
 export const KAMPANJ_F = 1.5;
+// s1: veckans stånd. Kampanjen har en egen vagn i butiken med kampanjens varor (samma pris som kampanjvaran).
+// andel = chansen att en kund handlar från ståndet · per dag = så många sålda för dagens bock i Mål ·
+// bockar = kortet är fullt (högst en bock per dag, så två missade dagar i veckan förlåts) · gem = belöningen
+export const STAND = { andel: 0.4, perDag: 10, bockar: 5, gem: 15 };
 
 // ---------- dagens uppdrag från stamkunderna ----------
 export const UPPDRAG_TYPER = ['salj', 'kunder', 'fyll', 'tjana'];

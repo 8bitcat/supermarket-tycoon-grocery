@@ -1,8 +1,8 @@
 // Supermarket Tycoon – det som händer i butiken varje bildruta: kunderna kommer in med en inköpslista, plockar varor
 // ur hyllorna, ställer sig i kön och betalar; personalen scannar, fyller på och byter ut gamla färskvaror.
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
-import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK } from './data.js';
-import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid } from './spar.js';
+import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND } from './data.js';
+import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen } from './spar.js';
 import { L, vagMellan, vidHyllan } from './plan.js';
 import { HYLLA_H } from './ritverk.js';
 import { utseende } from './folk.js';
@@ -33,6 +33,8 @@ function valjLista(n) {
     for (let j = 0; j < oppna.length; j++) { r -= vikt[j]; if (r <= 0) { d = oppna[j]; break; } }
     lista.push(d);
   }
+  // s1: var fjärde till femte kund köper något från veckans stånd (i stället för en av hyllvarorna)
+  if (standOppen() && Math.random() < STAND.andel) lista[Math.floor(Math.random() * lista.length)] = 'stand';
   // närmast först: lägg varorna i den ordning raderna kommer, nerifrån
   return lista.sort((a, b) => L.plats[b].y - L.plats[a].y || L.plats[a].x - L.plats[b].x);
 }
@@ -216,7 +218,13 @@ export function uppdatera(dt) {
       if (k.plock > 0) continue;
       if (k.pratar) { k.pratar = false; nastaMal(k); continue; }
       const d = k.lista.shift(), h = B().avd[d];
-      if (h && h.lager > 0) {
+      if (d === 'stand') {
+        // s1: ståndet tar aldrig slut (leverantören fyller på vagnen), och varan kostar som kampanjvaran
+        const ka = kampanj().avd;
+        k.korg.push({ d: ka, p: pris(ka), gml: false, stand: true });
+        SIM.standTaget = performance.now() / 1000;
+        H.plockat?.(k, d);
+      } else if (h && h.lager > 0) {
         const gml = gammal(d);
         h.lager--;
         k.korg.push({ d, p: gml ? Math.round(pris(d) * 0.5) : pris(d), gml });

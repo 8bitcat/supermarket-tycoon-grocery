@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Nouda ja täytä hyllyt · {0}",
   "Level {0}!": "Taso {0}!",
   "With Double Takings: +{0} coins": "Tuplatuloilla: +{0} kolikkoa",
+  "This week's stall: {0}": "Viikon koju: {0}",
+  "Sold from the stall today: {0}/{1}": "Kojusta myyty tänään: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Rasti jokaisesta päivästä, jona myyt {0}. {1} rastia antaa {2} jalokiveä.",
+  "Full cards: {0}": "Täysiä kortteja: {0}",
+  "A tick for the stall! {0}/{1}": "Rasti kojulle! {0}/{1}",
+  "The stall card is full! +{0} gems": "Kojun kortti on täynnä! +{0} jalokiveä",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Täältä asiakkaat ostavat viikon herkut 150 % hintaan. Myy {0} päivässä, niin saat rastin Tavoitteisiin. {1} rastia antaa {2} jalokiveä.",
 };

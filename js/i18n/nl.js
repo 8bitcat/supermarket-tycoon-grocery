@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Ophalen en alles vullen · {0}",
   "Level {0}!": "Level {0}!",
   "With Double Takings: +{0} coins": "Met Dubbele Opbrengst: +{0} munten",
+  "This week's stall: {0}": "Kraam van de week: {0}",
+  "Sold from the stall today: {0}/{1}": "Vandaag verkocht bij de kraam: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Een vinkje voor elke dag dat je er {0} verkoopt. {1} vinkjes geven {2} edelstenen.",
+  "Full cards: {0}": "Volle kaarten: {0}",
+  "A tick for the stall! {0}/{1}": "Een vinkje voor de kraam! {0}/{1}",
+  "The stall card is full! +{0} gems": "De kraamkaart is vol! +{0} edelstenen",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Hier kopen klanten de lekkernijen van de week voor 150%. Verkoop er {0} op een dag voor een vinkje in Doelen. {1} vinkjes geven {2} edelstenen.",
 };

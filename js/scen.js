@@ -3,8 +3,8 @@
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
 import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
-import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F } from './data.js';
-import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva } from './spar.js';
+import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
+import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX } from './butik.js';
 import * as R from './ritverk.js';
@@ -35,6 +35,8 @@ export function ritaButik(t, H) {
     else if (d === nasta) lista.push({ y: p.y, f: () => ritaLast(d, p, t, H) });
     else lista.push({ y: p.y + R.HYLLA_H - 4, f: () => rita(R.dammigt(p.w, AVD_ORDNING.indexOf(d)), p.x, p.y + 8) });
   }
+  // s1: veckans stånd
+  if (standOppen()) { const p = L.plats.stand; lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaStand(p, t, H) }); lista.push({ y: p.y - 7, f: () => ritaStandLapp(p) }); }
   // kassorna
   const vem = kassorna();
   L.kassor.forEach((k, i) => {
@@ -165,6 +167,23 @@ function ritaAvtack(d, p, t, H) {
       prick1(x, y, F.vit);
     }
   }
+}
+// s1: veckans stånd. Vagnen i kampanjens färg med tre av kampanjens varor på bordet; när en kund tar en vara står
+// det två en stund (leverantören fyller på). Lappen ovanför visar hur många som sålts i dag mot dagens bock i Mål,
+// och blir grön med en bock när dagens bock är tagen.
+function ritaStand(p, t, H) {
+  const ka = kampanj().avd, sv = R.standVara(ka), n = t - (SIM.standTaget ?? -9) < 1.2 ? 2 : 3;
+  markskugga(p.x + p.w / 2, p.y + R.HYLLA_H - 1, Math.floor(p.w / 2) - 1);
+  const sy = p.y + R.HYLLA_H - R.STAND_H - 1;
+  rita(R.stand(ka), p.x - 1, sy - 1);
+  for (let i = 0; i < n; i++) rita(sv, p.x + 4 + i * 7 + Math.round((7 - sv.width) / 2), sy + 18 - sv.height + 1);
+  yta('stand', p.x - 2, sy - 2, p.w + 4, R.STAND_H + 4, () => H.stand());
+}
+function ritaStandLapp(p) {
+  const s = standLage(), klar = s.dagar.includes(s.dag), txt = klar ? '' : `${Math.min(s.n, STAND.perDag)}/${STAND.perDag}`;
+  const ik = klar ? R.ikon('bock') : null, w = klar ? ik.width + 8 : bredden(txt) + 12, x = Math.round(p.x + (p.w - w) / 2), y = p.y + R.HYLLA_H - R.STAND_H - 12;
+  prislapp(x, y, w, 10, { farg: klar ? 'gron' : 'papp' });
+  if (klar) rita(ik, x + 5, y + 1); else skriv(txt, x + 8, y + 1, { f: F.text });
 }
 function ritaBygge(d, p, t, H) {
   rita(R.byggplats(p.w), p.x, p.y);

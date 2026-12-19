@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Ritira e riempi tutto · {0}",
   "Level {0}!": "Livello {0}!",
   "With Double Takings: +{0} coins": "Con Incasso doppio: +{0} monete",
+  "This week's stall: {0}": "Bancarella della settimana: {0}",
+  "Sold from the stall today: {0}/{1}": "Venduti oggi alla bancarella: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Una spunta per ogni giorno in cui ne vendi {0}. {1} spunte danno {2} gemme.",
+  "Full cards: {0}": "Carte complete: {0}",
+  "A tick for the stall! {0}/{1}": "Una spunta per la bancarella! {0}/{1}",
+  "The stall card is full! +{0} gems": "La carta della bancarella è completa! +{0} gemme",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Qui i clienti comprano le golosità della settimana al 150%. Vendine {0} in un giorno per una spunta in Obiettivi. {1} spunte danno {2} gemme.",
 };

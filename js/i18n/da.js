@@ -320,4 +320,11 @@ export default {
   "Collect and fill all shelves · {0}": "Hent og fyld alle hylder · {0}",
   "Level {0}!": "Niveau {0}!",
   "With Double Takings: +{0} coins": "Med Dobbelt Indtjening: +{0} mønter",
+  "This week's stall: {0}": "Ugens bod: {0}",
+  "Sold from the stall today: {0}/{1}": "Solgt fra boden i dag: {0}/{1}",
+  "A tick for each day you sell {0}. {1} ticks give {2} gems.": "Et flueben for hver dag, du sælger {0}. {1} flueben giver {2} ædelsten.",
+  "Full cards: {0}": "Fulde kort: {0}",
+  "A tick for the stall! {0}/{1}": "Et flueben til boden! {0}/{1}",
+  "The stall card is full! +{0} gems": "Bodens kort er fuldt! +{0} ædelsten",
+  "Customers buy this week's treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.": "Her køber kunderne ugens lækkerier til 150 %. Sælg {0} på en dag, så får du et flueben i Mål. {1} flueben giver {2} ædelsten.",
 };

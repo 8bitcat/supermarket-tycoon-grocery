@@ -5,7 +5,7 @@ import { AVD_ORDNING } from './data.js';
 import { HYLLA_H } from './ritverk.js';
 
 export const L = { klar: false };
-export const VAGG_H = 30, DORR_H = 22, KASSA_LW = 16, KASSA_LH = 34, BANA = 12;
+export const VAGG_H = 30, DORR_H = 22, KASSA_LW = 16, KASSA_LH = 34, BANA = 12, STAND_W = 28;
 export function planera(top, w, h) {
   const m = 9, g = 12, sw = Math.floor((w - 2 * m - 2 * g) / 3);
   Object.assign(L, { klar: true, top, w, h, bot: top + h, m, g, sw });
@@ -22,6 +22,11 @@ export function planera(top, w, h) {
   });
   // korridorerna man går upp och ner i; de yttersta ligger så långt in att hela figuren (16 bred) syns på skärmen (a3)
   L.korr = [KANT + 2, m + sw + g / 2, m + 2 * sw + 1.5 * g, w - KANT - 3];
+  // s1: veckans stånd står på fjärde raden till höger (platsen bredvid delikatessen är alltid tom), mitt emellan de två
+  // högra korridorerna, så att ingen som går upp eller ner går genom vagnen. Kön och kassorna ligger till vänster om
+  // x = 128 på alla skärmar, så ståndet krockar aldrig med dem. Kunderna ställer sig framför vagnen (lappX = högerkanten).
+  const sx = Math.round((L.korr[2] + L.korr[3]) / 2 - STAND_W / 2), sy = L.radY0 + 3 * L.rad;
+  L.plats.stand = { x: sx, y: sy, w: STAND_W, h: HYLLA_H, gangY: sy + HYLLA_H + 8, lappX: sx + STAND_W + 4 };
   // kassorna: disk + bana, från vänster
   L.dorrY = L.bot - DORR_H;
   L.kassaY = L.dorrY - KASSA_LH - 4;

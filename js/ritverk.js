@@ -285,6 +285,53 @@ export function gavolada() {
   return cache('gavolada', 12, 11, (P) => { P.rect(0, 2, 12, 9, 0xc98e52); P.rect(0, 2, 12, 2, 0xe8b878); P.rect(5, 2, 2, 9, 0xe8604c); P.rect(0, 5, 12, 2, 0xe8604c); P.rect(3, 0, 3, 2, 0xe8604c); P.rect(7, 0, 3, 2, 0xe8604c); P.kontur(); });
 }
 
+// ---------- s1: veckans stånd ----------
+// en marknadsvagn (28 × 30): randig markis i kampanjens färg, två stolpar, bordsskiva av trä, ett tygskynke i samma
+// färg och två hjul. Varorna ställs på bordet av scen.js. Ljuset kommer uppifrån vänster: ljus överkant och vänsterkant,
+// mörk underkant och högerkant.
+const STAND_FARG = {
+  frukt: [0xff9a84, 0xe8604c, 0xa03a32], brod: [0xffbc8c, 0xf08a3c, 0xb85c28], mejeri: [0xb8d8ff, 0x5a90dc, 0x3d6cb8],
+  frys: [0xa8e4f0, 0x6cc4e4, 0x3e9ad0], kott: [0xff9a84, 0xc23e3a, 0x8c2636], godis: [0xffd0d8, 0xf4a0b0, 0xc87080],
+  blommor: [0xe0b8f0, 0xa874d0, 0x7a4ca8], kaffe: [0xe8b878, 0xa46a3a, 0x7c4a2a], deli: [0xa8d65a, 0x67a63e, 0x386c2e],
+};
+export const STAND_H = 30;   // bilden är 30 × 32: vagnen (28 × 30) med en bildpunkt runt om för konturen
+export function stand(avd) {
+  const [l, m, mm] = STAND_FARG[avd] || STAND_FARG.frukt;
+  return cache('stand:' + avd, 30, STAND_H + 2, (Q) => {
+    const P = { rect: (x, y, w, h, f) => Q.rect(x + 1, y + 1, w, h, f), px: (x, y, f) => Q.px(x + 1, y + 1, f), ellips: (x, y, rx, ry, f) => Q.ellips(x + 1, y + 1, rx, ry, f) };
+    // stolparna
+    for (const x of [2, 24]) { P.rect(x, 7, 2, 15, 0x8a8278); P.px(x, 7, 0xb0a898); P.rect(x, 8, 1, 14, 0xb0a898); }
+    // markisen: ränder om 4 i kampanjens färg och gräddvitt, en ljus överkant och en vågig nederkant
+    for (let x = 0; x < 28; x += 4) {
+      const rand = (x / 4) % 2 === 0, f = rand ? [l, m, mm] : [0xfff8ec, 0xf0e4cc, 0xd8c8ac];
+      P.rect(x, 1, 4, 5, f[1]); P.rect(x, 1, 4, 1, f[0]); P.rect(x, 6, 4, 1, f[2]);
+      P.rect(x, 7, 4, 1, f[1]); P.rect(x + 1, 8, 2, 1, f[2]);
+    }
+    P.rect(1, 0, 26, 1, mm);
+    // bordsskivan och skynket
+    P.rect(0, 18, 28, 1, 0xe8b878); P.rect(0, 19, 28, 1, 0xc98e52);
+    P.rect(1, 20, 26, 5, m); P.rect(1, 20, 26, 1, l); P.rect(1, 20, 1, 5, l); P.rect(26, 20, 1, 5, mm); P.rect(1, 24, 26, 1, mm);
+    for (let x = 4; x < 26; x += 6) P.px(x, 22, 0xfff8ec);
+    P.rect(1, 25, 26, 1, 0x7c4a2a);
+    // hjulen
+    for (const x of [6, 21]) { P.ellips(x, 27, 2, 2, 0x544c46); P.px(x, 27, 0xb0a898); P.px(x - 1, 26, 0x8a8278); }
+    Q.kontur();
+  });
+}
+// kampanjens egna varor på vagnen (en sort per kampanj)
+const STAND_VAROR = {
+  frukt: ['.rGy.', 'yrRgo', 'bbbbb', 'bnbnb', '.nnn.'],                         // fruktkorg
+  brod: ['..R..', '.wPw.', 'wwwww', 'pPpPp', 'lllll', 'bbbbb'],                 // tårtbit
+  mejeri: ['.yYy.', 'yYyjy', 'yyyyj', 'jyyjj', '.jjj.'],                      // osthjul
+  frys: ['.PpP.', 'pPpwp', 'bllbl', '.lbl.', '..b..'],                        // glasstrut
+  kott: ['.mmmm.', 'mMmMmd', 'mmmmmd', '.dddd.'],                             // grillkorv
+  godis: ['V.ppp.V', 'vVpPpVv', 'V.ppp.V'],                                   // inslagen karamell
+  blommor: ['.r.y.', 'rRvYy', '.vVv.', '.whw.', '..w..'],                     // bukett
+  kaffe: ['.lwl.', 'lbwbl', 'bwBwb', 'lbbbn', '.nnn.'],                       // kanelbulle
+  deli: ['.bbb.', '.wbw.', 'bbbbb', '.bwb.', '.b.b.'],                        // pepparkaksgubbe (julbordet)
+};
+export const standVara = (avd) => (STAND_VAROR[avd] ? karta('sv:' + avd, STAND_VAROR[avd]) : vara(avd, 0));
+
 // ---------- ikonerna (10×10 med kontur = 12×12) ----------
 const IKON = {
   mynt: ['..yyyy..', '.yYYyyj.', 'yYyjjyjJ', 'yYyjyyjJ', 'yYyjyyjJ', 'yyyjjyjJ', '.yjjjjJ.', '..JJJJ..'],
@@ -320,6 +367,7 @@ const IKON = {
   hem: ['...r....', '..rrr...', '.rrrrr..', 'rrrrrrr.', '.wwbww..', '.wwbww..'],
   spel: ['.uuuuuu.', 'uUwUUrUq', 'uwwwuuyq', 'uUwUUuUq', 'qqq..qqq'],
   bok: ['rrrrrr..', 'rwwwwr..', 'rwkkwr..', 'rwwwwr..', 'rwkkwr..', 'rrrrrr..'],
+  stand: ['RRwwRRww', 'rrwwrrww', '.r.w.r.w', '.t....t.', '.tyrgot.', 'llllllll', 'rrrrrrrr', '.k....k.'],
 };
 export function ikon(namn) { return karta('i:' + namn, (IKON[namn] || IKON.hjalp).map((r) => r.replace(/ /g, '.'))); }
 
