@@ -7,7 +7,11 @@ Rapporten: https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-gro
 m9, m15, a2, a5, a6, a7, s1–s8, p4, p5 (p5 = nytt köp i ASC). Markera varje del med
 `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport supermarket-tycoon-grocery --klar <id>`.
 Bygga iOS: `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery <version>`
-(appens EGET bygg.sh, inte mobilfabrikens). Prov för kön: `tools/ko.mjs`, för köpen: `tools/kopprov.mjs`.
+(appens EGET bygg.sh, inte mobilfabrikens).
+**Självuppdateringarna byggs på main men släpps INTE förrän Apple har godkänt 1.0:** den inskickade koden är taggen `v1.0-bygge3`.
+Släpp med `node tools/slapp.mjs <version> "<nytt>"` först efter godkännandet. Grupper: 1) m9+a2, m15, a5, a6, a7, p4 · 2) s1, s2, s3, s8 ·
+3) s4, s5, s6, s7. Kolla BESLUT.md («Självuppdatering 1») och framsteg.mjs för vad som är klart. p5 (julpaketet) går i nästa
+appversion som inAppPurchaseVersion med rekommenderat pris från spelets butik. Prov för kön: `tools/ko.mjs`, för köpen: `tools/kopprov.mjs`.
 
 ## Var saker ligger
 - Spelet: `index.html` + `js/` (ES-moduler, ritat i kod med `js/kit.js`, Drömgården-stilen).
