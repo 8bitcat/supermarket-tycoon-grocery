@@ -288,4 +288,5 @@ export default {
   "IN": "WEJŚCIE",
   "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?": "Przyjdź prowadzić sklepik obok mojego w Supermarket Tycoon! Mój kod znajomego to {0}. Kto obsłuży w tym tygodniu najwięcej klientów?",
   "dubbla": "dodatkowa kasa",
+  "Tap the till! {0} in line": "Dotknij kasy! {0} w kolejce",
 };

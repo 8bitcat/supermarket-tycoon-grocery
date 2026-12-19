@@ -37,3 +37,6 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - Rent vitt (0xffffff) byttes mot #fff8ec överallt i ritkoden. Ikonerna är 8×8 + kontur (README tillåter 8×8 för små platser) och fick stå kvar.
 - Likhetskollen efteråt ligger på högst 9 % mot alla spel.
 - Bygge 2 görs med den nya grafiken, och alla skärmbilder görs om och laddas upp med `bilder --om` före inskick.
+
+## 19 dec – rapportvalen
+- **u2 + m7:** guidens sista steg (Mål) ger 150 mynt en gång (`S.sett.startkassa`, inte när guiden körs om från menyn), så spelaren inte står med 0 mynt efter bageriet. Mätaren säger «Tryck på kassan! N i kö» med kassaikon och blinkande gul stapel så länge någon köar och kassa 1 saknar kassör; ett tryck på mätaren scannar. Mätpunkten `forsta_kund_gick` skickas en gång när första kunden går utan att betala (tröttnade på kön eller hittade inget).

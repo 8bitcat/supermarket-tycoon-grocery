@@ -288,4 +288,5 @@ export default {
   "IN": "MASUK",
   "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?": "Mari jalankan kedai sudut di sebelah kedai saya dalam Supermarket Tycoon! Kod kawan saya {0}. Siapa layan paling ramai pelanggan minggu ini?",
   "dubbla": "dubbla",
+  "Tap the till! {0} in line": "Ketik kaunter! {0} beratur",
 };

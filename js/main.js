@@ -77,7 +77,7 @@ simHandelser({
   },
   pip: (i) => { ljud.spela('pip'); SIM.blink = SIM.blink || []; SIM.blink[i] = performance.now() / 1000; },
   tappad: () => {
-    ljud.spela('arg'); st8('kund_gick');
+    ljud.spela('arg'); st8('kund_gick'); forstaKundGick();
     lapp(T(['A customer got tired of queueing and left!', 'En kund tröttnade på kön och gick!']), F.rod0, { nyckel: 'tappad', var: 15000 });
     if (B().dag.tappade >= 3 && !ager('extrakassa') && !S.erbj.extrakassa && !guideAktiv() && S.kunderTot > 40) { S.erbj.extrakassa = true; spara(); setTimeout(() => erbjud('extrakassa', T(['The queues are long and customers are leaving. A self-checkout scans on its own, forever.', 'Köerna är långa och kunderna går. En självscanningskassa scannar själv, för alltid.'])), 400); }
   },
@@ -88,9 +88,11 @@ simHandelser({
   dorr: () => ljud.spela('dorr', { vol: 0.5 }),
   framme: () => {},
   plockat: () => {},
-  tomhant: () => {},
+  tomhant: () => forstaKundGick(),
   dagSlut: () => dagSlut(),
 });
+// m7: mätpunkten när den första kunden går utan att ha betalat (tröttnade på kön eller hittade inget i hyllorna)
+function forstaKundGick() { if (S.sett.kundGick) return; S.sett.kundGick = true; spara(); st8('forsta_kund_gick'); }
 // dagen är slut: kvittot skrivs ut
 function dagSlut() {
   const d = B().dag, bonus = Math.round(d.salt * 0.1);
@@ -232,6 +234,7 @@ function klarAvd(d) {
 }
 
 // ---------- guiden ----------
+const STARTKASSA = 150;
 guideHandelser({
   st8,
   redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : !oppen()) && (steg !== 'kassa' || !!kundVidKassa(0)),
@@ -242,6 +245,11 @@ guideHandelser({
     }
     if (steg === 'hylla') { SIM.paus = true; const h = B().avd.frukt; h.lager = 1; h.alder = 0; if (S.mynt < fyllKost('frukt')) S.mynt = fyllKost('frukt') + 20; spara(); }
     if (steg === 'bygg') { SIM.paus = false; SIM.ingaNya = false; const k = avdKost('brod'); if (S.mynt < k) S.mynt = k; spara(); }
+    // u2: bageriet åt upp alla mynt, så guidens sista steg ger en startkassa (en gång, inte när guiden körs om)
+    if (steg === 'mal' && !S.sett.startkassa) {
+      S.sett.startkassa = true; S.mynt += STARTKASSA; spara(true);
+      const y = Y.ovan + HUD_H + 40; flyttext(Y.b / 2, y, '+' + tal(STARTKASSA)); skickaMynt(Y.b / 2, y, STARTKASSA);
+    }
   },
   klar: () => { SIM.paus = false; st8('intro_klar'); lapp(T(['Your shop is open. Good luck!', 'Din butik är öppen. Lycka till!']), F.gul0); },
   hoppad: () => { SIM.paus = false; SIM.guideKund = null; },
@@ -326,8 +334,13 @@ function ritaHud(t) {
 function ritaMatare(t, y) {
   fyll(0, y, Y.b, MAT_H, F.mork2); fyll(0, y, Y.b, 1, F.brun);
   const d = nastaAvd(), b = B();
-  let s, andel, lamp = false, gor = () => visa('bygg', { flik: 0 }), pu = null;
-  if (b.bygge) { s = T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar())); andel = 1 - byggKvar() / b.bygge.tid; gor = () => visa('bygget', { avd: b.bygge.avd }); }
+  let s, andel, lamp = false, gor = () => visa('bygg', { flik: 0 }), pu = null, fm = null;
+  const iKo = SIM.ko[0].length;
+  // u2: står det folk i kön och ingen kassör finns är kassan det enda som ger mynt, så mätaren pekar dit först
+  if (iKo && !kassorna()[0] && !guideAktiv()) {
+    s = T(['Tap the till! {0} in line', 'Tryck på kassan! {0} i kö'], iKo); andel = 1; lamp = true; pu = R.ikon('kassa');
+    fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => scenH.kassa(0);
+  } else if (b.bygge) { s = T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar())); andel = 1 - byggKvar() / b.bygge.tid; gor = () => visa('bygget', { avd: b.bygge.avd }); }
   else if (d) {
     const st = STAM[AVD[d].stam]; pu = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps }));
     if (b.niva < AVD[d].niva) { s = T(['Next: {0} at level {1}', 'Nästa: {0} på nivå {1}'], T(AVD[d].namn), AVD[d].niva); andel = (b.niva - 1 + b.xp / xpNasta()) / Math.max(1, AVD[d].niva - 1); }
@@ -335,9 +348,9 @@ function ritaMatare(t, y) {
   } else if (nastaButik()) { s = T(['Next shop: {0} · {1}', 'Nästa butik: {0} · {1}'], T(nastaButik().del), tal(nastaButik().kost)); andel = S.mynt / nastaButik().kost; lamp = kanNyButik(); gor = () => visa('bygg', { flik: 2 }); }
   else { s = T(['Every shop in town is yours!', 'Alla butiker i stan är dina!']); andel = 1; }
   let x = 4;
-  if (pu) { rita(pu, x, y + 2); x += 17; }
+  if (pu) { rita(pu, x, y + Math.round((MAT_H - pu.height) / 2)); x += pu.width + 3; }
   const w = Y.b - x - 4;
-  matare(x, y + 4, w, 11, andel, lamp ? F.gul : F.gron, F.mork);
+  matare(x, y + 4, w, 11, andel, fm || (lamp ? F.gul : F.gron), F.mork);
   skriv(kapa(s, w - 6), x + 4, y + 6, { f: F.blek, sk: F.kant });
   if (lamp) lampa(Y.b - 6, y + 4);
   yta('matare', 0, y, Y.b, MAT_H, gor);

@@ -288,4 +288,5 @@ export default {
   "IN": "SISÄÄN",
   "Come and run a corner shop next to mine in Supermarket Tycoon! My friend code is {0}. Who serves the most customers this week?": "Tule pyörittämään kulmakauppaa omani viereen Supermarket Tycoonissa! Kaverikoodini on {0}. Kuka palvelee eniten asiakkaita tällä viikolla?",
   "dubbla": "lisäkassa",
+  "Tap the till! {0} in line": "Napauta kassaa! {0} jonossa",
 };
