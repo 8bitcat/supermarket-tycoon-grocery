@@ -22,7 +22,11 @@ const guide = () => p.evaluate(() => window.__guide());
 const t0 = Date.now();
 for (let i = 0; i < 60 && !(await p.evaluate(() => !!window.__yta('guide_hoppa'))); i++) await vanta(300);
 console.log('guiden visades efter', Date.now() - t0, 'ms');
-await vanta(500); await bild('guide-kassa');
+await vanta(500); await bild('guide-vantar');
+// guiden syns direkt (m1); vänta tills kunden står vid kassan och tryck sedan tills hon har betalat
+for (let i = 0; i < 80 && !(await p.evaluate(() => !!window.__SIM.ko[0][0]?.framme)); i++) await vanta(300);
+console.log('kunden vid kassan efter', Date.now() - t0, 'ms');
+await vanta(300); await bild('guide-kassa');
 for (let i = 0; i < 12 && (await guide()) === 'kassa'; i++) await tryck('kassa_0', true);
 await vanta(800); await bild('guide-hylla');
 await tryck('hylla_frukt'); await vanta(600); await bild('guide-bygg');
