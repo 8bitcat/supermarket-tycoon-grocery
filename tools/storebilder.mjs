@@ -1,9 +1,9 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startbilden, APPLE-FEL B 2.3.3), stående, utan rubriker.
-//   node tools/storebilder.mjs [en|sv|de…] [iphone69|iphone65|ipad]
+//   node tools/storebilder.mjs [en|sv|de…|alla] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
-//   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken med köpen, 1242×2208)
-//   node tools/storebilder.mjs alla → alla 15 språk
-// Bilderna: 1 butiken full av kunder, 2 ett legendariskt kort i paketet, 3 duellen, 4 albumet, 5 grossisten, 6 vitrinen.
+//   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (köpen i spelet, 1242×2208)
+// Bilderna: 1 butiken full av kunder, 2 dagens kvitto, 3 bygget (avdelningarna), 4 personalen, 5 stamkundernas uppdrag,
+// 6 Torgets saluhall med åtta avdelningar.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,25 +17,25 @@ const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2]
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
 const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
 
-// en spelare som kommit en bit: ryktesnivå 10, allt byggt, 58 kort i albumet, tre serier på hyllorna
-function spar() {
-  const saknas = new Set([2, 20, 56, 74, 26, 47, 65, 14, 29, 41, 53, 59, 62, 68, 71, 73, 70]);
-  const album = []; const kort = {};
-  for (let id = 0; id < 75; id++) if (!saknas.has(id)) { album.push(id); kort[id] = 1 + (id * 7) % 3; }
-  const nu = Date.now(), d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const bygg = {}; for (const k of ['skylt', 'hylla2', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall']) bygg[k] = 1;
+// en spelare som kommit en bit: Hildas hörnbutik på nivå 9 med sex avdelningar, två kassor och tre anställda
+function spar(saluhall) {
+  const d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nu = Date.now();
+  const butik = (avd, o) => ({
+    avd: Object.fromEntries(avd.map((a) => [a, { lager: 99, alder: 0 }])), bygge: null, xp: 120, niva: 9, forb: { skylt: 3, vagn: 2, hylla: 2, kyl: 1, musik: 1, pris: 1 },
+    kassor: 2, folk: { mira: 2, tove: 1, olle: 1 }, dag: { n: 12, salt: 2140, kunder: 38, tappade: 1, tid: 64, varor: 96 }, intjant: 41000, takt: 90, ...o,
+  });
+  const b = [butik(['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis'])];
+  if (saluhall) {
+    b.push(butik(['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis', 'blommor', 'kaffe'], { niva: 13 }));
+    b.push(butik(['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis', 'blommor', 'kaffe', 'halsa'], { niva: 16, kassor: 3, folk: { mira: 3, tove: 2, olle: 2, greta: 1, sixten: 1 } }));
+  }
   return {
-    v: 1, skapad: nu - 9 * 864e5, mynt: 18450, xp: 4300,
-    lager: [36, 24, 18, 9, 0], pris: [1, 1, 1, 1, 1], hyllor: [0, 1, 2, -1], bygg, kort, album,
-    lek: [9, 24, 33, 16, 31, 46, 44, 38],
-    vitrin: [{ id: 44, t: nu }, { id: 38, t: nu }, { id: 23, t: nu }, { id: 32, t: nu }, null],
-    sidor: { 0: nu - 3e8 }, omslag: '',
-    duell: { vinster: 23, forluster: 9, dag: idag, idag: 1, utmanare: '', kvall: '', kvallSteg: 0, forstaVinst: nu - 8e8, vecka: '', veckaN: 0 },
-    gava: { i: 5, sista: idag }, svit: { n: 6, sista: idag, bast: 6, forlat: '' },
-    sald: 1460, intakt: 61200, kunderGick: 40, oppnade: 212, borta: nu,
-    kop: { own: {}, tx: [] }, erbj: { lada: nu - 4e8, ladaSedd: true, pase: true, hylla: true, parm: true, agare: true },
-    guide: { steg: 6, klar: true }, dagar: [idag], sessioner: 30, glada: 2, nick: 'Lucky Trader 42',
-    ljud: { musik: 0, ljud: 0 }, sett: { notisFragad: true }, ab: 'a',
+    v: 1, skapad: nu - 11 * 864e5, sessioner: 30, dagar: [idag], mynt: saluhall ? 38500000 : 48250, gem: 64, butik: saluhall ? 2 : 0, b,
+    kop: { own: {}, tx: [] }, svit: { n: 6, sista: idag }, gava: { sista: idag }, mal: { dag: '', lista: [] },
+    vecka: { v: '', kunder: 0 }, kunderTot: 1460, saltTot: 61200, ljud: { musik: 0, ljud: 0 }, sett: { notisFragad: true, ab: true, fyllt: true },
+    erbj: { start: nu - 100 * 3600e3, startSedd: true, chef: true, dubbla: true, extrakassa: true, gemsack: true },
+    ab: 'a', nick: 'Lucky Grocer 42', borta: 0, skylt: 0, guide: -1, stamSett: {},
   };
 }
 
@@ -44,78 +44,58 @@ const srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
 for (const lang of SPRAK) for (const enh of ENHETER) {
   const E = ENHET[enh];
-  const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
-  pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
-  await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-  await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-  await pg.route('**/grocery.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
-  await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.setItem('grocery.spar', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar());
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
-  await pg.waitForFunction(() => !!window.__G && !!window.__zon, null, { timeout: 20000 });
-  const ev = (f, a) => pg.evaluate(f, a);
-  const stang = () => ev(() => { while (window.__R.namn) window.__stang(); });
-  await pg.waitForTimeout(600); await stang();
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
+  let n = 0;
+  async function sida(saluhall) {
+    const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
+    pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
+    await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+    await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+    await pg.route('**/grocery.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
+    await pg.addInitScript((s) => { localStorage.setItem('grocery.spar', JSON.stringify(s)); }, spar(saluhall));
+    await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
+    await pg.waitForFunction(() => !!window.__S && !!window.__yta?.('nav_kop'), null, { timeout: 20000 });
+    // hyllorna nästan fulla (kapaciteten räknas av spelet) och reaskylten uppe, så att butiken är full av kunder
+    await pg.evaluate(async () => {
+      const m = await import('/js/spar.js');
+      m.oppnaAvd().forEach((d, i) => { m.B().avd[d].lager = Math.max(1, m.kap(d) - (i % 3)); });
+      m.S.skylt = Date.now() + 600e3;
+      window.__stang();
+    });
+    return pg;
+  }
+  const bild = async (pg, vanta = 500) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
+
   if (IAP) {
-    await ev(() => window.__visa('butik', {}));
-    await pg.waitForTimeout(700); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
+    const pg = await sida(false);
+    await pg.evaluate(() => window.__visa('kop'));
+    await pg.waitForTimeout(1400); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
     console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }
-  async function tryck(id, vanta = 250) {
-    for (let f = 0; f < 40; f++) {
-      const p = await ev((id) => { const z = window.__zon(id); if (!z) return null; const v = window.__V, r = document.getElementById('spel').getBoundingClientRect(); return [r.left + (z.x + z.w / 2) * r.width / v.W, r.top + (z.y + z.h / 2) * r.height / v.H]; }, id);
-      if (p) { await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(vanta); return true; }
-      await pg.waitForTimeout(100);
-    }
-    throw new Error('hittar inte ' + id);
-  }
-  let n = 0;
-  const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
-
+  const pg = await sida(false);
   // 1. butiken full av kunder (de kommer in medan spelet går)
-  await pg.waitForTimeout(16000); await stang();
-  await bild(300);
-  // 2. paketet: sista kortet är legendariskt
-  await ev(() => window.__oppna(2, [30, 33, 31, 32, 38]));
-  await tryck('paket', 800);
-  for (let i = 0; i < 5; i++) await tryck('hog', 380);
-  await bild(1500);
-  await ev(() => { window.__G.var = 'butik'; }); await stang();
-  // 3. duellen i tredje rundan
-  await ev(() => window.__duell('stam'));
-  await pg.waitForTimeout(500); await stang();
-  for (let r = 0; r < 3; r++) {
-    for (let k = 0; k < 3; k++) {
-      const ok = await ev(() => { const D = window.__DV.D; return D && D.laget === 'spel'; });
-      if (!ok) break;
-      const hand = await ev(() => window.__DV.D.jag.hand.length);
-      let lagt = false;
-      for (let i = hand - 1; i >= 0 && !lagt; i--) {
-        await tryck('hand' + i, 150);
-        for (let b = 0; b < 3; b++) { const z = await ev((b) => !!window.__zon('bana' + b), b); if (z) { const fore = await ev(() => window.__DV.D.lagda.length); await tryck('bana' + ((b + r) % 3), 150); if (await ev(() => window.__DV.D.lagda.length) > fore) { lagt = true; break; } } }
-        if (!lagt) await ev(() => { window.__DV.vald = null; });
-      }
-      if (!lagt) break;
-    }
-    if (r === 2) break;
-    await tryck('duell_klar', 300);
-    await pg.waitForFunction((r) => { const D = window.__DV.D; return D && D.laget === 'spel' && D.runda > r + 1; }, r, { timeout: 15000 }).catch(() => {});
-    await pg.waitForTimeout(400);
-  }
-  await bild(600);
-  await ev(() => { window.__DV.D = null; window.__G.var = 'butik'; }); await stang();
-  // 4. albumet (Moss-sidan, nästan full)
-  await ev(() => window.__visa('album', { e: 1 }));
-  await bild(500); await stang();
-  // 5. grossisten
-  await ev(() => window.__visa('lager', {}));
-  await bild(500); await stang();
-  // 6. ett kort i närbild
-  await ev(() => window.__visa('kort', { id: 44 }));
-  await bild(500);
-  console.log(`✓ ${lang} ${enh}: ${n} bilder`);
+  await pg.waitForTimeout(20000); await pg.evaluate(() => window.__stang());
+  await bild(pg, 300);
+  // 2. dagens kvitto vid stängning
+  await pg.evaluate(() => window.__visa('kvitto', { n: 12, kunder: 64, varor: 158, tappade: 1, salt: 4870, bonus: 487, rad: '' }));
+  await bild(pg, 1800);
+  // 3. bygget: avdelningarna
+  await pg.evaluate(() => { window.__stang(); window.__stang(); window.__visa('bygg', { flik: 0 }); });
+  await bild(pg, 1400);
+  // 4. personalen och kassorna
+  await pg.evaluate(() => { window.__stang(); window.__visa('folk'); });
+  await bild(pg, 1400);
+  // 5. stamkundernas uppdrag
+  await pg.evaluate(() => { window.__stang(); window.__visa('mal'); });
+  await bild(pg, 1400);
   await pg.close();
+  // 6. Stationens stormarknad med nio avdelningar och tre kassor
+  const pg2 = await sida(true);
+  await pg2.waitForTimeout(15000); await pg2.evaluate(() => window.__stang());
+  await bild(pg2, 300);
+  await pg2.close();
+  console.log(`✓ ${lang} ${enh}: ${n} bilder`);
 }
 await br.close(); srv.close();
-if (fel.length) { console.log('FEL:\n' + [...new Set(fel)].join('\n')); process.exitCode = 1; }
+if (fel.length) { console.log('FEL:\n' + fel.join('\n')); process.exit(1); }

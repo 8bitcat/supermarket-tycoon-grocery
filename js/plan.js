@@ -10,7 +10,9 @@ export function planera(top, w, h) {
   const m = 9, g = 12, sw = Math.floor((w - 2 * m - 2 * g) / 3);
   Object.assign(L, { klar: true, top, w, h, bot: top + h, m, g, sw });
   L.radY0 = top + VAGG_H + 6;
-  L.rad = HYLLA_H + 14;
+  // raderna sprids ut över höjden som finns ovanför kön (en hög telefon får bredare gångar, inte ett tomt golv)
+  const kassaY = top + h - DORR_H - KASSA_LH - 4;
+  L.rad = Math.max(HYLLA_H + 14, Math.min(HYLLA_H + 34, Math.floor((kassaY - 48 - HYLLA_H - L.radY0) / 3)));
   // tio platser för avdelningarna: tre per rad, den tionde mitt på fjärde raden
   L.plats = {};
   AVD_ORDNING.forEach((d, i) => {
