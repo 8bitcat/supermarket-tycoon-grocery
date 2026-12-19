@@ -89,6 +89,15 @@ export const ONSKAN = {
   halsa: ['I\'m running a marathon. I need oat bars!', 'Jag ska springa maraton. Jag behöver havrebars!'],
   deli: ['Olives, fine ham, a real cheese counter. Dreamy.', 'Oliver, fin skinka och en riktig ostdisk. Ljuvligt.'],
 };
+// s2: stamkundens önskan när hon kommer in (kort, med varan i bubblan). Bara avdelningar som butiken har.
+export const ONSKA = {
+  frukt: ['Apples, please!', 'Äpplen, tack!'], brod: ['Fresh bread, please!', 'Nybakat bröd, tack!'],
+  mejeri: ['Milk for my coffee!', 'Mjölk till kaffet!'], frys: ['Ice cream, please!', 'Glass, tack!'],
+  kott: ['A steak for Sunday!', 'En stek till söndag!'], godis: ['Sweets, please!', 'Godis, tack!'],
+  blommor: ['Roses for my sweetheart!', 'Rosor till min käresta!'], kaffe: ['A coffee to go!', 'En kaffe att ta med!'],
+  halsa: ['Oat bars, please!', 'Havrebars, tack!'], deli: ['Olives and fine ham!', 'Oliver och fin skinka!'],
+};
+export const ONSKA_ANDEL = 0.67;   // så många av stamkunderna kommer in med en önskan (de andra skvallrar vid hyllan som förut)
 export const SKVALLER = [
   ['The mayor\'s goat ate the parade flags again.', 'Borgmästarens get åt upp paradflaggorna igen.'],
   ['Did you hear? The baker\'s cat has a girlfriend.', 'Har du hört? Bagarens katt har fått flickvän.'],

@@ -5,7 +5,7 @@
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
 import { T, mynt as tal, langTid, valjSprak } from './oversatt.js';
 import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
-import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND } from './data.js';
+import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND } from './data.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
@@ -80,6 +80,12 @@ simHandelser({
       if (r.bock) { ljud.spela('hurra'); st8('stand_bock_' + r.bockar); lapp(T(['A tick for the stall! {0}/{1}', 'En bock för ståndet! {0}/{1}'], r.bockar, STAND.bockar), F.gron0); }
     }
     if (glad && Math.random() < 0.3) k.bubbla = { typ: 'hjarta', t: 0 };
+    // s2: stamkunden fick det hon önskade: ett hjärta över huvudet och en gem som flyger till gemräknaren
+    if (k.onskaOk) {
+      S.gem += 1; spara(); k.bubbla = { typ: 'hjarta', t: 0 };
+      skickaMynt(k.x, k.y - 26, 1, { gem: true, n: 1 }); st8('onskan_uppfylld');
+      lapp(T(['{0} says thanks! +1 gem', '{0} tackar! +1 gem'], STAM[k.stam].namn), F.gul0, { nyckel: 'onskan', var: 6000 });
+    }
     if (!G.forstaSalj) { G.forstaSalj = true; st8('forsta_vinst'); st8('forsta_kund'); }
     if (S.kunderTot === 10) st8('tio_kunder');
     guideHandelse('betalt');
@@ -95,6 +101,8 @@ simHandelser({
   gammalt: (k, d) => { lapp(T(['Old {0}! Tap the shelf to swap in fresh goods.', 'Gammal {0}! Tryck på hyllan och byt till färska varor.'], T(AVD[d].namn).toLowerCase()), F.gul0, { nyckel: 'gml', var: 20000 }); },
   // a4: stamkunden önskar bara en avdelning som spelaren kan bygga nu eller snart (högst en nivå kvar), annars skvaller
   stam: (k) => { const d = nastaAvd(), kan = d && ONSKAN[d] && B().niva + 1 >= AVD[d].niva; const s = Math.random() < 0.35 && kan ? ONSKAN[d] : SKVALLER[Math.floor(Math.random() * SKVALLER.length)]; k.prat = T(s); st8('stamkund'); },
+  // s2: önskan när stamkunden kommer in, med varan i bubblan
+  onskar: (k) => { k.prat = T(ONSKA[k.onska]); k.pratIkon = k.onska; st8('onskan'); },
   fyllt: (d) => { uppdragSteg('fyll', 1); flygLada(d); ljud.spela('fyll', { vol: 0.5 }); },
   dorr: () => ljud.spela('dorr', { vol: 0.5 }),
   framme: () => {},
@@ -281,7 +289,7 @@ function klarAvd(d) {
   if (D.namn === 'bygg' || D.namn === 'bygget') stang();
   SIM.avtack = { d, t0: performance.now() / 1000 };
   setTimeout(() => { SIM.avtack = null; avdOppnad(d); }, AVTACK_SEK * 1000);
-  if (!guideAktiv()) setTimeout(() => nyKund({ stam: AVD[d].stam, lista: [d, d] }), 600);
+  if (!guideAktiv()) setTimeout(() => nyKund({ stam: AVD[d].stam, lista: [d, d], onska: d }), 600);
 }
 function avdOppnad(d) {
   ljud.spela('hurra'); musikNu();

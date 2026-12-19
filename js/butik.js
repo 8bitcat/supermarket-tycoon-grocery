@@ -1,9 +1,9 @@
 // Supermarket Tycoon – det som händer i butiken varje bildruta: kunderna kommer in med en inköpslista, plockar varor
 // ur hyllorna, ställer sig i kön och betalar; personalen scannar, fyller på och byter ut gamla färskvaror.
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
-import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND } from './data.js';
+import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL } from './data.js';
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen } from './spar.js';
-import { L, vagMellan, vidHyllan } from './plan.js';
+import { L, vagMellan, vidHyllan, KANT } from './plan.js';
 import { HYLLA_H } from './ritverk.js';
 import { utseende } from './folk.js';
 
@@ -35,18 +35,27 @@ function valjLista(n) {
   }
   // s1: var fjärde till femte kund köper något från veckans stånd (i stället för en av hyllvarorna)
   if (standOppen() && Math.random() < STAND.andel) lista[Math.floor(Math.random() * lista.length)] = 'stand';
-  // närmast först: lägg varorna i den ordning raderna kommer, nerifrån
-  return lista.sort((a, b) => L.plats[b].y - L.plats[a].y || L.plats[a].x - L.plats[b].x);
+  return sortera(lista);
 }
+// närmast först: lägg varorna i den ordning raderna kommer, nerifrån
+const sortera = (lista) => lista.sort((a, b) => L.plats[b].y - L.plats[a].y || L.plats[a].x - L.plats[b].x);
+// s2: var stamkunden stannar och säger sin önskan: i högra korridoren strax ovanför entrén, där bubblan inte täcker
+// kassornas lappar (hon står still medan hon pratar, så bubblan står still, a4)
+const onskePunkt = (k) => ({ x: Math.max(KANT, Math.min(L.w - KANT, L.korr[3] + (k.fil || 0))), y: L.kassaY - 6 });
 export function nyKund(o = {}) {
   // guldvagnen (Startkorgen): varje kund köper en vara till, som köpet lovar (förut höjdes bara taket, och inte alls med Kundvagnar 3+)
   const max = 1 + Math.min(4, 1 + forb('vagn')), n = o.n || 1 + Math.floor(Math.random() * max) + (ager('startkorg') ? 1 : 0);
   const stam = o.stam ?? -1;
+  // s2: två av tre stamkunder kommer in med en önskan om en vara som butiken har (o.onska = en viss avdelning)
+  const oppna = oppnaAvd();
+  const onska = stam >= 0 && o.onska !== false && oppna.length ? (o.onska || (Math.random() < ONSKA_ANDEL ? oppna[Math.floor(Math.random() * oppna.length)] : null)) : null;
   const u = stam >= 0 ? utseende(STAM[stam].seed, { gammal: !!STAM[stam].gammal, barn: !!STAM[stam].barn, lang: !!STAM[stam].lang, keps: !!STAM[stam].keps }) : utseende(Math.floor(Math.random() * 1e6));
   const k = {
     id: nastaId++, u, fil: Math.round(Math.random() * 10) - 5, x: L.in.x, y: L.in.y + 10, rikt: 1, t: Math.random(), vag: [], fas: 'in', lista: o.lista || valjLista(n), korg: [],
     plock: 0, talamod: TALAMOD * (1 + forb('musik') * 0.25), kassa: -1, skannade: 0, stam, bubbla: null, ledsen: 0,
+    onska, onskaOk: false, pratat: !!onska,
   };
+  if (onska && !k.lista.includes(onska)) { if (k.lista.length) k.lista[0] = onska; else k.lista.push(onska); sortera(k.lista); }
   k.vag = [{ x: L.in.x, y: L.in.y }];
   SIM.kunder.push(k);
   H.dorr?.();
@@ -181,6 +190,7 @@ function stangButik() {
       k.lista = []; k.pratar = false; if (k.bubbla?.typ === 'prat') k.bubbla = null;
       nastaMal(k);
     } else if (k.fas === 'in') k.lista = [];
+    else if (k.fas === 'tillOnska' || k.fas === 'onskar') { k.lista = []; if (k.bubbla?.typ === 'prat') k.bubbla = null; nastaMal(k); }
   }
   H.stangt?.();
 }
@@ -207,7 +217,14 @@ export function uppdatera(dt) {
   // kunderna
   for (const k of SIM.kunder) {
     if (k.bubbla) { k.bubbla.t += dt; if (k.bubbla.t > (k.bubbla.typ === 'prat' ? PRAT_SEK : 1.4)) k.bubbla = null; }
-    if (k.fas === 'in') { if (rorelse(k, dt, GA)) nastaMal(k); continue; }
+    if (k.fas === 'in') {
+      if (!rorelse(k, dt, GA)) continue;
+      // s2: stamkunden med en önskan går först en bit in och säger vad hon vill ha
+      if (k.onska && dagOppen()) { k.fas = 'tillOnska'; k.vag = vagMellan(k, onskePunkt(k)); } else nastaMal(k);
+      continue;
+    }
+    if (k.fas === 'tillOnska') { if (rorelse(k, dt, GA)) { k.fas = 'onskar'; k.rikt = 0; k.plock = PRAT_SEK; k.bubbla = { typ: 'prat', t: 0 }; k.pratPos = null; H.onskar?.(k); } continue; }
+    if (k.fas === 'onskar') { k.plock -= dt; if (k.plock <= 0) nastaMal(k); continue; }
     if (k.fas === 'handla') {
       if (rorelse(k, dt, GA)) { k.fas = 'plocka'; k.plock = PLOCK_SEK; k.rikt = 1; }
       continue;
@@ -229,6 +246,7 @@ export function uppdatera(dt) {
         h.lager--;
         k.korg.push({ d, p: gml ? Math.round(pris(d) * 0.5) : pris(d), gml });
         if (gml) { k.ledsen++; k.bubbla = { typ: 'fy', t: 0 }; H.gammalt?.(k, d); }
+        else if (d === k.onska) k.onskaOk = true;   // s2: önskan uppfylld (färsk vara på hyllan)
         H.plockat?.(k, d);
       } else { k.ledsen++; k.bubbla = { typ: 'tom', t: 0 }; H.tom?.(k, d); }
       // a4: stamkunden stannar vid hyllan medan hon pratar, så att bubblan står still där den inte täcker något

@@ -305,6 +305,9 @@ function pratPlats(k, w, h) {
     if (avdOppen(d) && p.lappX != null) forbjudet.push({ x: p.lappX - 1, y: p.y + R.HYLLA_H - 7, w: p.x + p.w - p.lappX, h: 10 });
     if (p.y === L.radY0) forbjudet.push({ x: p.x, y: p.y, w: p.w, h: R.HYLLA_H });
   }
+  // s2: ståndets lapp och kassornas lappar («Tryck!» och antalet i kö) får inte heller täckas
+  if (standOppen()) { const s = L.plats.stand; forbjudet.push({ x: s.x - 2, y: s.y - 12, w: s.w + 4, h: 11 }); }
+  kassorna().forEach((v, i) => { const kk = L.kassor[i]; forbjudet.push({ x: kk.x - 12, y: kk.y - 20, w: 36, h: 28 }); });
   const tacker = (x, y) => forbjudet.reduce((s, r) => s + Math.max(0, Math.min(x + w, r.x + r.w) - Math.max(x, r.x)) * Math.max(0, Math.min(y + h, r.y + r.h) - Math.max(y, r.y)), 0);
   const kx = Math.round(k.x), x0 = Math.max(4, kx - w + 6), x1 = Math.max(x0, Math.min(L.w - w - 4, kx - 6));
   let bast = null;
@@ -321,19 +324,22 @@ export function ritaPrat(t) {
   for (const k of SIM.kunder) {
     if (k.bubbla?.typ !== 'prat' || !k.prat) continue;
     // så smal som möjligt med högst två rader (tre bara om texten inte ryms på två över hela butiken)
+    // s2: en önskan visar varan till vänster om texten
+    const ik = k.pratIkon ? R.vara(k.pratIkon, 0) : null, iw = ik ? ik.width + 3 : 0;
     if (k.pratRader?.s !== k.prat) {
       let rader = null;
-      for (let w = 64; w <= L.w - 12; w += 4) { rader = radbrytPrat(k.prat, w - 8); if (rader.length <= 2) break; }
+      for (let w = 64; w <= L.w - 12; w += 4) { rader = radbrytPrat(k.prat, w - 8 - iw); if (rader.length <= 2) break; }
       k.pratRader = { s: k.prat, rader };
     }
-    const rader = k.pratRader.rader, w = Math.max(...rader.map((r) => bredden(r))) + 9, h = rader.length * 10 + 3;
+    const rader = k.pratRader.rader, w = Math.max(...rader.map((r) => bredden(r))) + 9 + iw, h = Math.max(rader.length * 10 + 3, ik ? ik.height + 4 : 0);
     // platsen räknas om bara när bubblan är ny eller kunden har flyttat sig (hon står still medan hon pratar)
     if (!k.pratPos || Math.abs(k.pratPos.kx - k.x) > 1 || Math.abs(k.pratPos.ky - k.y) > 1) k.pratPos = { ...pratPlats(k, w, h), kx: k.x, ky: k.y };
     const { x, y, ovan } = k.pratPos, sx = Math.max(x + 3, Math.min(x + w - 5, Math.round(k.x) - 1));
     fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, F.blek);
     if (ovan) { fyll(sx, y + h, 3, 1, F.kant); fyll(sx + 1, y + h + 1, 1, 1, F.kant); fyll(sx + 1, y + h - 1, 1, 1, F.blek); }
     else { fyll(sx, y - 1, 3, 1, F.kant); fyll(sx + 1, y - 2, 1, 1, F.kant); fyll(sx + 1, y, 1, 1, F.blek); }
-    rader.forEach((r, i) => skriv(r, x + 5, y + 2 + i * 10, { f: F.text }));
+    if (ik) rita(ik, x + 3, y + Math.round((h - ik.height) / 2));
+    rader.forEach((r, i) => skriv(r, x + 5 + iw, y + Math.round((h - rader.length * 10 + 1) / 2) + i * 10, { f: F.text }));
   }
 }
 function radbrytPrat(s, max) {
