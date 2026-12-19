@@ -31,3 +31,9 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
   Device ID, Other Diagnostic Data). Allt «inte kopplat till dig», ingen spårning.
 - **Guiden:** 5 steg som går vidare först när spelaren gör saken: kassan, hyllan, Bygg, bageriet, Mål.
   Kan hoppas över och startas om under Meny → Guiden.
+
+## 19 dec – Drömgården-passet (App Store-läget, Carls beställning)
+- Figurerna var 12×18 bildpunkter och såg för små och fina ut bredvid marken. Jag ritade om dem som 16×25 med stort huvud (1/3), 2×2-ögon med gräddvit glimt, rosa kind, lugg, keps och glasögon, och samma sel-out som stilens bönder. Kassörer, personal och kunder fick nya ankarpunkter.
+- Rent vitt (0xffffff) byttes mot #fff8ec överallt i ritkoden. Ikonerna är 8×8 + kontur (README tillåter 8×8 för små platser) och fick stå kvar.
+- Likhetskollen efteråt ligger på högst 9 % mot alla spel.
+- Bygge 2 görs med den nya grafiken, och alla skärmbilder görs om och laddas upp med `bilder --om` före inskick.
