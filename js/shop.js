@@ -10,7 +10,17 @@ const TEST = (() => { try { return new URLSearchParams(location.search).has('tes
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
-const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+const belopp = {}, valuta = {};                          // StoreKits pris som tal och valutan (SEK, USD …), till statistiken
+
+// ── Köptratten i statistiken (stats.8bitcat.io, js/stats8.js version 2), samma steg som i Cafe Tycoon (p1) ──────────
+//   butikVisad(plats) → kop_start → kop | kop_avbrutet | kop_vantar | kop_fel, och aterstall.
+//   butikVisad(plats): en gång per ställe där spelaren möter köpen (Köp-rutan öppnas, ett erbjudande visas), med
+//     varifrån: mynt, gem, nav, meny, lager, bygget, erbjudande_<köp>. Köp utanför Köp-rutan (folk, bygget, lapp)
+//     skickar sin plats själva; annars tas platsen från senaste butikVisad.
+//   sku = Apples produkt-id (io.eightbitcat.supermarkettycoongrocery.<nyckel>). Pris och valuta kommer från StoreKit.
+const s8 = (f, ...a) => { try { window.stats8?.[f]?.(...a); } catch { /* ingen statistik */ } };
+export const butikVisad = (plats) => s8('butik', plats || 'okand');
+const s8Kop = (k, plats) => s8('kop', PFX + k, belopp[k] ?? KOP[k].usd, valuta[k] || (belopp[k] == null ? 'USD' : undefined), plats);
 let kopPagar = false;
 export const priceText = (k) => prices[k] || (canBuy() ? KOP[k].usd : KOP[k].usd);
 
@@ -28,25 +38,31 @@ function book(tx) {
   return ny ? k : null;
 }
 
-// → 'ok' | 'cancel' | 'pending' | 'error' | 'web' | 'owned'
-export async function buy(k) {
+// → 'ok' | 'cancel' | 'pending' | 'error' | 'web' | 'owned'. plats = varifrån köpet gjordes, om inte från Köp-rutan.
+export async function buy(k, plats) {
   if (!KOP[k]) return 'error';
   if (!KOP[k].forbruk && S.kop.own[k]) return 'owned';
   const NP = plug();
-  if (!NP) { if (TEST) { geProdukt(k); st8('kop'); return 'ok'; } return 'web'; }
+  if (!NP && !TEST) return 'web';
+  s8('kopStart', PFX + k, plats);                        // tratten: spelaren tryckte på köp (före App Store-rutan)
+  if (!NP) { geProdukt(k); s8Kop(k, plats); return 'ok'; }   // ?testkop=1
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: !!KOP[k].forbruk });
     if (!book(tx) && !tx?.transactionId && (KOP[k].forbruk || !S.kop.own[k])) geProdukt(k);
-    st8('kop');
+    s8Kop(k, plats);                                     // tratten: köpet gick igenom (med pris och valuta)
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
-    return /pending|deferred/i.test(m) ? 'pending' : /cancel/i.test(m) ? 'cancel' : 'error';
+    if (/pending|deferred/i.test(m)) { s8('kopVantar', PFX + k, plats); return 'pending'; }   // Ask to Buy
+    if (/cancel/i.test(m)) { s8('kopAvbrutet', PFX + k, plats, 'avbrutet'); return 'cancel'; }
+    s8('kopFel', PFX + k, plats, m.slice(0, 80) || 'okant');
+    return 'error';
   } finally { kopPagar = false; }
 }
-// → antal köp som kom tillbaka, eller 'web' / 'error'
+// → antal köp som kom tillbaka, eller 'web' / 'error'. quiet = den tysta kollen vid start (räknas inte).
 export async function restore(quiet = false) {
+  if (!quiet) s8('aterstall');                           // tratten: spelaren tryckte «Återställ köp»
   const NP = plug();
   if (!NP) return TEST ? 0 : 'web';
   try {
@@ -61,9 +77,10 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
+  // ett köp som blir klart senare (en förälder godkänner) räknas här, med platsen från senaste butikVisad
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) s8Kop(k); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(KOP).map((k) => PFX + k), productType: 'inapp' })
-    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (KOP[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || KOP[k].usd); } } onBought?.(null); })
+    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (KOP[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || KOP[k].usd); if (pr.price != null && Number.isFinite(+pr.price)) belopp[k] = +pr.price; if (pr.currencyCode) valuta[k] = String(pr.currencyCode); } } onBought?.(null); })
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
 }

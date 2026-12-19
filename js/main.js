@@ -17,7 +17,7 @@ import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideS
 import * as R from './ritverk.js';
 import { portratt, utseende } from './folk.js';
 import * as ljud from './ljud.js';
-import { startShop, buy, restore, priceText } from './shop.js';
+import { startShop, buy, restore, priceText, butikVisad } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
 import { bjudIn } from './share.js';
@@ -154,10 +154,12 @@ function erbjudanden() {
 }
 
 // ---------- köpen ----------
-async function kop(k) {
+// plats: varifrån köpet gjordes när det inte är Köp-rutan eller ett erbjudande (folk, bygget, lapp); annars tar
+// statistiken platsen från senaste butik_oppnad (p1)
+async function kop(k, plats) {
   if (ager(k)) return;
   st8('kop_tryck_' + k);
-  const r = await buy(k);
+  const r = await buy(k, plats);
   if (r === 'ok') { st8(`kop:${k}:d${speldagar()}`); kopt(k); }
   else if (r === 'web') visa('info', { titel: T(['In the app', 'I appen']), text: T(['Purchases are made in the iPhone and iPad app.', 'Köpen görs i appen på iPhone och iPad.']), ersatt: true });
   else if (r === 'pending') lapp(T(['Waiting for approval…', 'Väntar på godkännande …']));
@@ -175,7 +177,9 @@ kvittoHandelser({
   ljud: (n) => ljud.spela(n),
   visad: (namn) => {
     st8('ruta_' + namn); guideHandelse('ruta_' + namn);
-    if (namn === 'kop') st8('butik_oppnad');
+    // p1: butik_oppnad med varifrån (mynt, gem, nav, meny, lager, bygget) och erbjudandena som egna platser
+    if (namn === 'kop') butikVisad(D.data?.plats || 'okand');
+    if (namn === 'erbj') butikVisad('erbjudande_' + D.data?.k);
     if (namn === 'vanner') { vanner.lista(idag()).then((l) => { G.vanLista = l?.vanner || []; }).catch(() => {}); G.topp = null; rapportera(true); vanner.topp(idag()).then((t) => { G.topp = t || { topp: [] }; }).catch(() => { G.topp = { topp: [] }; }); }
     if (namn === 'fler') hamtaFler();
     if (namn === 'bygg' && guideSteg() === 'brod' || namn === 'bygg' && guideSteg() === 'bygg') { const k = avdKost('brod'); if (S.mynt < k) { S.mynt = k; spara(); } }
@@ -183,8 +187,8 @@ kvittoHandelser({
   stangd: (namn) => { if (['kop', 'bygg', 'folk', 'mal', 'lager'].includes(namn)) setTimeout(erbjudanden, 60); },
   fyll: (d) => fyllPa(d, 'lager'),
   fyllAlla: () => { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas(); },
-  snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },
-  skylt: () => { if (S.gem < GEM_SKYLT) { visa('kop', { ersatt: true }); return; } S.gem -= GEM_SKYLT; S.skylt = Date.now() + SKYLT_SEK * 1000; spara(true); ljud.spela('hurra'); st8('gem_skylt'); stang(); lapp(T(['Sale sign is up: twice as many customers!', 'Reaskylten sitter uppe: dubbelt så många kunder!']), F.gul0); },
+  snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },
+  skylt: () => { if (S.gem < GEM_SKYLT) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SKYLT; S.skylt = Date.now() + SKYLT_SEK * 1000; spara(true); ljud.spela('hurra'); st8('gem_skylt'); stang(); lapp(T(['Sale sign is up: twice as many customers!', 'Reaskylten sitter uppe: dubbelt så många kunder!']), F.gul0); },
   byggKassa: () => { if (byggKassa()) { ljud.spela('bygg'); st8('kassa_' + B().kassor); lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], B().kassor), F.gul0); } else saknas(); },
   anstall: (n) => { if (anstall(n)) { ljud.spela('hurra'); st8('anstalld_' + n); lapp(T(['{0} is hired!', '{0} är anställd!'], FOLK[n].namn), F.gul0); } else saknas(); },
   trana: (n) => { if (trana(n)) { ljud.spela('niva'); st8('tranad_' + n); lapp(T(['{0} got faster!', '{0} blev snabbare!'], FOLK[n].namn), F.gul0); } else saknas(); },
@@ -194,7 +198,7 @@ kvittoHandelser({
     if (avdOppen(d)) klarAvd(d); else stang();
     if (byggKvar() > 3600 && !S.erbj.gemsack) { S.erbj.gemsack = true; spara(); setTimeout(() => erbjud('gemsack', T(['The builders need {0}. Gems finish it right away.', 'Byggarna behöver {0}. Med gem blir det klart direkt.'], langTid(byggKvar()))), 500); }
   },
-  byggNu: (gem) => { if (byggNu(gem)) { st8('gem_bygg'); stang(); } else visa('kop', { ersatt: true }); },
+  byggNu: (gem) => { if (byggNu(gem)) { st8('gem_bygg'); stang(); } else visa('kop', { ersatt: true, plats: 'bygget' }); },
   forb: (k) => { if (kopForb(k)) { ljud.spela('bygg'); st8(`forb_${k}_${B().forb[k]}`); lapp(T(['{0} improved!', '{0} förbättrad!'], T(FORB[k].namn)), F.gul0); } else saknas(); },
   bytButik: (i) => { if (bytButik(i)) { tomButik(); R.rensa(); stang(); musikNu(); lapp(T(BUTIKER[i].namn), F.gul0); } },
   nyButik: () => {
@@ -338,7 +342,7 @@ function ritaHud(t) {
   prislapp(4, y + 3 - st, mw, 18, { farg: 'gul' });
   rita(R.ikon('mynt'), 13, y + 6 - st);
   skriv(ms, 27, y + 8 - st, { f: st ? F.blek : F.text });
-  yta('hud_mynt', 2, y + 1, mw + 4, 22, () => visa('kop'));
+  yta('hud_mynt', 2, y + 1, mw + 4, 22, () => visa('kop', { plats: 'mynt' }));
   // nivån: stjärna och mätare
   const nx = 4 + mw + 6, mx = Y.b - 4 - 22 - 4 - 46;
   const nw = Math.max(30, mx - nx - 4);
@@ -351,7 +355,7 @@ function ritaHud(t) {
   prislapp(mx, y + 3, 46, 18, { farg: 'bla' });
   rita(R.ikon('gem'), mx + 8, y + 6);
   skriv(kapa(gs, 18), mx + 22, y + 8, { f: F.text });
-  yta('hud_gem', mx - 2, y + 1, 50, 22, () => visa('kop'));
+  yta('hud_gem', mx - 2, y + 1, 50, 22, () => visa('kop', { plats: 'gem' }));
   tangent('hud_meny', Y.b - 26, y + 3, 22, 18, '', () => visa('meny'), { farg: 'mork', ikon: R.ikon('meny') });
 }
 // mätaren mot nästa avdelning, med stamkunden som vill ha den
@@ -385,7 +389,7 @@ function ritaNav(t, y) {
   const bw = navBredd(), alla = navRader(), tva = navH() > 40;
   NAV.forEach(([id, ik], i) => {
     const x = 4 + i * bw, farg = id === 'kop' ? 'bla' : id === 'bygg' ? 'gul' : 'gradde';
-    const gor = { lager: () => visa('lager'), folk: () => visa('folk'), bygg: () => visa('bygg', { flik: 0 }), mal: () => visa('mal'), kop: () => visa('kop') }[id];
+    const gor = { lager: () => visa('lager'), folk: () => visa('folk'), bygg: () => visa('bygg', { flik: 0 }), mal: () => visa('mal'), kop: () => visa('kop', { plats: 'nav' }) }[id];
     tangent('nav_' + id, x + 1, y + 5, bw - 2, navH() - 8, '', gor, { farg });
     const ic = R.ikon(ik);
     rita(ic, x + Math.floor((bw - ic.width) / 2), y + 7);
@@ -405,7 +409,7 @@ function ritaToast(nu) {
     const w = Math.min(Y.b - 16, 190), x = Math.round((Y.b - w) / 2), yy = bas - 46;
     fyll(x, yy, w, 44, F.kant); fyll(x + 1, yy + 1, w - 2, 42, F.mork2);
     skriv(kapa(tt.s, w - 10), Y.b / 2, yy + 6, { mitt: true, f: tt.f });
-    tangent('lapp_kop', x + 6, yy + 18, w - 12, 20, `${T(KOP[tt.kop].namn)} · ${priceText(tt.kop) || KOP[tt.kop].usd}`, () => { G.toast = null; kop(tt.kop); }, { farg: 'bla', ikon: R.ikon('gem') });
+    tangent('lapp_kop', x + 6, yy + 18, w - 12, 20, `${T(KOP[tt.kop].namn)} · ${priceText(tt.kop) || KOP[tt.kop].usd}`, () => { G.toast = null; kop(tt.kop, 'lapp'); }, { farg: 'bla', ikon: R.ikon('gem') });
     return;
   }
   const rader = bredden(tt.s) + 16 > Y.b - 16 ? 2 : 1, w = Math.min(Y.b - 16, bredden(tt.s) + 16), x = Math.round((Y.b - w) / 2);

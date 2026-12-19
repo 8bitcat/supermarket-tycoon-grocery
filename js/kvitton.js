@@ -170,7 +170,7 @@ const RUTOR = {
         y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(['Till {0}', 'Kassa {0}'], i + 1), text: har ? (kassor ? T(['Open · {0} works here', 'Öppen · {0} jobbar här'], FOLK[kassor].namn) : T(['Built. Hire a cashier to open it.', 'Byggd. Anställ en kassör så öppnar den.'])) : kan ? T(['More tills, shorter queues.', 'Fler kassor, kortare köer.']) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], KASSOR[i].niva),
           id: 'kassa_bygg_' + i, knapp: har ? '✓' : tal(kassaKost(i)), kikon: har ? null : R.ikon('mynt'), av: har || !kan || b.kassor !== i, ocksaAv: !har, gor: () => H.byggKassa() });
       }
-      y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(KOP.extrakassa.namn), text: T(['Scans on its own, in every shop.', 'Scannar själv, i alla butiker.']), id: 'kop_extrakassa', knapp: ager('extrakassa') ? '✓' : H.pris?.('extrakassa') || KOP.extrakassa.usd, av: ager('extrakassa'), farg: 'bla', gor: () => H.kop('extrakassa') });
+      y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(KOP.extrakassa.namn), text: T(['Scans on its own, in every shop.', 'Scannar själv, i alla butiker.']), id: 'kop_extrakassa', knapp: ager('extrakassa') ? '✓' : H.pris?.('extrakassa') || KOP.extrakassa.usd, av: ager('extrakassa'), farg: 'bla', gor: () => H.kop('extrakassa', 'folk') });
       for (const n of FOLK_ORDNING) {
         const f = FOLK[n], har = harFolk(n), nv = folkNiva(n), tk = tranaKost(n);
         const las = b.niva < f.niva ? T(['Level {0}', 'Nivå {0}'], f.niva) : f.kassa != null && f.kassa >= b.kassor ? T(['Needs till {0}', 'Behöver kassa {0}'], f.kassa + 1) : null;
@@ -273,7 +273,7 @@ const RUTOR = {
       k('sprak', r.ix, sprakets(), bredden(sprakets()) > half - 18 ? null : 'sprak', () => visa('sprak', { ersatt: true })); k('guide', r.ix + half + 4, T(['Tutorial', 'Guiden']), 'bok', () => { stang(); H.guide(); }); y += 24;
       k('vanner_m', r.ix, T(['Friends', 'Kompisar']), 'vanner', () => visa('vanner', { ersatt: true })); k('fler', r.ix + half + 4, T(['More games', 'Fler spel']), 'spel', () => visa('fler', { ersatt: true })); y += 24;
       k('betyg', r.ix, T(['Rate the game', 'Betygsätt']), 'stjarna', () => H.betyg()); k('support', r.ix + half + 4, T(['Support', 'Hjälp']), 'hjalp', () => H.lank('support')); y += 24;
-      k('privacy', r.ix, T(['Privacy', 'Integritet']), null, () => H.lank('privacy')); k('kop_m', r.ix + half + 4, T(['Shop', 'Köp']), 'gem', () => visa('kop', { ersatt: true }), 'bla'); y += 24;
+      k('privacy', r.ix, T(['Privacy', 'Integritet']), null, () => H.lank('privacy')); k('kop_m', r.ix + half + 4, T(['Shop', 'Köp']), 'gem', () => visa('kop', { ersatt: true, plats: 'meny' }), 'bla'); y += 24;
       // hela namnet: ett ensamt «Återställ» kan läsas som att spelet nollställs
       k('aterstall_m', r.ix, T(['Restore purchases', 'Återställ köp']), null, () => H.aterstall(), 'gradde', r.iw); y += 24;
       tangent('nollstall', r.ix, y, r.iw, 18, T(['Erase my friend code', 'Radera min kompiskod']), () => H.nollstall(), { farg: 'gradde' }); y += 22;
@@ -358,7 +358,7 @@ const RUTOR = {
       y += textblock(T(['The builders are working. Ready in {0}.', 'Byggarna jobbar. Klart om {0}.'], langTid(kvar)), r.ix, y, r.iw, { f: F.text, lh: 10 }) + 4;
       matare(r.ix, y, r.iw, 8, 1 - kvar / B().bygge.tid, F.gul2, F.papp2); y += 14;
       tangent('bygg_nu', r.ix, y, r.iw, 22, T(['Finish now · {0}', 'Bli klar nu · {0}'], gem), () => H.byggNu(gem), { farg: 'bla', ikon: R.ikon('gem') }); y += 26;
-      if (S.gem < gem) { tangent('bygg_gem', r.ix, y, r.iw, 20, tm('gemsack'), () => H.kop('gemsack'), { farg: 'rod' }); y += 24; }
+      if (S.gem < gem) { tangent('bygg_gem', r.ix, y, r.iw, 20, tm('gemsack'), () => H.kop('gemsack', 'bygget'), { farg: 'rod' }); y += 24; }
       return y - y0;
     });
   },
