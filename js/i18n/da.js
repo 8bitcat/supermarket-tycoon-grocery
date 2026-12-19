@@ -318,4 +318,5 @@ export default {
   "CLOSED": "LUKKET",
   "Closed! Serve the last customers.": "Lukket! Tag betaling fra de sidste.",
   "Collect and fill all shelves · {0}": "Hent og fyld alle hylder · {0}",
+  "Level {0}!": "Niveau {0}!",
 };

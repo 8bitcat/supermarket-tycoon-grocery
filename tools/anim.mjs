@@ -41,6 +41,7 @@ if (VAD === 'avtack') { await pg.waitForFunction(() => !!window.__SIM.avtack, nu
 if (VAD === 'niva') {
   // en kund med fem varor står vid kassan; spelaren scannar tills hon betalt och nivån går upp
   await pg.evaluate(() => { const k = window.__nyKund({ lista: [], n: 1 }); k.korg = [1, 2, 3, 4, 5].map(() => ({ d: 'frukt', p: 6 })); k.lista = []; k.fas = 'ko'; k.kassa = 0; window.__SIM.ko[0].push(k); k.x = window.__L.kassor[0].banaX; k.y = window.__L.kassor[0].betalY; k.vag = []; k.framme = true; });
+  await pg.evaluate(async () => { const m = await import('/js/spar.js'); m.B().xp = m.xpNasta() - 2; });
   for (let i = 0; i < 5; i++) { await tryck('kassa_0'); await pg.waitForTimeout(60); }
   t0 = Date.now();
 }

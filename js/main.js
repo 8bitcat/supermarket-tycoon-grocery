@@ -15,6 +15,7 @@ import { L, planera, ritaButik, ritaPrat } from './scen.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
 import * as R from './ritverk.js';
+import { ritaNivaFest, NIVA_FLYG } from './fest.js';
 import { portratt, utseende } from './folk.js';
 import * as ljud from './ljud.js';
 import { startShop, buy, restore, priceText, butikVisad } from './shop.js';
@@ -49,13 +50,15 @@ const flyttext = (x, y, s, f = F.gul) => G.flyt.push({ x, y, s, f, t: 0 });
 const musikNu = () => ljud.musik(oppnaAvd().length + S.butik);
 
 // ---------- kunderna betalar ----------
-function sattNiva(upp) {
+// a6: ny nivå firas. Stjärnan flyger från kassan där kunden betalade upp till nivåräknaren, och när den är framme
+// kommer konfetti och «Nivå 4!» i stora bokstäver med gemen under (fest.js). Förut kom bara en lapp längst ner.
+function sattNiva(upp, x0 = Y.b / 2, y0 = Y.h / 2) {
   if (!upp) return;
-  ljud.spela('niva'); st8('niva_' + B().niva);
+  st8('niva_' + B().niva);
   S.gem += 2 * upp; spara();
   const d = nastaAvd(), las = d && AVD[d].niva === B().niva;
-  lapp(T(['Level {0}! +{1} gems', 'Nivå {0}! +{1} gem'], B().niva, 2 * upp), F.gul0);
-  if (las) setTimeout(() => lapp(T(['{0} can now be built!', '{0} kan byggas nu!'], T(AVD[d].namn)), F.gul0), 2900);
+  G.fest = { t0: performance.now() / 1000, niva: B().niva, upp, gem: 2 * upp, x0, y0, mx: G.nivaX ?? Y.b / 2, my: Y.ovan + 3, text: T(['Level {0}!', 'Nivå {0}!'], B().niva), framme: false };
+  if (las) setTimeout(() => lapp(T(['{0} can now be built!', '{0} kan byggas nu!'], T(AVD[d].namn)), F.gul0), 1900);
   if (B().niva % 3 === 0) happyMoment('niva', speldagar());
 }
 simHandelser({
@@ -66,7 +69,7 @@ simHandelser({
     ljud.spela('kassa');
     raknaKund(k.korg.length);
     const glad = k.ledsen === 0;
-    sattNiva(geXp(k.korg.length + (glad ? 2 : 0)));
+    sattNiva(geXp(k.korg.length + (glad ? 2 : 0)), kx - 6, ky);
     uppdragSteg('kunder'); uppdragSteg('tjana', summa);
     for (const v of k.korg) uppdragSteg('salj', 1, v.d);
     if (glad && Math.random() < 0.3) k.bubbla = { typ: 'hjarta', t: 0 };
@@ -377,8 +380,11 @@ function ritaHud(t) {
   // nivån: stjärna och mätare
   const nx = 4 + mw + 6, mx = Y.b - 4 - 22 - 4 - 46;
   const nw = Math.max(30, mx - nx - 4);
-  rita(R.ikon('stjarna'), nx, y + 3);
-  skriv(String(B().niva), nx + 15, y + 5, { f: F.gul0 });
+  G.nivaX = nx;
+  // a6: siffran visar den gamla nivån tills stjärnan är framme, och hoppar sedan till och lyser vitt en kort stund
+  const nStuds = t - (G.nivaStuds ?? -9) < 0.25 ? 1 : 0, nVis = G.fest && !G.fest.framme ? G.fest.niva - G.fest.upp : B().niva;
+  rita(R.ikon('stjarna'), nx, y + 3 - nStuds);
+  skriv(String(nVis), nx + 15, y + 5 - nStuds, { f: nStuds ? F.vit : F.gul0 });
   matare(nx, y + 16, nw, 5, B().xp / xpNasta(), F.gul2, F.mork2);
   yta('hud_niva', nx, y + 1, nw, 22, () => visa('mal'));
   // gem
@@ -465,6 +471,11 @@ function ritaAllt(t, nu) {
   ritaNav(t, navY);
   ritaFlygMynt(t);
   ritaKvitto(t);
+  if (G.fest) {
+    const f = G.fest;
+    if (!f.framme && t - f.t0 >= NIVA_FLYG) { f.framme = true; G.nivaStuds = t; ljud.spela('niva'); }
+    if (ritaNivaFest(f, t) === 'slut') G.fest = null;
+  }
   // p2: lappen ritas ovanpå rutorna, så att «Inte tillräckligt med mynt än» och köpet på den syns även när spelaren
   // trycker i Bygg eller Folk (förut låg lappen bakom rutan)
   ritaToast(nu);

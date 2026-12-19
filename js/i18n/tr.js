@@ -318,4 +318,5 @@ export default {
   "CLOSED": "KAPALI",
   "Closed! Serve the last customers.": "Kapandı! Son müşterilerden ödeme al.",
   "Collect and fill all shelves · {0}": "Al ve tüm rafları doldur · {0}",
+  "Level {0}!": "Seviye {0}!",
 };

@@ -318,4 +318,5 @@ export default {
   "CLOSED": "FERMÉ",
   "Closed! Serve the last customers.": "Fermé ! Encaisse les derniers clients.",
   "Collect and fill all shelves · {0}": "Encaisser et tout remplir · {0}",
+  "Level {0}!": "Niveau {0} !",
 };

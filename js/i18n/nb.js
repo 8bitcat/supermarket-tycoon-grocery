@@ -318,4 +318,5 @@ export default {
   "CLOSED": "STENGT",
   "Closed! Serve the last customers.": "Stengt! Ta betalt av de siste.",
   "Collect and fill all shelves · {0}": "Hent og fyll alle hyller · {0}",
+  "Level {0}!": "Nivå {0}!",
 };

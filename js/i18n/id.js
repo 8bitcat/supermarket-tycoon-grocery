@@ -318,4 +318,5 @@ export default {
   "CLOSED": "TUTUP",
   "Closed! Serve the last customers.": "Tutup! Layani pelanggan terakhir.",
   "Collect and fill all shelves · {0}": "Ambil dan isi semua rak · {0}",
+  "Level {0}!": "Level {0}!",
 };
