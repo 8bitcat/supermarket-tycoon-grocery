@@ -3,9 +3,9 @@
 // notiserna, kompisarna och appens livscykel ihop.
 // Skärmen uppifrån: prislapparna (mynt, nivå, gem, meny) · butiken · mätaren mot nästa avdelning · kassatangenterna.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
-import { T, mynt as tal, langTid, valjSprak } from './oversatt.js';
+import { T, mynt as tal, langTid, valjSprak, SPRAK } from './oversatt.js';
 import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
-import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND } from './data.js';
+import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND, HANDELSER, HANDELSE_ORDNING, DAG_SEK } from './data.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
@@ -264,6 +264,32 @@ kvittoHandelser({
     else if (r === 'mynt') saknas();
     else if (r === 'gem') visa('kop', { ersatt: true, plats: 'utseende' });
   },
+  // s6: spelaren valde i händelsen. Kostar valet mynt dras de först; sedan kommer följden och en lapp som säger vad den gav.
+  handelse: (i) => {
+    const d = D.data, v = HANDELSER[d.id]?.val[i]; if (!v) return;
+    const kost = d.kost[i] || 0;
+    if (kost > S.mynt) { saknas(); return; }
+    S.mynt -= kost; stang();
+    const g = v.gor, namn = d.stam >= 0 ? STAM[d.stam].namn : d.avd ? (SPRAK === 'de' ? T(AVD[d.avd].namn) : T(AVD[d.avd].namn).toLowerCase()) : '', mx = Y.b / 2, my = Y.h / 2;
+    st8(`handelse_${d.id}_${i}`);
+    if (g.talamod) for (const k of SIM.kunder) if (k.talamod < 9000) { k.talamod += g.talamod; if (k.bubbla?.typ !== 'arg' && Math.random() < 0.5) k.bubbla = { typ: 'hjarta', t: 0 }; }
+    if (g.gem) { S.gem += g.gem; skickaMynt(mx, my, g.gem, { gem: true, n: g.gem }); }
+    if (g.mynt) { S.mynt += d.mynt; skickaMynt(mx, my, d.mynt); }
+    if (g.kunder) S.skylt = Math.max(S.skylt, Date.now()) + g.kunder * 1000;
+    if (g.fyllAlla) for (const a of oppnaAvd()) if (fyllHylla(a, true) > 0) flygLada(a);
+    if (g.fyllEn && d.avd && fyllHylla(d.avd, true) > 0) flygLada(d.avd);
+    // stamkunden kommer in glad (ett hjärta över huvudet) och gemen flyger från dörren
+    if (g.glad) {
+      S.gem += g.glad;
+      const k = dagOppen() ? nyKund({ stam: d.stam, onska: false }) : null;
+      if (k) { k.pratat = true; k.bubbla = { typ: 'hjarta', t: 0 }; }
+      skickaMynt(k ? k.x : mx, k ? k.y - 26 : my, g.glad, { gem: true, n: g.glad });
+    }
+    spara(true);
+    ljud.spela(g.gem || g.glad || g.mynt ? 'hurra' : g.fyllAlla || g.fyllEn ? 'fyll' : 'gava');
+    const svar = v.svar ? T(v.svar, namn, tal(d.mynt)) : g.glad === 1 ? T(['{0} says thanks! +1 gem', '{0} tackar! +1 gem'], namn) : T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], namn, g.glad);
+    lapp(svar, F.gul0, { d: 3.5 });
+  },
   hamtaStand: () => { const g = hamtaStand(); if (g) { ljud.spela('gava'); st8('stand_kort'); lapp(T(['The stall card is full! +{0} gems', 'Ståndets kort är fullt! +{0} gem'], g), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, g, { gem: true, n: 5 }); } },
   // a7: lådan packas upp i butiken: den landar, skakar, locket flyger av och mynten och gemen flyger till räknarna
   // (fest.js). Mynten och gemen är redan sparade, men räknarna visar dem först när de har flugit fram.
@@ -345,6 +371,30 @@ packaHandelser({
     else lappLeverans(r.g);
   },
 });
+
+// ---------- s6: händelser i butiken ----------
+// Högst en per speldag och butik, aldrig dag 1, under guiden eller när något annat visas. När dagen börjar lottas en
+// tid mellan 10:00 och 16:00 (tre dagar av tio blir utan händelse). Kostnaderna följer butiken och nivån.
+const handelseSkala = () => butikF() * (1 + 0.3 * (B().niva - 1));
+function visaHandelse(id) {
+  const avd = oppnaAvd().filter((a) => fyllKost(a) > 0).sort((a, b) => fyllKost(b) - fyllKost(a))[0] || null;
+  if (!id) { const ok = HANDELSE_ORDNING.filter((h) => h !== S.handelse.senast && (h !== 'rea' || avd)); id = ok[Math.floor(Math.random() * ok.length)]; }
+  const h = HANDELSER[id]; if (!h || (id === 'rea' && !avd)) return false;
+  const f = handelseSkala(), alla = oppnaAvd().reduce((s, a) => s + fyllKost(a), 0);
+  const kost = h.val.map((v) => (v.kost === 'rea' ? Math.ceil(alla / 2) : v.kost ? Math.round(v.kost * f) : 0));
+  const mynt = Math.round((h.val.find((v) => v.gor.mynt)?.gor.mynt || 0) * f);
+  S.handelse.senast = id; S.handelse.vid = -1; spara(true);
+  st8('handelse_' + id); ljud.spela('pip');
+  visa('handelse', { id, stam: h.stam ? Math.floor(Math.random() * STAM.length) : -1, avd: id === 'rea' ? avd : null, kost, mynt });
+  return true;
+}
+function kollaHandelse() {
+  if (guideAktiv() || S.guide > 0 || oppen() || packaAktiv() || G.lada || G.fest || !dagOppen() || B().dag.n < 2) return;
+  const nyckel = `${S.butik}:${B().dag.n}`;
+  if (S.handelse.dag !== nyckel) { S.handelse.dag = nyckel; S.handelse.vid = Math.random() < 0.7 ? 10 + Math.random() * 6 : -1; spara(); }
+  const tim = 8 + (SIM.tid / DAG_SEK) * 12;
+  if (S.handelse.vid >= 0 && tim >= S.handelse.vid && tim < 17) visaHandelse();
+}
 
 // ---------- kompisar och topplistan ----------
 let sistRapport = 0;
@@ -577,7 +627,7 @@ if (nySpelare) st8('ny_spelare');
   if (!guideAktiv() && gavaKlar() && !nySpelare) visa('gava');
   if (!guideAktiv()) setTimeout(erbjudanden, 500);
 }
-window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = ytaMed; window.__guide = () => guideSteg(); window.__nyKund = nyKund;
+window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = ytaMed; window.__guide = () => guideSteg(); window.__nyKund = nyKund; window.__handelse = visaHandelse;
 
 // ---------- bildrutan ----------
 let forra = performance.now(), sekund = 0;
@@ -590,6 +640,7 @@ function bildruta(nu) {
   if (sekund >= 1) {
     sekund = 0;
     const d = byggKoll(); if (d) klarAvd(d);
+    kollaHandelse();
     if (B().dag.tid !== undefined) B().dag.tid = SIM.tid;
   }
   ritaAllt(t, nu);

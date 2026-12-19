@@ -15,7 +15,7 @@ function ny() {
     vecka: { v: '', kunder: 0 }, kunderTot: 0, saltTot: 0, ljud: { musik: 0.7, ljud: 1 }, sett: {}, erbj: {},
     ab: Math.random() < 0.5 ? 'a' : 'b', nick: '', borta: 0, skylt: 0, guide: 0, stamSett: {},
     stand: { v: '', dagar: [], dag: '', n: 0, hamtad: false }, standKort: 0,
-    utse: { val: {}, ager: [] },
+    utse: { val: {}, ager: [] }, handelse: { dag: '', vid: -1, senast: '' },
   };
 }
 let last = null;

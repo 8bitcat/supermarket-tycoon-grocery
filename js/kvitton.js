@@ -4,7 +4,7 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER } from './data.js';
 import { S, B, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
   utseNu, utseAger, utseKost } from './spar.js';
@@ -377,6 +377,29 @@ const RUTOR = {
       const mal = nastaMal();
       if (mal) { streck(r.ix, y - 2, r.iw); y += 3; y += textblock(mal, r.ix, y, r.iw, { f: F.rod2, lh: 10, mitt: true }) + 4; }
       tangent('ny_dag', r.ix, y, r.iw, 22, T(['Open day {0}', 'Öppna dag {0}'], d.n + 1), () => stang(), { farg: 'gron' }); y += 26;
+      return y - y0;
+    });
+  },
+  // s6: en händelse i butiken med två val. Inget kryss och ingen dimma som stänger: spelaren väljer ett av valen,
+  // och minst ett av dem är alltid gratis. Varje val har en rad under knappen som säger vad det ger.
+  handelse(t) {
+    const d = D.data, h = HANDELSER[d.id];
+    const r = ram(T(h.titel), t, { dimma: false, stang: false });
+    rullande(r, t, (y) => {
+      const y0 = y;
+      let bild, namn;
+      if (d.stam >= 0) { const st = STAM[d.stam]; bild = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps })); namn = st.namn; }
+      else { bild = R.ikon(h.ikon); namn = d.avd ? (SPRAK === 'de' ? T(AVD[d.avd].namn) : T(AVD[d.avd].namn).toLowerCase()) : ''; } // tyska substantiv behåller stor bokstav
+      rita(bild, r.ix + 1, y + 1);
+      const tx = r.ix + bild.width + 7, th = textblock(T(h.text, namn), tx, y + 1, r.iw - (tx - r.ix), { f: F.text, lh: 10 });
+      y += Math.max(bild.height + 2, th) + 5;
+      streck(r.ix, y, r.iw); y += 6;
+      h.val.forEach((v, i) => {
+        const kost = d.kost[i] || 0, s = T(v.knapp, namn), text = kost ? `${s} · ${tal(kost)}` : s;
+        tangent('handelse_' + i, r.ix, y, r.iw, 20, kapa(text, r.iw - (kost ? 26 : 10)), () => H.handelse(i), { farg: i ? 'gul' : 'gron', ikon: kost ? R.ikon('mynt') : null, av: kost > S.mynt });
+        y += 22;
+        y += textblock(T(v.foljd, namn, tal(d.mynt)), r.ix + 2, y, r.iw - 4, { f: kost > S.mynt ? F.rod2 : F.text2, lh: 10 }) + 7;
+      });
       return y - y0;
     });
   },

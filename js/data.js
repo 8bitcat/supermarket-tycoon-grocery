@@ -169,6 +169,40 @@ export const UTSEENDE = {
 };
 export const UTSEENDE_DELAR = [['golv', ['Floor', 'Golv']], ['vagg', ['Walls', 'Väggar']], ['kassa', ['Tills', 'Kassor']], ['skylt', ['Campaign sign', 'Kampanjskylten']]];
 
+// ---------- s6: händelser i butiken (högst en per speldag, aldrig första dagen eller under guiden) ----------
+// Varje händelse har två val. {0} i texterna är stamkunden (eller avdelningen för rean). kost = mynt × butikens f ×
+// (1 + 0,3 per nivå över 1), 'rea' = halva priset för att fylla alla hyllor. Minst ett val i varje händelse är gratis.
+// gor: talamod (sekunder för alla kunder i butiken), gem, mynt (samma skala som kost), kunder (sekunder med dubbelt så
+// många kunder), fyllAlla, fyllEn, glad (stamkunden kommer in glad och ger gem)
+export const HANDELSER = {
+  spill: { titel: ['Spilt milk!', 'Spilld mjölk!'], stam: true, text: ['{0} knocked over a carton of milk in the aisle. Customers are slipping around!', '{0} har vält ett mjölkpaket i gången. Kunderna halkar omkring!'],
+    val: [
+      { knapp: ['Mop it up', 'Torka upp'], foljd: ['Free. Customers in the shop get 15 s more patience.', 'Gratis. Kunderna i butiken får 15 s mer tålamod.'], gor: { talamod: 15 }, svar: ['Sparkling clean! The customers are happy to wait.', 'Skinande rent! Kunderna väntar gärna.'] },
+      { knapp: ['Call the cleaners', 'Ring städfirman'], kost: 60, foljd: ['They clean under the shelves too: +1 gem.', 'De städar under hyllorna också: +1 gem.'], gor: { gem: 1 }, svar: ['The cleaners found a gem under a shelf! +1 gem', 'Städfirman hittade en gem under en hylla! +1 gem'] },
+    ] },
+  rea: { titel: ['Supplier sale!', 'Rea hos leverantören!'], ikon: 'rea', text: ['The supplier has too much stock and sells it at half price today.', 'Leverantören har för mycket på lager och säljer till halva priset i dag.'],
+    val: [
+      { knapp: ['Buy the whole lot', 'Köp hela partiet'], kost: 'rea', foljd: ['Every shelf is filled at half price.', 'Alla hyllor fylls till halva priset.'], gor: { fyllAlla: true }, svar: ['Every shelf is full!', 'Alla hyllor är fulla!'] },
+      { knapp: ['Just a free sample', 'Bara ett gratisprov'], foljd: ['The {0} shelf is filled for free.', 'Hyllan med {0} fylls gratis.'], gor: { fyllEn: true }, svar: ['The {0} shelf is full!', 'Hyllan med {0} är full!'] },
+    ] },
+  planbok: { titel: ['A forgotten wallet', 'En glömd plånbok'], stam: true, text: ['{0} left a wallet at the till and is already out on the street.', '{0} glömde plånboken vid kassan och är redan ute på gatan.'],
+    val: [
+      { knapp: ['Run after {0}', 'Spring efter {0}'], foljd: ['{0} will be overjoyed: +1 gem.', '{0} blir överlycklig: +1 gem.'], gor: { glad: 1 } },
+      { knapp: ['Keep it safe', 'Lägg den i hittegodset'], foljd: ['{0} comes back for it and buys extra: +{1} coins.', '{0} hämtar den sedan och handlar extra: +{1} mynt.'], gor: { mynt: 200 }, svar: ['{0} came back and bought extra: +{1} coins', '{0} kom tillbaka och handlade extra: +{1} mynt'] },
+    ] },
+  tidning: { titel: ['The local paper', 'Lokaltidningen'], ikon: 'tidning', text: ['The Plumbrook Post wants to write about your shop.', 'Plumbrook-Posten vill skriva om din butik.'],
+    val: [
+      { knapp: ['Pose for a photo', 'Ställ upp på bild'], foljd: ['Free. Twice the customers for 1 minute.', 'Gratis. Dubbelt så många kunder i 1 minut.'], gor: { kunder: 60 }, svar: ['You are in the paper! Twice the customers for 1 minute.', 'Du är med i tidningen! Dubbelt så många kunder i 1 minut.'] },
+      { knapp: ['Buy an ad', 'Köp en annons'], kost: 150, foljd: ['Twice the customers for 3 minutes.', 'Dubbelt så många kunder i 3 minuter.'], gor: { kunder: 180 }, svar: ['The ad is out! Twice the customers for 3 minutes.', 'Annonsen är ute! Dubbelt så många kunder i 3 minuter.'] },
+    ] },
+  fodelsedag: { titel: ['A birthday!', 'Födelsedag!'], stam: true, text: ['It is {0}\'s birthday today!', 'Det är {0}s födelsedag i dag!'],
+    val: [
+      { knapp: ['Give a cake', 'Ge en tårta'], kost: 100, foljd: ['{0} will be overjoyed: +2 gems.', '{0} blir överlycklig: +2 gem.'], gor: { glad: 2 } },
+      { knapp: ['Sing for {0}', 'Sjung för {0}'], foljd: ['Free. Customers in the shop get 10 s more patience.', 'Gratis. Kunderna i butiken får 10 s mer tålamod.'], gor: { talamod: 10 }, svar: ['Everyone sang along! The customers are happy to wait.', 'Alla sjöng med! Kunderna väntar gärna.'] },
+    ] },
+};
+export const HANDELSE_ORDNING = ['spill', 'rea', 'planbok', 'tidning', 'fodelsedag'];
+
 // ---------- köpen i App Store (id: io.eightbitcat.supermarkettycoongrocery.<nyckel>) ----------
 export const KOP = {
   startkorg: { namn: ['Starter Basket', 'Startkorgen'], text: ['5,000 coins, 30 gems and the Golden Cart: every customer buys one more item.', '5 000 mynt, 30 gem och guldkundvagnen: varje kund köper en vara till.'], usd: '$1.99' },
