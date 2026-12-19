@@ -53,10 +53,10 @@ export function ritaGuide(t) {
     const hy = Math.round(Math.abs(Math.sin(t * 5)) * 4), hand = karta('hand', HAND);
     rita(hand, m.x + Math.round(m.w / 2) - 4, m.y + m.h - 4 + hy);
   }
-  // lappen med texten ovanför eller under målet
-  const w = Math.min(Y.b - 16, 200), rader = radbryt(T(s.text), w - 30), h = rader.length * 10 + 10;
-  let ly = m ? (m.y > Y.h / 2 ? m.y - h - 12 : m.y + m.h + 18) : Y.h / 2 - h / 2;
-  ly = Math.max(Y.ovan + 26, Math.min(Y.h - Y.nedan - h - 6, ly));
+  // lappen med texten ovanför eller under målet, och «Hoppa över» direkt under lappen (inte uppe på gem och menyn)
+  const w = Math.min(Y.b - 16, 200), rader = radbryt(T(s.text), w - 30), h = rader.length * 10 + 10, blockH = h + 4 + HOPPA_H;
+  let ly = m ? (m.y > Y.h / 2 ? m.y - blockH - 12 : m.y + m.h + 18) : Y.h / 2 - blockH / 2;
+  ly = Math.max(Y.ovan + 26, Math.min(Y.h - Y.nedan - blockH - 6, ly));
   const lx = Math.round((Y.b - w) / 2);
   fyll(lx + 2, ly + 2, w, h, 'rgba(20,10,8,0.5)'); fyll(lx, ly, w, h, F.blek);
   for (let i = 0; i < w; i += 4) { fyll(lx + i, ly - 1, 2, 1, F.blek); fyll(lx + i + 2, ly + h, 2, 1, F.blek); }
@@ -65,5 +65,7 @@ export function ritaGuide(t) {
   // bara målet går att trycka på, och «Hoppa över»
   const lista = mal ? [mal] : [];
   endast(lista, null);
-  tangent('guide_hoppa', Y.b - 66, Y.ovan + 2, 62, 16, T(['Skip', 'Hoppa över']), () => hoppaOver(), { farg: 'gradde' });
+  const hs = T(['Skip', 'Hoppa över']), hw = Math.max(62, bredden(hs) + 16);
+  tangent('guide_hoppa', lx + w - hw, ly + h + 4, hw, HOPPA_H, hs, () => hoppaOver(), { farg: 'gradde' });
 }
+const HOPPA_H = 20;
