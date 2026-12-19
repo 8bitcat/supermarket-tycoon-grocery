@@ -1,37 +1,71 @@
-# Supermarket Tycoon: Grocery – överlämning
+# Supermarket Tycoon: Grocery – överlämning (stängd 2026-12-20)
 
-**Läge 2026-12-19 kväll:** 1.0 bygge 3 är INSKICKAD till App Review (inskick c5d67112, AFTER_APPROVAL, alla 7 köp med),
-app 6849538850, `io.eightbitcat.supermarkettycoongrocery`. Carl är INSTALLED i TestFlight.
-Rapporten: https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-grocery/. Carl valde alla 40 förslag; 24 är byggda
-(u1–u13, m1, m5, m7, m8, a1, a3, a4, a8, p1–p3). **Kvar som självuppdatering efter godkännandet, i Carls ordning:**
-m9, m15, a2, a5, a6, a7, s1–s8, p4, p5 (p5 = nytt köp i ASC). Markera varje del med
-`node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport supermarket-tycoon-grocery --klar <id>`.
-Bygga iOS: `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery <version>`
-(appens EGET bygg.sh, inte mobilfabrikens).
-**Självuppdateringarna (39 av 40) är BYGGDA på main men inte släppta.** Den inskickade koden är taggen `v1.0-bygge3`.
-När Apple har godkänt 1.0, i den här ordningen:
-1. Driftsätt servern (s7 Veckans topp behöver den): `bash tools/server-deploy.sh` och sedan `node server/test.mjs` (alla rader OK).
-2. Släpp självuppdateringen: `node tools/slapp.mjs 1.1.0 "<nytt>"`. Nytt: kvällen och stängningen, animationer, Veckans stånd,
-   önskningar, rusningen, julpynt (1–26 dec), utseende, packa leveransen, händelser och veckans topp.
-3. Kolla att version.json på Pages har den nya versionen, och skicka klart.mjs (typ slappt).
-Kvar: p5 är nu ett VINTERPAKET (BESLUT.md 20 dec), i nästa appversion som inAppPurchaseVersion med rekommenderat pris från spelets butik.
-Provskript för varje del: tools/{ko,kvall,borta,anim,stand,onskan,rusning,jul,vagg,utseende,packa,handelse,veckotopp,kopprov}.mjs.
-I december: lägg `?jul=0` på storebilder om App Store-bilderna inte ska visa pyntet.
+## Läget nu
+- **1.0 bygge 3 är INSKICKAD till App Review.** Inskick `c5d67112`, AFTER_APPROVAL, alla 7 köp med i samma inskick.
+  App 6849538850, `io.eightbitcat.supermarkettycoongrocery`. Den inskickade koden har git-taggen `v1.0-bygge3` (pushad).
+- **TestFlight:** bygge 3 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED.
+- **Inget arbete pågår.** Inga bakgrundsskal, inga köjobb och inga väntloopar. Byggjobben job-000317 och job-000323 är klara.
+- **Rapporten:** https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-grocery/. Carl valde alla 40 förslag, och
+  tornets framsteg står på 39/40.
+  - 24 delar ligger i 1.0: u1–u13, m1, m5, m7, m8, a1, a3, a4, a8 och p1–p3.
+  - 15 delar är byggda, provade och pushade på main, men INTE släppta: m9, a2, m15, a5, a6, a7, p4, s1–s8.
+    version.json är orörd, så appen under granskning påverkas inte.
+  - Kvar: p5. Det blir ett vinterpaket i stället för julpaket, se BESLUT.md 20 dec.
+
+## Väntar på
+**Apples granskning av 1.0.** Tornet väcker sessionen när läget ändras.
+
+## Nästa steg när du väcks
+**Om 1.0 är GODKÄND,** gör stegen i den här ordningen:
+1. **Driftsätt servern.** s7 Veckans topp behöver de nya veckofälten. Ändringen är bakåtkompatibel.
+   - Kör `bash tools/server-deploy.sh`.
+   - Kör sedan `node server/test.mjs`. Alla rader ska stå OK, även de 7 nya för veckotoppen.
+2. **Släpp självuppdateringen.** Kör `node tools/slapp.mjs 1.1.0 "<nytt>"`.
+   - Nytt: kvällsljus och stängning kl. 20, animationer (avtäckning, ny nivå, leveranslådan), Veckans stånd, önskningar,
+     rusningen kl. 17, julpynt 1–26 dec, butikens utseende, packa upp leveransen, händelser i butiken och veckans topp med pokal.
+   - Skriv texten på engelska och svenska, som tidigare slapp.
+3. **Kolla och meddela.**
+   - Kolla att https://8bitcat.github.io/supermarket-tycoon-grocery/version.json visar 1.1.0.
+   - Skicka `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Supermarket Tycoon: Grocery' --typ slappt --text '…'`.
+   - Säg till App Store-läget.
+4. **Bygg p5, vinterpaketet.**
+   - Innehåll: snö-utseende för butiken (s4-systemet), 2 000 mynt och 40 gem. Säljs januari–februari.
+   - Lägg köpet i `app/tools/asc-iap.mjs` med det rekommenderade priset från spelets butik, och i `js/shop.js` + `js/data.js`.
+   - Gör en ny appversion (1.1) och ett nytt bygge.
+   - Skicka köpet som inAppPurchaseVersion i samma inskick, med `asc-app.mjs skicka`.
+   - Markera `framsteg.mjs --rapport supermarket-tycoon-grocery --klar p5`.
+
+**Om 1.0 är AVSLAGEN:**
+- Läs mejlet och rätta i koden från taggen `v1.0-bygge3`. main innehåller självuppdateringarna, så välj medvetet vilken gren
+  som byggs.
+- Följ D:\GamesProjects\APPLE-FEL.md. Ett 4.3-avslag skickas inte in igen förrän Carl har sett en plan.
+
+## Öppna frågor
+- AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja. Filer i `audio/sfx/<namn>.m4a` tar då över syntljuden, och
+  404-raderna i proven gäller just de valfria filerna.
+
+## Bevis
+- **Beslut:** BESLUT.md, med en rad per del under «19 dec – rapportvalen», «Självuppdatering 1–3», «inskick» och «20 dec».
+- **Byggloggar:** `shots/bygg2.log` och `shots/bygg3.log`.
+- **Skärmbilder och uppladdning:** `shots/storebilder.log` och `shots/bilder-upp.log`, med 45 bilduppsättningar som alla är COMPLETE.
+- **Likhetskollen:** `shots/likhet.txt`, högst 8 %.
+- **Provskript per del:** tools/{spela,utan-nat,ko,kvall,borta,anim,stand,onskan,rusning,jul,vagg,utseende,packa,handelse,veckotopp,kopprov}.mjs.
 
 ## Var saker ligger
-- Spelet: `index.html` + `js/` (ES-moduler, ritat i kod med `js/kit.js`, Drömgården-stilen).
-  - `main.js` limmet · `butik.js` simuleringen (kunder, köer, personal) · `scen.js` + `plan.js` butiksbilden
-  - `kvitton.js` alla rutor (kvittopapper) · `guide.js` guiden · `yta.js` skärm, tangenter och tryckytor
-  - `spar.js` sparfilen (`grocery.spar`) · `data.js` siffrorna · `ritverk.js` + `folk.js` grafiken · `ljud.js` syntljud
-  - `typsnitt.js` kvittotypsnittet (genereras av `tools/gen/typsnitt.mjs`) · `oversatt.js` + `js/i18n/` 15 språk
-- Prov: `node tools/spela.mjs [bredd höjd språk]` (spelar guiden, skärmbilder i `shots/`), `node tools/utan-nat.mjs`.
-- Språk: `node tools/i18n.mjs ut` → översätt → `node tools/i18n.mjs koll`.
-- Butiksbilder: `node tools/storebilder.mjs alla` och `… iap`. Ikon: `node tools/ikon.mjs` (ritad i `tools/ikon.html`).
-- App Store: `app/appstore-en.md`, `app/appstore.md`, `tools/i18n/butik-*.json`; verktygen i `app/tools/`.
-- Bygge: kön i `_lock/BYGGKO.md` (jobb.mjs), `ios-linux/bygg.sh grocery <version>`.
-- Server: `server/` → grocery.8bitcat.io (`bash tools/server-deploy.sh`, test `node server/test.mjs`).
-- Självuppdatering: `node tools/slapp.mjs <version> "<nytt>"` (GitHub Pages 8bitcat/supermarket-tycoon-grocery).
-
-## Nästa
-- AI-ljud (Stable Audio/ACE-Step) när Carl säger ja: filer i `audio/sfx/<namn>.m4a` tar över syntljuden.
-- Följ App Review och tornets statistik (STATS_APP `grocery`).
+- **Spelet:** `index.html` + `js/`, ES-moduler ritade i kod med `js/kit.js` i Drömgården-stilen.
+  - `main.js`: limmet. `butik.js`: simuleringen (kunder, köer, personal). `scen.js` + `plan.js`: butiksbilden. `fest.js`: animationerna.
+  - `kvitton.js`: alla rutor (kvittopapper). `guide.js`: guiden. `yta.js`: skärm, tangenter och tryckytor.
+  - `spar.js`: sparfilen (`grocery.spar`). `data.js`: siffrorna. `ritverk.js` + `folk.js`: grafiken. `ljud.js`: syntljud.
+  - `typsnitt.js`: kvittotypsnittet, genereras av `tools/gen/typsnitt.mjs`. `oversatt.js` + `js/i18n/`: 15 språk.
+- **Språk:** `node tools/i18n.mjs ut`, översätt, sedan `node tools/i18n.mjs koll`.
+- **Butiksbilder:** `node tools/storebilder.mjs alla` och `… iap`. I december lägger du till `?jul=0` om pyntet inte ska synas.
+- **Ikon:** `node tools/ikon.mjs`, ritad i `tools/ikon.html`.
+- **App Store:**
+  - Texterna: `app/appstore-en.md`, `app/appstore.md` och `tools/i18n/butik-*.json`.
+  - Verktygen ligger i `app/tools/` (asc-app, asc-iap, asc-testflight, apple-privacy).
+- **iOS-bygge:** använd appens EGET skript, inte mobilfabrikens.
+  `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery <version>`
+  Lägg först upp jobbet med `jobb.mjs ny --ko bygg …`.
+- **Server:** `server/` ger grocery.8bitcat.io. Driftsätt med `bash tools/server-deploy.sh`, testa med `node server/test.mjs`.
+- **Självuppdatering:** `node tools/slapp.mjs <version> "<nytt>"`, via GitHub Pages 8bitcat/supermarket-tycoon-grocery.
+- **Pusha:** `bash tools/push.sh [argument]`, som använder 8bitcat-kontots token utan att byta gh-konto.
