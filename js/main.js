@@ -149,11 +149,20 @@ const scenH = {
 const START_H = 72;
 const startKvar = () => (S.erbj.start ? Math.max(0, S.erbj.start + START_H * 3600e3 - Date.now()) : 0);
 function erbjud(k, skal, o = {}) { if (ager(k)) return; st8('erbjudande_visat'); st8('erbj_' + k); visa('erbj', { k, skal, ...o }); }
+// p3: när «Medan du var borta» stängs visas Startkorgen igen om erbjudandet gäller och den inte har visats i dag
+// (spelaren som kommer tillbaka har ofta mynt att spendera, och tiden kvar står i rutan). Står en annan ruta på tur
+// (dagens leverans, välkommen tillbaka) ställer sig erbjudandet i kön efter den.
+function startkorgIgen() {
+  if (guideAktiv() || ager('startkorg') || !startKvar() || !S.erbj.startSedd || S.erbj.startDag === idag()) return false;
+  S.erbj.startDag = idag(); spara();
+  erbjud('startkorg', T(['A one-time offer for new shopkeepers!', 'Ett engångserbjudande för nya butiksägare!']), { kvar: startKvar });
+  return true;
+}
 function erbjudanden() {
   if (oppen() || guideAktiv()) return;
   const sess = S.ab === 'b' ? 2 : 3;
   if (!ager('startkorg') && !S.erbj.start && avdOppen('brod') && S.sessioner >= sess) { S.erbj.start = Date.now(); spara(); }
-  if (startKvar() && !S.erbj.startSedd && !ager('startkorg')) { S.erbj.startSedd = true; spara(); erbjud('startkorg', T(['A one-time offer for new shopkeepers!', 'Ett engångserbjudande för nya butiksägare!']), { kvar: startKvar }); return; }
+  if (startKvar() && !S.erbj.startSedd && !ager('startkorg')) { S.erbj.startSedd = true; S.erbj.startDag = idag(); spara(); erbjud('startkorg', T(['A one-time offer for new shopkeepers!', 'Ett engångserbjudande för nya butiksägare!']), { kvar: startKvar }); return; }
   if (nastaAvd() === 'kaffe' && B().niva >= 11 && !ager('chef') && !S.erbj.chef) { S.erbj.chef = true; spara(); erbjud('chef', T(['Bertil dreams of a coffee bar. The Store Manager Pack opens it right away.', 'Bertil drömmer om en kaffebar. Butikschefspaketet öppnar den direkt.'])); }
 }
 
@@ -188,7 +197,10 @@ kvittoHandelser({
     if (namn === 'fler') hamtaFler();
     if (namn === 'bygg' && guideSteg() === 'brod' || namn === 'bygg' && guideSteg() === 'bygg') { const k = avdKost('brod'); if (S.mynt < k) { S.mynt = k; spara(); } }
   },
-  stangd: (namn) => { if (['kop', 'bygg', 'folk', 'mal', 'lager'].includes(namn)) setTimeout(erbjudanden, 60); },
+  stangd: (namn) => {
+    if (namn === 'borta') { setTimeout(() => { if (!startkorgIgen()) erbjudanden(); }, 250); return; }
+    if (['kop', 'bygg', 'folk', 'mal', 'lager'].includes(namn)) setTimeout(erbjudanden, 60);
+  },
   fyll: (d) => fyllPa(d, 'lager'),
   fyllAlla: () => { let n = 0; for (const d of oppnaAvd()) if (fyllKost(d) > 0 && fyllPa(d, 'lager')) n++; if (!n) saknas('hylla'); },
   snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },

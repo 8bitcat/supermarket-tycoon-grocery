@@ -55,6 +55,21 @@ async function tryck(id) {
 }
 const stang = () => pg.evaluate(() => { for (let i = 0; i < 4; i++) window.__stang(); });
 await vanta(800);
+// node tools/kopprov.mjs borta: Startkorgen när «Medan du var borta» stängs (p3), högst en gång per dag, och Köp-rutan
+if (process.argv[2] === 'borta') {
+  await pg.evaluate(() => { const S = window.__S; S.erbj.start = Date.now() - 10 * 3600e3; S.erbj.startSedd = true; S.erbj.startDag = '2000-01-01'; });
+  const tillbaka = async () => { await pg.evaluate(() => { window.__S.borta = Date.now() - 2 * 3600e3; document.dispatchEvent(new Event('visibilitychange')); }); await vanta(1200); };
+  const ruta = () => pg.evaluate(() => (window.__D.namn ? window.__D.namn + (window.__D.data?.k ? ':' + window.__D.data.k : '') : null));
+  await tillbaka(); console.log('tillbaka 1:', await ruta());
+  await pg.evaluate(() => window.__stang()); await vanta(900); console.log('efter borta 1:', await ruta()); await pg.screenshot({ path: 'shots/p3-erbj.png' });
+  await stang(); await vanta(600);
+  await tillbaka(); console.log('tillbaka 2:', await ruta());
+  await pg.evaluate(() => window.__stang()); await vanta(900); console.log('efter borta 2 (samma dag):', await ruta());
+  await stang(); await vanta(600);
+  await tryck('nav_kop'); await vanta(1200); await pg.screenshot({ path: 'shots/p3-kop.png' });
+  console.log(fel.join('\n') || 'inga fel');
+  await br.close(); srv.close(); process.exit(0);
+}
 // node tools/kopprov.mjs lapp: lappen när mynten inte räcker (p2) — Gemfickan för hyllan, Startkorgen för bygge och personal
 if (process.argv[2] === 'lapp') {
   await pg.evaluate(() => { const S = window.__S; S.mynt = 0; S.erbj.start = Date.now() - 3600e3; S.erbj.startSedd = true; });
