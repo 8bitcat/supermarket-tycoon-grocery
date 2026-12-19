@@ -6,7 +6,7 @@ import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, STAM, FOLK, KAMPANJ_F } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
-import { SIM, dagOppen, kundVidKassa } from './butik.js';
+import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX } from './butik.js';
 import * as R from './ritverk.js';
 import { figur, korg, utseende } from './folk.js';
 
@@ -148,9 +148,9 @@ function ritaLast(d, p, t, H) {
 function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
   markskugga(k.x + k.w / 2, k.y + k.h - 1, 8);
   rita(R.kassaBana(oppen, sjalv), k.x, k.y);
-  const kund = kundVidKassa(i);
-  // kassans nummer, utom när «Tryck!» sitter på samma plats
-  if (!kund || vem || sjalv) skriv(String(i + 1), k.x + 12, k.y - 8, { mitt: true, f: F.blek, sk: F.kant });
+  const kund = kundVidKassa(i), iKo = SIM.ko[i].length;
+  // kassans nummer, utom när «Tryck!» eller antalet i kö sitter på samma plats
+  if ((!kund || vem || sjalv) && iKo < 2) skriv(String(i + 1), k.x + 12, k.y - 8, { mitt: true, f: F.blek, sk: F.kant });
   if (!oppen) { rita(R.stangtSkylt(), k.x + 3, k.y + 4); }
   let lys = null;
   if (kund) {
@@ -168,6 +168,15 @@ function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
       lys = { x: lx, y: ly, w, h: 13 };
     }
   }
+  // m8 + a1: antalet i kö (alla vid kassan, som mätaren säger) på en liten lapp över kassan; röd när kön är full och
+  // nästa kund går direkt. Lappen sitter på kassans överkant, under «Tryck!» och vid sidan av kön, så den täcker ingen.
+  if (iKo >= 2) {
+    const s = String(iKo), ik = R.karta('kogubbe', ['.k.', 'kkk', 'k.k']), w = bredden(s) + ik.width + 6, full = iKo >= KO_MAX;
+    const kx = k.x + 6, ky = k.y - 4;
+    fyll(kx, ky, w, 11, F.kant); fyll(kx + 1, ky + 1, w - 2, 9, full ? F.rod : F.papp); fyll(kx + 1, ky + 1, w - 2, 1, full ? F.rod0 : F.blek);
+    rita(ik, kx + 2, ky + 2);
+    skriv(s, kx + ik.width + 3, ky + 2, { f: full ? F.blek : F.text });
+  }
   // tryckytan täcker banan (där kunden står), disken och lappen ovanför; kassorna står 32 isär och ytorna är 30 + 2 i marginal
   yta('kassa_' + i, k.x - 12, k.y - 20, KASSA_YTA, k.h + 24, () => H.kassa(i), { ljud: null, marg: 1, lys });
 }
@@ -180,6 +189,11 @@ function ritaKund(k, t) {
   if (k.korg.length && k.rikt !== 1) rita(korg(k.korg.length), x + (k.rikt === 2 ? 3 : k.rikt === 3 ? 5 : 10), y + (k.u.barn ? 15 : 13));
   if (k.stam >= 0) rita(R.karta('stamstj', ['..y..', '.yYy.', 'yyyyy', '.y.y.']), x + 5, y + (k.u.barn ? 0 : -5));
   if (k.bubbla) bubbla(k, x + 8, y, t);
+  // m8: svettdroppar när tålamodet nästan är slut, så att man ser vem som är på väg att gå
+  if (kundTrott(k)) {
+    const dr = R.karta('svett', ['.U.', 'UUa', 'aaz']), hy = y + (k.u.barn ? 7 : 2), f = (t * 2.5 + (k.id % 3) * 0.3) % 1;
+    rita(dr, x - 2, hy + Math.round(f * 4)); if (f < 0.6) rita(dr, x + 13, hy + 3 + Math.round(f * 4));
+  }
 }
 const BUBBLA = { tom: ['..rrr..', '..rrr..', '..rrr..', '...r...', '.......', '...r...'], fy: ['.g...g.', '..g.g..', '.......', '.ggggg.', 'g.....g'], arg: ['r.r.r.r', '.rrrrr.', 'rr.r.rr', '.rrrrr.', 'r.r.r.r'], hjarta: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] };
 function bubbla(k, x, y, t) {

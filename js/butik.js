@@ -4,6 +4,7 @@
 import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK } from './data.js';
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid } from './spar.js';
 import { L, vagMellan } from './plan.js';
+import { HYLLA_H } from './ritverk.js';
 import { utseende } from './folk.js';
 
 export const SIM = {
@@ -59,12 +60,40 @@ function nastaMal(k) {
   const kassor = oppnaKassor();
   let bast = -1;
   for (const i of kassor) if (bast < 0 || SIM.ko[i].length < SIM.ko[bast].length) bast = i;
-  if (bast < 0 || SIM.ko[bast].length >= 5) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); return; }
+  if (bast < 0 || SIM.ko[bast].length >= KO_MAX) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); return; }
   k.kassa = bast; SIM.ko[bast].push(k); k.fas = 'ko';
   const p = koPlats(bast, SIM.ko[bast].length - 1), topp = L.kassaY - 46;
   k.vag = k.y < topp ? [...vagMellan(k, { x: p.x, y: topp }), p] : [{ x: p.x, y: Math.min(k.y, topp) }, p];
 }
-const koPlats = (i, n) => (n === 0 ? { x: L.kassor[i].banaX, y: L.kassor[i].betalY } : { x: L.kassor[i].banaX, y: L.kassor[i].koY - (n - 1) * 9 });
+// m8 + a1: kön står i en rad snett uppåt höger från kassan, ett steg (12 bildpunkter) mellan var och en, så att
+// huvud och axlar syns på alla (figuren är 25 hög), och köerna för kassorna bredvid (32 isär) går parallellt och möts
+// aldrig. Står en hylla ovanför kön (nedersta raden på låga telefoner) krymper steget så att hela kön står framför
+// hyllan; annars börjar kön 5 bildpunkter högre, så att «Tryck!» inte täcker ansiktet på den som står näst på tur.
+export const KO_MAX = 5;
+const KO_DY = 12, KO_DX = 3;
+const koStegMinne = { nyckel: '', steg: [] };
+function koSteg(i) {
+  const nyckel = `${L.w}:${L.h}:${L.top}`;
+  if (koStegMinne.nyckel !== nyckel) {
+    koStegMinne.nyckel = nyckel;
+    koStegMinne.steg = L.kassor.map((k) => {
+      const x0 = k.banaX - 8, x1 = k.banaX + 8 + (KO_MAX - 2) * KO_DX;
+      let grans = -1e9;
+      for (const p of Object.values(L.plats)) if (p.x < x1 && p.x + p.w > x0 && p.y < k.koY) grans = Math.max(grans, p.y + HYLLA_H + 1);
+      const rum = k.koY - grans, behov = (KO_MAX - 2) * KO_DY;
+      return rum >= behov + 5 ? [5, KO_DY] : [0, Math.max(8, Math.min(KO_DY, Math.floor(rum / (KO_MAX - 2))))];
+    });
+  }
+  return koStegMinne.steg[i];
+}
+const koPlats = (i, n) => {
+  const k = L.kassor[i];
+  if (n === 0) return { x: k.banaX, y: k.betalY };
+  const [s0, dy] = koSteg(i);
+  return { x: k.banaX + (n - 1) * KO_DX, y: k.koY - s0 - (n - 1) * dy };
+};
+// en kund som snart tröttnar och går (svettdroppar): mindre än 10 sekunder kvar av tålamodet
+export const kundTrott = (k) => k.fas === 'ko' && k.talamod < 9000 && (k.framme ? (k.talamod + 10) / 0.35 : k.talamod) < 10;
 function lamna(k, glad) {
   k.fas = 'ut';
   k.vag = [{ x: k.x, y: L.dorrY + 4 }, { x: k.x, y: L.bot + 10 }];
