@@ -38,7 +38,7 @@ export function nyKund(o = {}) {
   const stam = o.stam ?? -1;
   const u = stam >= 0 ? utseende(STAM[stam].seed, { gammal: !!STAM[stam].gammal, barn: !!STAM[stam].barn, lang: !!STAM[stam].lang, keps: !!STAM[stam].keps }) : utseende(Math.floor(Math.random() * 1e6));
   const k = {
-    id: nastaId++, u, x: L.in.x, y: L.in.y + 10, rikt: 1, t: Math.random(), vag: [], fas: 'in', lista: o.lista || valjLista(n), korg: [],
+    id: nastaId++, u, fil: Math.round(Math.random() * 10) - 5, x: L.in.x, y: L.in.y + 10, rikt: 1, t: Math.random(), vag: [], fas: 'in', lista: o.lista || valjLista(n), korg: [],
     plock: 0, talamod: TALAMOD * (1 + forb('musik') * 0.25), kassa: -1, skannade: 0, stam, bubbla: null, ledsen: 0,
   };
   k.vag = [{ x: L.in.x, y: L.in.y }];

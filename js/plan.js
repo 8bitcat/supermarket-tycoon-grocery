@@ -44,5 +44,6 @@ export function vagMellan(a, b) {
   const mitt = (a.x + b.x) / 2;
   let k = L.korr[0];
   for (const x of L.korr) if (Math.abs(x - mitt) < Math.abs(k - mitt)) k = x;
+  k += a.fil || 0; // var och en går i sin egen fil, så att kunderna inte staplas på varandra
   return [{ x: k, y: a.y }, { x: k, y: b.y }, { x: b.x, y: b.y }];
 }

@@ -193,7 +193,7 @@ export function ritaPrat(t) {
   for (const k of SIM.kunder) {
     if (k.bubbla?.typ !== 'prat' || !k.prat) continue;
     const max = Math.min(L.w - 20, 150), rader = radbrytPrat(k.prat, max - 8), w = Math.max(...rader.map((r) => bredden(r))) + 10, h = rader.length * 10 + 15;
-    const x = Math.max(4, Math.min(L.w - w - 4, Math.round(k.x - w / 2))), y = Math.max(L.top + 2, Math.round(k.y - 18 - h - 6));
+    const x = Math.max(4, Math.min(L.w - w - 4, Math.round(k.x - w / 2))), y = Math.max(L.top + 2, Math.round(k.y - 26 - h));
     fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, F.blek);
     fyll(Math.round(k.x) - 1, y + h, 3, 2, F.kant);
     skriv(STAM[k.stam].namn, x + 5, y + 3, { f: F.rod2 });
