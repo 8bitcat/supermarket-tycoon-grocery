@@ -297,4 +297,5 @@ export default {
   "Old goods sell for half price.": "Vanhat tuotteet myydään puoleen hintaan.",
   "{0} coins each": "{0} kolikkoa/kpl",
   "Fill all now · {0}": "Täytä kaikki heti · {0}",
+  "One-time · {0} left": "Kerran · {0} jäljellä",
 };

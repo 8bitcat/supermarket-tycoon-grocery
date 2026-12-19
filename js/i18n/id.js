@@ -297,4 +297,5 @@ export default {
   "Old goods sell for half price.": "Barang lama dijual setengah harga.",
   "{0} coins each": "{0} koin per buah",
   "Fill all now · {0}": "Isi semua sekarang · {0}",
+  "One-time · {0} left": "Sekali · sisa {0}",
 };

@@ -297,4 +297,5 @@ export default {
   "Old goods sell for half price.": "Gamle varer selges for halv pris.",
   "{0} coins each": "{0} mynter/stk",
   "Fill all now · {0}": "Fyll alt nå · {0}",
+  "One-time · {0} left": "Én gang · {0} igjen",
 };

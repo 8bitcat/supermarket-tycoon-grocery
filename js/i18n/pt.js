@@ -297,4 +297,5 @@ export default {
   "Old goods sell for half price.": "Produtos velhos vendem pela metade.",
   "{0} coins each": "{0} moedas cada",
   "Fill all now · {0}": "Encher tudo já · {0}",
+  "One-time · {0} left": "Única vez · faltam {0}",
 };

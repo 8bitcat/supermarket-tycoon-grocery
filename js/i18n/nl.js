@@ -297,4 +297,5 @@ export default {
   "Old goods sell for half price.": "Oude waren gaan voor de halve prijs.",
   "{0} coins each": "{0} munten per stuk",
   "Fill all now · {0}": "Alles nu vullen · {0}",
+  "One-time · {0} left": "Eenmalig · nog {0}",
 };

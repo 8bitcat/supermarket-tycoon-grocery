@@ -297,4 +297,5 @@ export default {
   "Old goods sell for half price.": "Bayat ürünler yarı fiyata satılır.",
   "{0} coins each": "tanesi {0} jeton",
   "Fill all now · {0}": "Hepsini şimdi doldur · {0}",
+  "One-time · {0} left": "Tek sefer · {0} kaldı",
 };

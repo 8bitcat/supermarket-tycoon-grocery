@@ -79,7 +79,10 @@ function rad(r, y, o) {
     // titeln radbryts över hela bredden (inget «…»), och knappen flyttar ner bredvid texten
     const rader = radbryt(o.titel, r.iw - (tx - r.ix));
     rader.forEach((s, i) => skriv(s, tx, y + 2 + i * 10, { f: o.tf || F.text }));
-    h = 3 + rader.length * 10; ky = y + h - 2;
+    h = 3 + rader.length * 10;
+    // ett märke («Bäst värde», «En gång · 50 h kvar») på en egen liten prislapp under titeln
+    if (o.lapp) { const lw = bredden(o.lapp) + 12; prislapp(tx, y + h, lw, 10, { farg: o.lappFarg || 'gul' }); skriv(o.lapp, tx + 8, y + h + 1, { f: o.lappFarg === 'rod' ? F.blek : F.text }); h += 13; }
+    ky = y + h - 2;
   } else skriv(kapa(o.titel, tw), tx, y + 2, { f: o.tf || F.text });
   if (o.text) h += textblock(o.text, tx, y + h, tw, { f: F.text2, lh: 10 }) - 1;
   if (o.matare != null) { matare(tx, y + h, tw, 5, o.matare, o.mfarg || F.gron, F.papp2); h += 8; }
@@ -217,10 +220,11 @@ const RUTOR = {
     rullande(r, t, (y) => {
       const y0 = y;
       for (const k of KOP_ORDNING) {
-        const p = KOP[k], har = ager(k), start = k === 'startkorg' && H.startKvar?.() > 0;
-        const tit = T(p.namn) + (p.markning ? ` · ${T(p.markning)}` : '') + (start ? ` · ${langTid(H.startKvar() / 1000)}` : '');
-        y += rad(r, y, { ikon: R.ikon(p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'vagn' : 'stjarna'), titel: tit, tf: p.markning ? F.rod2 : F.text, text: T(p.text), id: 'kop_' + k,
-          knapp: har ? '✓' : H.pris?.(k) || p.usd, av: har, farg: p.markning ? 'rod' : 'bla', gor: () => H.kop(k) });
+        // hela namnet som titel, märket på en egen lapp; Startkorgen får röd lapp och röd knapp så länge erbjudandet gäller
+        const p = KOP[k], har = ager(k), start = k === 'startkorg' && !har && H.startKvar?.() > 0;
+        const lapp = start ? T(['One-time · {0} left', 'En gång · {0} kvar'], langTid(H.startKvar() / 1000)) : p.markning && !har ? T(p.markning) : null;
+        y += rad(r, y, { ikon: R.ikon(p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'vagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: start ? 'rod' : 'gul', text: T(p.text), id: 'kop_' + k,
+          knapp: har ? '✓' : H.pris?.(k) || p.usd, av: har, farg: start ? 'rod' : 'bla', gor: () => H.kop(k) });
       }
       tangent('aterstall', r.ix, y + 2, r.iw, 18, T(['Restore purchases', 'Återställ köp']), () => H.aterstall(), { farg: 'gradde' }); y += 24;
       y += textblock(T(['Everything in the game can be reached with coins you earn. Purchases only make it faster.', 'Allt i spelet går att nå med mynt du tjänar själv. Köpen gör det bara snabbare.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
