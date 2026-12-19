@@ -365,4 +365,8 @@ export default {
   "{0} gems": "{0} edelstenen",
   "Use": "Kies",
   "{0} is yours! It shows in every shop.": "{0} is van jou! Je ziet het in elke winkel.",
+  "Drag the goods to the right shelf!": "Sleep de waren naar het juiste schap!",
+  "+{0} each": "+{0} per stuk",
+  "All goods on the right shelf! +{0} coins and +1 gem": "Alles in het juiste schap! +{0} munten en +1 edelsteen",
+  "{0} of {1} on the right shelf: +{2} coins": "{0} van {1} in het juiste schap: +{2} munten",
 };

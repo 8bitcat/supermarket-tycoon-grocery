@@ -365,4 +365,8 @@ export default {
   "{0} gems": "{0} permata",
   "Use": "Guna",
   "{0} is yours! It shows in every shop.": "{0} milik anda! Ia kelihatan di setiap kedai.",
+  "Drag the goods to the right shelf!": "Seret barang ke rak yang betul!",
+  "+{0} each": "+{0} setiap satu",
+  "All goods on the right shelf! +{0} coins and +1 gem": "Semua di rak yang betul! +{0} syiling dan +1 permata",
+  "{0} of {1} on the right shelf: +{2} coins": "{0} daripada {1} di rak yang betul: +{2} syiling",
 };

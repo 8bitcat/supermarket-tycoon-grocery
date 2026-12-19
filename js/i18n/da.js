@@ -365,4 +365,8 @@ export default {
   "{0} gems": "{0} ædelsten",
   "Use": "Vælg",
   "{0} is yours! It shows in every shop.": "{0} er din! Den ses i alle butikker.",
+  "Drag the goods to the right shelf!": "Træk varerne til den rigtige hylde!",
+  "+{0} each": "+{0} pr. vare",
+  "All goods on the right shelf! +{0} coins and +1 gem": "Alle varer på den rigtige hylde! +{0} mønter og +1 ædelsten",
+  "{0} of {1} on the right shelf: +{2} coins": "{0} af {1} på den rigtige hylde: +{2} mønter",
 };

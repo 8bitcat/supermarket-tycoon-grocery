@@ -365,4 +365,8 @@ export default {
   "{0} gems": "{0} jalokiveä",
   "Use": "Valitse",
   "{0} is yours! It shows in every shop.": "{0} on sinun! Se näkyy joka kaupassa.",
+  "Drag the goods to the right shelf!": "Vedä tuotteet oikeaan hyllyyn!",
+  "+{0} each": "+{0} / tuote",
+  "All goods on the right shelf! +{0} coins and +1 gem": "Kaikki oikeissa hyllyissä! +{0} kolikkoa ja +1 jalokivi",
+  "{0} of {1} on the right shelf: +{2} coins": "{0}/{1} oikeassa hyllyssä: +{2} kolikkoa",
 };

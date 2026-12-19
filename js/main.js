@@ -16,6 +16,7 @@ import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js
 import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
 import * as R from './ritverk.js';
 import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA } from './fest.js';
+import { startPacka, ritaPacka, packaAktiv, packaHandelser } from './packa.js';
 import { portratt, utseende } from './folk.js';
 import * as ljud from './ljud.js';
 import { startShop, buy, restore, priceText, butikVisad } from './shop.js';
@@ -334,6 +335,17 @@ guideHandelser({
   hoppad: () => { SIM.paus = false; SIM.guideKund = null; },
 });
 
+// ---------- s5: packa upp leveransen ----------
+const lappLeverans = (g) => lapp(T(['{0} coins and {1} gems from the truck.', '{0} mynt och {1} gem från lastbilen.'], tal(g.mynt), g.gem), F.gul0);
+packaHandelser({
+  ljud: (n) => ljud.spela(n), skickaMynt, flyttext, st8,
+  klar: (r) => {
+    if (r.gem) { ljud.spela('hurra'); lapp(T(['All goods on the right shelf! +{0} coins and +1 gem', 'Alla varor på rätt hylla! +{0} mynt och +1 gem'], tal(r.bonus)), F.gul0, { d: 3.5 }); }
+    else if (r.bonus) lapp(T(['{0} of {1} on the right shelf: +{2} coins', '{0} av {1} på rätt hylla: +{2} mynt'], r.ratt, r.n, tal(r.bonus)), F.gul0, { d: 3.5 });
+    else lappLeverans(r.g);
+  },
+});
+
 // ---------- kompisar och topplistan ----------
 let sistRapport = 0;
 function rapportera(nu = false) {
@@ -519,8 +531,10 @@ function ritaAllt(t, nu) {
       skickaMynt(l.x, l.y - 4, l.g.mynt, { reserv: true, n: 8, hopp: 40 });
       if (l.g.gem) skickaMynt(l.x, l.y - 4, l.g.gem, { reserv: true, gem: true, n: Math.min(6, l.g.gem), hopp: 50 });
     }
-    if (ritaLada(l, t) === 'slut') { G.lada = null; lapp(T(['{0} coins and {1} gems from the truck.', '{0} mynt och {1} gem från lastbilen.'], tal(l.g.mynt), l.g.gem), F.gul0); }
+    // s5: när lådan är öppnad kan spelaren packa upp varorna till hyllorna för en bonus (packa.js)
+    if (ritaLada(l, t) === 'slut') { G.lada = null; if (guideAktiv() || oppen() || !startPacka(l, t)) lappLeverans(l.g); }
   }
+  ritaPacka(t, matY);
   ritaFlygMynt(t);
   ritaKvitto(t);
   if (G.fest) {
@@ -570,7 +584,8 @@ let forra = performance.now(), sekund = 0;
 function bildruta(nu) {
   const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
   const t = nu / 1000;
-  if (!oppen() || D.namn === 'kvitto') uppdatera(oppen() ? 0 : dt);
+  // s5: butiken står still medan spelaren packar upp leveransen
+  if (!oppen() || D.namn === 'kvitto') uppdatera(oppen() || packaAktiv() ? 0 : dt);
   sekund += dt;
   if (sekund >= 1) {
     sekund = 0;

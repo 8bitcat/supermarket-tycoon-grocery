@@ -365,4 +365,8 @@ export default {
   "{0} gems": "{0} elmas",
   "Use": "Seç",
   "{0} is yours! It shows in every shop.": "{0} artık senin! Her dükkânda görünür.",
+  "Drag the goods to the right shelf!": "Ürünleri doğru rafa sürükle!",
+  "+{0} each": "tanesi +{0}",
+  "All goods on the right shelf! +{0} coins and +1 gem": "Hepsi doğru rafta! +{0} jeton ve +1 elmas",
+  "{0} of {1} on the right shelf: +{2} coins": "{1} üründen {0} tanesi doğru rafta: +{2} jeton",
 };

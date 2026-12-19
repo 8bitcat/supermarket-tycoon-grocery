@@ -161,7 +161,8 @@ export function lampa(x, y) { fyll(x - 2, y - 2, 5, 5, F.kant); fyll(x - 1, y - 
 let ytor = [], nya = [];
 export const finger = { ner: false, x: 0, y: 0, x0: 0, y0: 0, yta: null, drog: false, rull: false };
 // o.lys = en ruta som hör till ytan men ligger utanför den (guiden lyser upp båda)
-export function yta(id, x, y, w, h, gor, o = {}) { nya.push({ id, x, y, w, h, gor, marg: o.marg ?? 3, ljud: o.ljud === undefined ? 'tap' : o.ljud, lys: o.lys || null }); }
+// o.slapp(x, y, drog) = ytan går att dra (s5): anropas när fingret släpps, var det än är, i stället för gor
+export function yta(id, x, y, w, h, gor, o = {}) { nya.push({ id, x, y, w, h, gor, marg: o.marg ?? 3, ljud: o.ljud === undefined ? 'tap' : o.ljud, lys: o.lys || null, slapp: o.slapp || null }); }
 export function ytorKlara() { ytor = nya; nya = []; }
 export const antalYtor = () => nya.length;
 // i en rullande lista: ytor ritade efter `fran` som hamnar utanför [y0, y1) tas bort, resten klipps
@@ -198,6 +199,7 @@ export function lyssna({ tryck, ljud, vacka }) {
     if (!finger.ner || e.pointerId !== finger.pid) return;
     const [x, y] = pos(e), z = under(x, y);
     finger.ner = false;
+    if (finger.yta?.slapp) { const z0 = finger.yta; finger.yta = null; z0.slapp(x, y, finger.drog); return; }
     if (z && finger.yta && z.id === finger.yta.id && !finger.rull) { senast = z.id; if (z.ljud) ljud?.(z.ljud); z.gor?.(); tryck?.(z.id); }
     finger.yta = null;
   });

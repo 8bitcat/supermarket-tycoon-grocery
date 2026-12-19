@@ -365,4 +365,8 @@ export default {
   "{0} gems": "{0} gemmes",
   "Use": "Choisir",
   "{0} is yours! It shows in every shop.": "{0} est à toi ! On le voit dans tous tes magasins.",
+  "Drag the goods to the right shelf!": "Glisse les produits au bon rayon !",
+  "+{0} each": "+{0} chacun",
+  "All goods on the right shelf! +{0} coins and +1 gem": "Tout est au bon rayon ! +{0} pièces et +1 gemme",
+  "{0} of {1} on the right shelf: +{2} coins": "{0} sur {1} au bon rayon : +{2} pièces",
 };
