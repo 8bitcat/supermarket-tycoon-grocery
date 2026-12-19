@@ -315,4 +315,6 @@ export default {
   "nav:Goals": "Misi",
   "nav:Shop": "Kedai",
   "Your first customer is on the way to the till!": "Pelanggan pertama anda sedang menuju ke kaunter!",
+  "CLOSED": "TUTUP",
+  "Closed! Serve the last customers.": "Tutup! Layan pelanggan terakhir.",
 };

@@ -315,4 +315,6 @@ export default {
   "nav:Goals": "Mål",
   "nav:Shop": "Butikk",
   "Your first customer is on the way to the till!": "Din første kunde er på vei til kassen!",
+  "CLOSED": "STENGT",
+  "Closed! Serve the last customers.": "Stengt! Ta betalt av de siste.",
 };

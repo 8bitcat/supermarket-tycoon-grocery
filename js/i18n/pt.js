@@ -315,4 +315,6 @@ export default {
   "nav:Goals": "Metas",
   "nav:Shop": "Loja",
   "Your first customer is on the way to the till!": "Sua primeira cliente está indo para o caixa!",
+  "CLOSED": "FECHADO",
+  "Closed! Serve the last customers.": "Fechado! Cobre os últimos clientes.",
 };

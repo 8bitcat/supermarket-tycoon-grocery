@@ -14,6 +14,7 @@ export const F = {
   bla0: '#cfe8f4', bla: '#7cbbdc', bla2: '#3e8ab8', bla3: '#28588a',
   gra0: '#e2dcd0', gra: '#b0a898', gra2: '#7e766c', gra3: '#544c46',
   lila: '#a874d0', rosa: '#f4a0b0', text: '#3a2422', text2: '#7a5a48', vit: '#fff8ec',
+  kvall: '#f08a3c',   // kvällsljuset över butiken (a2)
 };
 
 export const duk = document.getElementById('spel');

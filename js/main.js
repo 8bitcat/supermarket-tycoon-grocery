@@ -10,7 +10,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gava
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF } from './spar.js';
-import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, nollstall as tomButik } from './butik.js';
+import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik } from './butik.js';
 import { L, planera, ritaButik, ritaPrat } from './scen.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
@@ -91,7 +91,11 @@ simHandelser({
   plockat: () => {},
   tomhant: () => forstaKundGick(),
   dagSlut: () => dagSlut(),
+  // m9: klockan slog åtta. Står de sista vid en kassa utan kassör säger mätaren (med kassans ikon) att spelaren ska ta
+  // betalt (annars betalar de själva efter 4 s, butik.js). Ingen lapp, så att skylten «Stängt» på dörren syns.
+  stangt: () => { ljud.spela('dorr', { vol: 0.5 }); st8('stangt'); },
 });
+const sistaUtanKassor = () => !kassorna()[0] && SIM.kunder.some((k) => k.kassa === 0);
 // m7: mätpunkten när den första kunden går utan att ha betalat (tröttnade på kön eller hittade inget i hyllorna)
 function forstaKundGick() { if (S.sett.kundGick) return; S.sett.kundGick = true; spara(); st8('forsta_kund_gick'); }
 // dagen är slut: kvittot skrivs ut
@@ -381,7 +385,10 @@ function ritaMatare(t, y) {
   let s, andel, lamp = false, gor = () => visa('bygg', { flik: 0 }), pu = null, fm = null;
   const iKo = SIM.ko[0].length;
   // u2: står det folk i kön och ingen kassör finns är kassan det enda som ger mynt, så mätaren pekar dit först
-  if (iKo && !kassorna()[0] && !guideAktiv()) {
+  if (!dagOppen() && sistaUtanKassor()) {
+    s = T(['Closed! Serve the last customers.', 'Stängt! Ta betalt av de sista.']); andel = 1; lamp = true; pu = R.ikon('kassa');
+    fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => scenH.kassa(0);
+  } else if (iKo && !kassorna()[0] && !guideAktiv()) {
     s = T(['Tap the till! {0} in line', 'Tryck på kassan! {0} i kö'], iKo); andel = 1; lamp = true; pu = R.ikon('kassa');
     fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => scenH.kassa(0);
   } else if (b.bygge) { s = T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar())); andel = 1 - byggKvar() / b.bygge.tid; gor = () => visa('bygget', { avd: b.bygge.avd }); }

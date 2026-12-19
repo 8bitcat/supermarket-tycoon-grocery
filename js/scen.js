@@ -62,12 +62,17 @@ export function ritaButik(t, H) {
     rita(R.lada(), Math.round(x - 5), Math.round(y - 4));
   }
   ritaFasad(t, H);
+  // a2: kvällsljuset. Från 18:00 lägger sig en svag varm ton över butiken som ökar i fyra steg fram till stängning.
+  const kv = kvall();
+  if (kv > 0) genom(kv, () => fyll(0, L.top, L.w, L.h, F.kvall));
 }
+// hur stark kvällstonen är: 0 före 18:00, sedan i fyra platta steg upp till 0,22 vid 20:00
+export function kvall() { const tim = 8 + (SIM.tid / DAG_SEK) * 12; return tim < 18 ? 0 : (Math.min(4, Math.floor((tim - 18) * 2) + 1) / 4) * 0.22; }
 
 function ritaVagg(t, H) {
   const w = L.w, top = L.top;
   rita(R.vagg(w, BUTIKER[S.butik].golv), 0, top);
-  rita(R.fonster(), L.fonster.x, L.fonster.y);
+  rita(R.fonster(!dagOppen() ? 2 : kvall() > 0 ? 1 : 0), L.fonster.x, L.fonster.y);
   // anslagstavlan: kompisar och topplistan
   rita(R.anslagstavla(), L.anslag.x, L.anslag.y);
   yta('anslag', L.anslag.x - 2, L.anslag.y - 2, L.anslag.w + 4, L.anslag.h + 6, () => H.vanner());
@@ -208,12 +213,22 @@ function ritaFasad(t, H) {
   rita(R.fasad(L.w), 0, y);
   // dörröppningar vid kassabanorna (ut) och skjutdörren till höger (in)
   for (let i = 0; i < Math.max(1, B().kassor + 1); i++) { const k = L.kassor[i]; fyll(k.banaX - 6, y + 2, 12, 17, F.papp1); rita(R.matta(12), k.banaX - 6, y + 13); }
-  const nara = SIM.kunder.some((k) => Math.abs(k.y - L.in.y) < 22 && Math.abs(k.x - L.in.x) < 16);
+  // efter stängning är dörren låst: den öppnas bara för den som går ut
+  const nara = SIM.kunder.some((k) => Math.abs(k.y - L.in.y) < 22 && Math.abs(k.x - L.in.x) < 16 && (dagOppen() || k.fas === 'ut'));
   SIM.dorr = Math.max(0, Math.min(1, (SIM.dorr || 0) + (nara ? 0.12 : -0.08)));
   const dx = Math.round(L.in.x - 10), op = Math.round(SIM.dorr * 8);
   fyll(dx, y + 2, 20, 17, F.papp1); rita(R.matta(20), dx, y + 13);
   rita(R.dorrblad(), dx - op, y + 3); rita(R.dorrblad(), dx + 10 + op, y + 3);
   skriv(T(['IN', 'IN']), dx + 10, y - 8, { mitt: true, f: F.blek, sk: F.kant });
+  // a2: skylten «Stängt» hänger på dörren från 20:00. Den faller ner i två snören och gungar en stund.
+  if (!dagOppen()) {
+    const s = T(['CLOSED', 'STÄNGT']), sw = bredden(s) + 8, a = Math.min(1, (t - (SIM.stangtVid || t)) / 0.3);
+    const gung = a < 1 ? 0 : Math.round(Math.sin((t - SIM.stangtVid - 0.3) * 9) * Math.max(0, 1.4 - (t - SIM.stangtVid - 0.3) * 1.2));
+    const sx = Math.max(2, Math.min(L.w - sw - 2, Math.round(dx + 10 - sw / 2))) + gung, sy = y + 6 - Math.round((1 - a) * 8);
+    fyll(sx + 3, y + 1, 1, sy - y - 1, F.gra3); fyll(sx + sw - 4, y + 1, 1, sy - y - 1, F.gra3);
+    fyll(sx, sy, sw, 11, F.kant); fyll(sx + 1, sy + 1, sw - 2, 9, F.blek); fyll(sx + 1, sy + 1, sw - 2, 1, F.vit); fyll(sx + 1, sy + 9, sw - 2, 1, F.papp2);
+    skriv(s, sx + 4, sy + 2, { f: F.rod2 });
+  }
   // dagens leverans står vid entrén när den väntar
   if (gavaKlar()) {
     const g = L.gava, hopp = Math.abs(Math.round(Math.sin(t * 4) * 2));

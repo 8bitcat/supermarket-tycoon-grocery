@@ -177,12 +177,18 @@ export function vagg(w, typ) {
     P.rect(0, 28, w, 2, 0x2a1c1e);
   });
 }
-// fönstret i väggen (himmel och en bit av gatan)
-export function fonster() {
-  return cache('fonster', 26, 16, (P) => {
-    P.rect(0, 0, 26, 16, 0x7c4a2a); P.rect(2, 2, 22, 12, 0x6cc4e4); P.rect(2, 9, 22, 5, 0xa8d65a);
-    P.rect(4, 6, 6, 4, 0xe8705a); P.rect(4, 5, 6, 1, 0xa03a32); P.rect(15, 5, 7, 5, 0xf2dca0); P.rect(15, 4, 7, 1, 0x4e6e86);
-    P.rect(12, 2, 2, 12, 0x7c4a2a); P.rect(2, 7, 22, 1, 0x7c4a2a); P.rect(3, 3, 3, 1, 0xfff8ec); P.rect(0, 0, 26, 1, 0xc98e52);
+// fönstret i väggen (himmel och en bit av gatan). fas 0 = dag, 1 = kväll (solnedgång efter 18), 2 = stängt (natt)
+export function fonster(fas = 0) {
+  return cache('fonster:' + fas, 26, 16, (P) => {
+    const him = [[0x6cc4e4, 0xa8e4f0], [0xf08a3c, 0xffbc8c], [0x284a88, 0x3d6cb8]][fas], mark = [0xa8d65a, 0x86c04a, 0x386c2e][fas];
+    P.rect(0, 0, 26, 16, 0x7c4a2a); P.rect(2, 2, 22, 7, him[0]); P.rect(2, 7, 22, 2, him[1]); P.rect(2, 9, 22, 5, mark);
+    if (fas === 1) { P.rect(18, 6, 4, 2, 0xfff0a0); P.rect(19, 5, 2, 1, 0xfff0a0); }
+    if (fas === 2) { P.px(5, 3, 0xfff8ec); P.px(9, 5, 0xfff0a0); P.px(20, 3, 0xfff8ec); }
+    const hus = fas === 2 ? [0x8c2636, 0x56321e, 0xa07c48, 0x364e68] : [0xe8705a, 0xa03a32, 0xf2dca0, 0x4e6e86];
+    P.rect(4, 6, 6, 4, hus[0]); P.rect(4, 5, 6, 1, hus[1]); P.rect(15, 5, 7, 5, hus[2]); P.rect(15, 4, 7, 1, hus[3]);
+    // på natten lyser fönstren i husen på gatan
+    if (fas === 2) { P.px(6, 7, 0xf6d050); P.px(17, 6, 0xf6d050); P.px(20, 7, 0xf6d050); }
+    P.rect(12, 2, 2, 12, 0x7c4a2a); P.rect(2, 7, 22, 1, 0x7c4a2a); P.rect(3, 3, 3, 1, fas === 2 ? 0x6a8ea4 : 0xfff8ec); P.rect(0, 0, 26, 1, 0xc98e52);
     P.kontur();
   });
 }
