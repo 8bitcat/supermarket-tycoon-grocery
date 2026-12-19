@@ -22,6 +22,8 @@ for (const [ch, def] of Object.entries(G)) {
   }
   const cols = [];
   for (let x = 0; x < w; x++) { let m = 0; for (let y = 0; y < 9; y++) if (g[y][x] === '#') m |= 1 << y; cols.push(m.toString(32)); }
+  // nollan utan streck: med fyra kolumner läses ett streck som en åtta (60 blev 68)
+  if (ch === '0') { ut.push('03v.21.21.3v'); continue; }
   ut.push(ch + cols.join('.'));
 }
 const data = ut.join('|').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
