@@ -39,9 +39,14 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://grocery.8bitc
   - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen spelat dagens is för dagen `dag` (i Supermarket Tycoon är `tips` närmaste avståndet till mitten i px, 99 = ingen sten i boet, och `ledtradar` antal försök), annars `null`.
     `t` är när resultatet kom in (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.
+  - s7: `vecka` = kompisens kunder den här veckan (måndag–söndag, räknat från `dag`) och `forra` = förra veckans
+    slutsiffra, 0 om kompisen inte spelade då. Svaret (och `/van`) har också `jag: { vecka, forra }` för mig själv och
+    `veckor: { nu, forra }` (måndagarna som siffrorna gäller). Klienten delar ut veckans pokal och gem ur dem.
   - Okänt id → `{ ok:false, fel:'id', kod:null, vanner:[] }`.
 - **`/dag`** – `dag` är spelarens kalenderdag `YYYY-MM-DD` och måste vara serverns UTC-datum ± 1, annars `fel:'dag'`.
-  Första resultatet per dag gäller; ett anrop till samma dag ändrar bara streak och rang.
+  Första resultatet per dag gäller för `idag`; ett anrop till samma dag ändrar streak, rang och (s7) veckans kunder
+  (`stjarnor`, den högsta siffran i veckan gäller). När en ny vecka börjar sparas förra veckans siffra (`fvecka`,
+  `flager`, `fpoang`). Med testnyckeln (`nyckel`) godtas vilket datum som helst, så att testet kan lägga in förra veckan.
   Värdena kläms: stjärnor 0–9, tips och ledtrådar 0–99.
 
 ## Push

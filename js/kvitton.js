@@ -469,10 +469,19 @@ const RUTOR = {
         if (!l.length) y += textblock(T(['Swap codes with a friend and see whose shop serves the most customers this week. No accounts, no chat.', 'Byt kod med en kompis och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
         for (const v of l) y += rad(r, y, { ikon: R.ikon('folk'), titel: kapa(v.namn || '?', r.iw - 40), text: T(['Level {0} · {1} days in a row', 'Nivå {0} · {1} dagar i rad'], v.rang || 1, v.streak || 0) + (v.inne ? ` · ${T(['playing now', 'spelar nu'])}` : '') });
       } else {
+        // s7: först jag och kompisarna den här veckan; de tre bästa får en pokal och gem på måndag
+        const vt = H.veckoTopp?.();
+        if (vt) {
+          skriv(T(['Friends this week', 'Kompisarna i veckan']), r.ix, y + 2, { f: F.rod2 }); y += 13;
+          y += textblock(T(['On Monday the top 3 get a trophy for the shop and gems: {0}, {1} and {2}.', 'På måndag får de tre bästa en pokal i butiken och gem: {0}, {1} och {2}.'], ...vt.gem), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 5;
+          for (const p of vt.rader) y += rad(r, y, { ikon: p.plats <= 3 && p.n > 0 ? R.pokal(p.plats) : R.ikon('folk'), titel: `${p.plats}. ${kapa(p.namn, r.iw - 60)}`, text: T(['{0} customers', '{0} kunder'], tal(p.n)), tf: p.jag ? F.rod2 : F.text });
+          skriv(T(['All players', 'Alla spelare']), r.ix, y + 4, { f: F.rod2 }); y += 16;
+        }
         const tp = H.topp?.();
         if (!tp) { skriv(T(['Loading…', 'Hämtar …']), r.ix, y + 4, { f: F.text2 }); y += 16; }
         else if (!tp.topp?.length) { y += textblock(T(['No one on the board yet. Add friends to compete!', 'Ingen på tavlan än. Lägg till kompisar och tävla!']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4; }
-        else tp.topp.slice(0, 20).forEach((p, i) => { y += rad(r, y, { ikon: R.ikon(i < 3 ? 'topp' : 'folk'), titel: `${i + 1}. ${kapa(p.namn || '?', r.iw - 80)}`, text: T(['{0} customers', '{0} kunder'], tal(p.stjarnor || 0)), tf: p.jag ? F.rod2 : F.text }); });
+        // servern kallar veckans kunder «lager» i topplistan (förut visades p.stjarnor, som inte finns där, och blev 0)
+        else tp.topp.slice(0, 20).forEach((p, i) => { y += rad(r, y, { ikon: R.ikon(i < 3 ? 'topp' : 'folk'), titel: `${i + 1}. ${kapa(p.namn || '?', r.iw - 80)}`, text: T(['{0} customers', '{0} kunder'], tal(p.lager ?? p.stjarnor ?? 0)), tf: p.jag ? F.rod2 : F.text }); });
       }
       return y - y0;
     });

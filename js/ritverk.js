@@ -247,6 +247,21 @@ export function lagerdorr() {
     P.kontur();
   });
 }
+// s7: veckans pokal bland kompisarna (1 guld, 2 silver, 3 brons). hylla = en liten trähylla under, för väggen.
+const POKAL_TON = { 1: [0xfff0a0, 0xf6d050, 0xd8a030, 0xa07020], 2: [0xfff8ec, 0xd0d4dc, 0xa0a8b8, 0x6a7488], 3: [0xf0b888, 0xd08850, 0xa06030, 0x6c3c1c] };
+export function pokal(plats = 1, hylla = false) {
+  const [l, m, s, d] = POKAL_TON[plats] || POKAL_TON[1], h = hylla ? 12 : 10;
+  return cache(`pokal:${plats}:${hylla}`, 8, h, (P) => {
+    // öronen, skålen (ljus till vänster, skugga till höger), foten och sockeln
+    P.px(0, 2, m); P.px(0, 3, s); P.px(7, 2, s); P.px(7, 3, d);
+    P.rect(1, 1, 6, 1, l); P.rect(1, 2, 6, 3, m); P.rect(1, 2, 1, 3, l); P.rect(6, 2, 1, 3, s); P.rect(2, 5, 4, 1, s);
+    P.px(2, 2, 0xfff8ec);
+    P.rect(3, 6, 2, 1, m); P.px(4, 6, s);
+    P.rect(2, 7, 4, 1, s); P.rect(1, 8, 6, 1, 0x7c4a2a); P.px(1, 8, 0xa46a3a);
+    if (hylla) { P.rect(0, 9, 8, 1, 0xe8b878); P.rect(0, 10, 8, 1, 0xa46a3a); P.px(1, 11, 0x7c4a2a); P.px(6, 11, 0x7c4a2a); }
+    P.kontur();
+  });
+}
 export function anslagstavla() {
   return cache('anslag', 24, 16, (P) => {
     P.rect(0, 0, 24, 16, 0x7c4a2a); P.rect(1, 1, 22, 14, 0xc98e52);

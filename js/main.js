@@ -6,7 +6,7 @@ import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js
 import { T, mynt as tal, langTid, valjSprak, SPRAK } from './oversatt.js';
 import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
 import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND, HANDELSER, HANDELSE_ORDNING, DAG_SEK } from './data.js';
-import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
+import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil } from './spar.js';
@@ -166,7 +166,7 @@ const scenH = {
     if (!k) { if (!SIM.ko[i]?.length) lapp(T(['No one at this till yet.', 'Ingen vid den här kassan än.']), F.blek, { nyckel: 'ingen', var: 6000 }); return; }
     tryckKassa(i);
   },
-  nyKassa: () => visa('folk'), vanner: () => visa('vanner'), lager: () => visa('lager'),
+  nyKassa: () => visa('folk'), vanner: () => visa('vanner'), pokal: () => visa('vanner', { flik: 1 }), lager: () => visa('lager'),
   byggPlats: () => visa('bygg', { flik: 0 }), bygget: (d) => visa('bygget', { avd: d }), gava: () => visa('gava'),
   klocka: () => visa('info', { titel: T(['Opening hours', 'Öppettider']), text: T(['The shop is open 08:00–20:00. A day takes two and a half minutes. At closing time the till prints the day\'s receipt and a bonus.', 'Butiken har öppet 08:00–20:00. En dag tar två och en halv minut. Vid stängning skriver kassan ut dagens kvitto och en bonus.']) }),
   stand: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: T(['Customers buy this week\'s treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.', 'Kunderna köper veckans godsaker här för 150 %. Sälj {0} på en dag så får du en bock i Mål. {1} bockar ger {2} gem.'], STAND.perDag, STAND.bockar, STAND.gem) }); },
@@ -223,7 +223,7 @@ kvittoHandelser({
     // p1: butik_oppnad med varifrån (mynt, gem, nav, meny, lager, bygget) och erbjudandena som egna platser
     if (namn === 'kop') butikVisad(D.data?.plats || 'okand');
     if (namn === 'erbj') butikVisad('erbjudande_' + D.data?.k);
-    if (namn === 'vanner') { vanner.lista(idag()).then((l) => { G.vanLista = l?.vanner || []; }).catch(() => {}); G.topp = null; rapportera(true); vanner.topp(idag()).then((t) => { G.topp = t || { topp: [] }; }).catch(() => { G.topp = { topp: [] }; }); }
+    if (namn === 'vanner') { hamtaVanner(); G.topp = null; rapportera(true); vanner.topp(idag()).then((t) => { G.topp = t || { topp: [] }; }).catch(() => { G.topp = { topp: [] }; }); }
     if (namn === 'fler') hamtaFler();
     if (namn === 'bygg' && guideSteg() === 'brod' || namn === 'bygg' && guideSteg() === 'bygg') { const k = avdKost('brod'); if (S.mynt < k) { S.mynt = k; spara(); } }
   },
@@ -311,7 +311,8 @@ kvittoHandelser({
   minKod: () => vanner.kod(),
   bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); bjudIn(k); } else lapp(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
-  laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; lapp(T(['Friend added!', 'Kompis tillagd!']), F.gul0); st8('van_tillagd'); } else lapp({ kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), F.rod0); },
+  veckoTopp: () => veckoTopp(),
+  laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; G.vanData = vanner.cachad(); lapp(T(['Friend added!', 'Kompis tillagd!']), F.gul0); st8('van_tillagd'); } else lapp({ kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), F.rod0); },
   topp: () => G.topp,
   flerLista: () => G.fler, oppnaApp: (a) => { st8('fler_spel_tryck'); oppnaUrl(a.url); },
   notisJa: () => askOnce(), notisNej: () => declineAsk(),
@@ -403,6 +404,44 @@ function rapportera(nu = false) {
   sistRapport = Date.now();
   try { vanner.rapportera({ dag: idag(), stjarnor: S.vecka.v === veckaNu() ? S.vecka.kunder : 0, tips: S.kunderTot, ledtradar: S.butik, streak: svitNu(), rang: B().niva }); } catch { /* inget nät */ }
 }
+// ---------- s7: veckans topp bland kompisarna ----------
+// Servern ger varje kompis kunder den här veckan (vecka) och förra veckans slutsiffra (forra), och samma för mig
+// (jag). De tre bästa förra veckan (jag och kompisarna, lika många = samma plats) får en pokal på väggen hela veckan
+// och gem en gång (15, 10, 5), första gången listan hämtas från måndag och framåt. Minst en kompis måste ha spelat
+// förra veckan. Utan nät, utan kompisar eller med en äldre server (inget «jag») händer ingenting.
+const VECKO_GEM = [15, 10, 5];
+let sistVanner = 0;
+function hamtaVanner() {
+  sistVanner = Date.now();
+  vanner.lista(idag()).then((l) => { if (!l) return; G.vanLista = l.vanner || []; G.vanData = l; kollaVeckoPris(l); }).catch(() => {});
+}
+const veckoData = (l) => (l?.jag && l.veckor?.nu === veckaNu() && Array.isArray(l.vanner) && l.vanner.length ? l : null);
+// listan i Veckans topp: jag och kompisarna den här veckan, flest kunder först
+function veckoTopp() {
+  const l = veckoData(G.vanData);
+  if (!l) return null;
+  const rader = [{ namn: T(['You', 'Du']), n: l.jag.vecka || 0, jag: true }, ...l.vanner.map((v) => ({ namn: v.namn || '?', n: v.vecka || 0 }))].sort((a, b) => b.n - a.n || (b.jag ? 1 : 0) - (a.jag ? 1 : 0));
+  for (const r of rader) r.plats = 1 + rader.filter((x) => x.n > r.n).length;
+  return { rader, gem: VECKO_GEM };
+}
+function kollaVeckoPris(l) {
+  l = veckoData(l);
+  if (!l || l.cachad || guideAktiv() || S.veckoPris.v === l.veckor.forra || l.veckor.forra !== veckaForra()) return;
+  const mig = l.jag.forra || 0;
+  if (mig <= 0 || !l.vanner.some((v) => (v.forra || 0) > 0)) return;
+  const plats = 1 + l.vanner.filter((v) => (v.forra || 0) > mig).length;
+  if (plats > 3) return;
+  const gem = VECKO_GEM[plats - 1];
+  S.veckoPris = { v: l.veckor.forra, plats }; S.gem += gem; spara(true);
+  st8('veckopris_' + plats); ljud.spela('hurra');
+  const titel = [T(['Gold!', 'Guld!']), T(['Silver!', 'Silver!']), T(['Bronze!', 'Brons!'])][plats - 1];
+  const text = [T(['You served the most customers among your friends last week: {0}. +{1} gems', 'Du tog emot flest kunder bland kompisarna förra veckan: {0}. +{1} gem'], tal(mig), gem),
+    T(['Second among your friends last week with {0} customers. +{1} gems', 'Tvåa bland kompisarna förra veckan med {0} kunder. +{1} gem'], tal(mig), gem),
+    T(['Third among your friends last week with {0} customers. +{1} gems', 'Trea bland kompisarna förra veckan med {0} kunder. +{1} gem'], tal(mig), gem)][plats - 1];
+  visa('belon', { titel, ikon: R.pokal(plats), text: `${text}\n${T(['The trophy stands in your shop all week.', 'Pokalen står i din butik hela veckan.'])}` });
+}
+window.__hamtaVanner = hamtaVanner; window.__veckoTopp = veckoTopp;
+
 // «Fler spel från 8bitcat» (grundregel 9): listan kommer från appar.8bitcat.io; det här är reserven utan nät
 const RESERV = {
   6818844405: 'Pixelcity: Life Sim', 6844266864: 'Add & Conquer', 6845627013: 'Kurvkungen', 6845551031: 'Survive the Sea', 6843474604: 'Moon Dust Inc',
@@ -651,4 +690,6 @@ addEventListener('resize', storlek);
 SIM.tid = Math.min(B().dag.tid || 0, 140);
 musikNu();
 requestAnimationFrame(bildruta);
-setInterval(() => { if (!document.hidden) rapportera(); }, 120000);
+setInterval(() => { if (!document.hidden) { rapportera(); if (vanner.kod() && Date.now() - sistVanner > 30 * 60000) hamtaVanner(); } }, 120000);
+// s7: kompislistan (och veckans pokal) hämtas strax efter start, om spelaren har en kompiskod
+setTimeout(() => { if (vanner.kod() && !guideAktiv()) hamtaVanner(); }, 5000);

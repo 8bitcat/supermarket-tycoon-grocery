@@ -91,6 +91,33 @@ try {
   check(d5.push?.[0]?.text === 'Copper Hare har tagit emot 3 kunder den här veckan. Kan du slå det?', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
 
+  // ---- veckans topp bland kompisarna (s7): veckans kunder vid varje rapport och förra veckans slutsiffra ----
+  {
+    const mandag = (dag, n = 0) => { const d = new Date(dag + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 7 * n); return d.toISOString().slice(0, 10); };
+    const vNu = mandag(idag), vForra = mandag(idag, -1), forraOns = (() => { const d = new Date(vForra + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 2); return d.toISOString().slice(0, 10); })();
+    const P1 = await ny('Week Lark', 'en', 0), P2 = await ny('Week Finch', 'en', 0), P3 = await ny('Week Robin', 'en', 0);
+    await post('/van', { id: P1.id, kod: P2.kod }); await post('/van', { id: P1.id, kod: P3.kod });
+    // förra veckan: P1 40 kunder (två rapporter samma dag: den andra räknas nu också), P2 55, P3 spelade inte
+    await post('/dag', { id: P1.id, dag: forraOns, stjarnor: 25, tips: 25, ledtradar: 0, nyckel });
+    await post('/dag', { id: P1.id, dag: forraOns, stjarnor: 40, tips: 40, ledtradar: 0, nyckel });
+    await post('/dag', { id: P2.id, dag: forraOns, stjarnor: 55, tips: 55, ledtradar: 0, nyckel });
+    // den här veckan: P1 rapporterar 6 (förra veckans 40 sparas undan), P2 har inte spelat än
+    await post('/dag', { id: P1.id, dag: idag, stjarnor: 6, tips: 46, ledtradar: 0, nyckel });
+    const w = await get(`/vanner?id=${P1.id}&dag=${idag}`);
+    const w2 = w.vanner?.find((x) => x.kod === P2.kod), w3 = w.vanner?.find((x) => x.kod === P3.kod);
+    check(w.veckor?.nu === vNu && w.veckor?.forra === vForra, `/vanner säger vilka veckor siffrorna gäller (${w.veckor?.nu}, ${w.veckor?.forra})`);
+    check(w.jag?.vecka === 6 && w.jag?.forra === 40, `min vecka: 6 nu och 40 förra veckan (${JSON.stringify(w.jag)})`);
+    check(w2?.vecka === 0 && w2?.forra === 55, `kompis som inte spelat i veckan: 0 nu, 55 förra veckan (${JSON.stringify({ v: w2?.vecka, f: w2?.forra })})`);
+    check(w3?.vecka === 0 && w3?.forra === 0, 'kompis som inte spelat alls: 0 och 0');
+    await post('/dag', { id: P1.id, dag: idag, stjarnor: 9, tips: 49, ledtradar: 0, nyckel });
+    check((await get(`/vanner?id=${P1.id}&dag=${idag}`)).jag?.vecka === 9, 'en senare rapport samma dag höjer veckans siffra');
+    await post('/dag', { id: P1.id, dag: forraOns, stjarnor: 99, tips: 99, ledtradar: 0, nyckel });
+    const w4 = await get(`/vanner?id=${P1.id}&dag=${idag}`);
+    check(w4.jag?.vecka === 9 && w4.jag?.forra === 40, 'en gammal rapport ändrar ingenting');
+    const vt = await post('/van', { id: P2.id, kod: P1.kod });
+    check(vt.ok && vt.jag && vt.veckor?.nu === vNu, '/van svarar också med min vecka');
+  }
+
   // ---- ta bort en kompis ----
   check((await post('/van/bort', { id: A.id, kod: B.kod })).ok, '/van/bort svarar ok');
   check(!(await get(`/vanner?id=${A.id}`)).vanner.some((x) => x.kod === B.kod) && !(await get(`/vanner?id=${B.id}`)).vanner.some((x) => x.kod === A.kod), '… och relationen är borta åt båda håll');

@@ -15,7 +15,7 @@ function ny() {
     vecka: { v: '', kunder: 0 }, kunderTot: 0, saltTot: 0, ljud: { musik: 0.7, ljud: 1 }, sett: {}, erbj: {},
     ab: Math.random() < 0.5 ? 'a' : 'b', nick: '', borta: 0, skylt: 0, guide: 0, stamSett: {},
     stand: { v: '', dagar: [], dag: '', n: 0, hamtad: false }, standKort: 0,
-    utse: { val: {}, ager: [] }, handelse: { dag: '', vid: -1, senast: '' },
+    utse: { val: {}, ager: [] }, handelse: { dag: '', vid: -1, senast: '' }, veckoPris: { v: '', plats: 0 },
   };
 }
 let last = null;
@@ -45,6 +45,8 @@ export const speldagar = () => S.dagar.length;
 // s8: julpynt från 1 till och med 26 december (enhetens datum). ?jul=1 / ?jul=0 tvingar på eller av i proven.
 const JUL_TVING = /[?&]jul=([01])/.exec(location.search)?.[1];
 export const julPynt = (t = Date.now()) => (JUL_TVING ? JUL_TVING === '1' : new Date(t).getMonth() === 11 && new Date(t).getDate() <= 26);
+// s7: måndagen veckan innan (veckan som kompisarnas pokaler gäller)
+export function veckaForra() { const d = new Date(veckaNu() + 'T12:00'); d.setDate(d.getDate() - 7); return idag(d.getTime()); }
 export function veckaNu(t = Date.now()) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return idag(d.getTime()); }
 // svit: en missad dag förlåts (förlåtande streak)
 export function svitNu() { if (!S.svit.sista) return 0; return dagNr(idag()) - dagNr(S.svit.sista) <= 2 ? S.svit.n : 0; }

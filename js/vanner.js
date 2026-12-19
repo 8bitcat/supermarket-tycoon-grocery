@@ -10,7 +10,8 @@
 //                                    token: null = notiserna avstängda.
 //   await vanner.laggTill(kod)       → { ok:true, vanner } | { ok:false, fel:'kod'|'egen'|'full'|'id'|'nat' }
 //   await vanner.taBort(kod)         → { ok }
-//   await vanner.lista(dag?)         → { kod, vanner:[{ kod, namn, rang, streak, idag, inne }], t, cachad } | null
+//   await vanner.lista(dag?)         → { kod, vanner:[{ kod, namn, rang, streak, idag, inne, vecka, forra }], jag:{ vecka, forra },
+//                                    veckor:{ nu, forra }, t, cachad } | null (vecka/forra = kunder den här och förra veckan)
 //                                    (utan nät: senast hämtade listan med cachad:true, eller null om ingen finns)
 //   vanner.cachad()                  samma lista direkt ur localStorage, utan nätanrop (eller null)
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
@@ -57,7 +58,8 @@ async function anrop(metod, vag, body) {
 }
 
 function sparaLista(j) {
-  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], t: Date.now() };
+  // jag/veckor (s7): min egen vecka och vilka veckor siffrorna gäller. Äldre servrar skickar dem inte.
+  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], t: Date.now(), jag: j.jag || null, veckor: j.veckor || null };
   skriv('vanner', JSON.stringify(l));
   return l;
 }
@@ -138,7 +140,7 @@ export const vanner = {
   },
   cachad() {
     const c = lasJson('vanner');
-    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, cachad: true } : null;
+    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, jag: c.jag || null, veckor: c.veckor || null, cachad: true } : null;
   },
 
   async rapportera(r) {

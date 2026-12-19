@@ -4,7 +4,7 @@
 import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
-import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu } from './spar.js';
+import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra } from './spar.js';
 import { L, planera, VAGG_H, DORR_H } from './plan.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning } from './butik.js';
 import * as R from './ritverk.js';
@@ -99,6 +99,12 @@ function ritaVagg(t, H) {
   // anslagstavlan: kompisar och topplistan
   rita(R.anslagstavla(), L.anslag.x, L.anslag.y);
   yta('anslag', L.anslag.x - 2, L.anslag.y - 2, L.anslag.w + 4, L.anslag.h + 6, () => H.vanner());
+  // s7: veckans pokal bland kompisarna står på en liten hylla mellan anslagstavlan och fönstret hela veckan
+  if (S.veckoPris?.plats && S.veckoPris.v === veckaForra()) {
+    const px = L.anslag.x + L.anslag.w, py = L.top + 9;
+    rita(R.pokal(S.veckoPris.plats, true), px, py);
+    yta('pokal', px - 1, py - 2, 10, 16, () => H.pokal?.());
+  }
   // klockan med visare
   const k = L.klocka; rita(R.klocka(), k.x, k.y);
   const andel = SIM.tid / DAG_SEK, tim = (8 + andel * 12) % 12, mi = (andel * 12 * 60) % 60;

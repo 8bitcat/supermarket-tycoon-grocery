@@ -79,6 +79,12 @@ const TEXT = {
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 // veckan (måndag–söndag) som 'YYYY-MM-DD' för måndagen, räknat på spelarens kalenderdag
 function veckaAv(dag) { const d = new Date(dag + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+// måndagen veckan innan
+function forraVecka(v) { const d = new Date(v + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); }
+// s7: kunderna den här veckan och förra veckans slutsiffra för en spelarrad (0 när spelaren inte spelade då)
+function veckoKunder(s, vNu, vForra) {
+  return { vecka: s.vecka === vNu ? s.vlager || 0 : 0, forra: s.vecka === vForra ? s.vlager || 0 : s.fvecka === vForra ? s.flager || 0 : 0 };
+}
 
 // ---------- App Store Server Notifications V2 (G6) ----------
 const b64url = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); };
@@ -280,7 +286,8 @@ export default {
     }
     if (sok === '/dag') {
       const dag = String(d.dag || '');
-      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      // med testnyckeln godtas vilket datum som helst, så att testet kan lägga in förra veckan (s7)
+      if (!dagOk(dag, nu) && !(test && /^\d{4}-\d{2}-\d{2}$/.test(dag))) return svar({ ok: false, fel: 'dag' });
       const p = {
         dag, stjarnor: heltal(d.stjarnor, 0, 99999), tips: heltal(d.tips, 0, 99999), ledtradar: heltal(d.ledtradar, 0, 99999),
         streak: d.streak == null ? null : heltal(d.streak, 0, 99999), rang: d.rang == null ? null : rangRen(d.rang),
@@ -337,6 +344,8 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
       CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
+    // s7: förra veckans slutsiffra (veckans topp bland kompisarna delar ut pokaler och gem på måndagen)
+    for (const k of ['fvecka TEXT', 'flager INTEGER', 'fpoang INTEGER']) try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ }
   }
   async asn(n, nu) {
     this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -386,17 +395,25 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb
+    const vNu = veckaAv(dag), vForra = forraVecka(vNu);
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb, s.vecka, s.vlager, s.fvecka, s.flager
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak, dubb: (() => { try { return JSON.parse(s.dubb || '[]'); } catch { return []; } })(),
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
       inne: nu - s.sedd < INNE,
+      ...veckoKunder(s, vNu, vForra),
     }));
+  }
+  // s7: min egen vecka med samma räkning som kompisarnas, och vilka veckor siffrorna gäller
+  veckoJag(jag, dag) {
+    const vNu = veckaAv(dag), vForra = forraVecka(vNu);
+    return { veckor: { nu: vNu, forra: vForra }, jag: veckoKunder(jag, vNu, vForra) };
   }
   vanner(id, dag, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id', kod: null, vanner: [] };
-    return { kod: jag.kod, vanner: this.lista(jag.kod, dag || lokal(nu, jag.tz).dag, nu) };
+    const d = dag || lokal(nu, jag.tz).dag;
+    return { kod: jag.kod, vanner: this.lista(jag.kod, d, nu), ...this.veckoJag(jag, d) };
   }
   van(id, kod, nu) {
     const jag = this.jag(id, nu);
@@ -407,7 +424,8 @@ export class Hub extends DurableObject {
       if (this.antal(jag.kod) >= MAX_VANNER || this.antal(kod) >= MAX_VANNER) return { ok: false, fel: 'full' };
       this.sql.exec('INSERT OR IGNORE INTO vanner (a, b, t) VALUES (?, ?, ?), (?, ?, ?)', jag.kod, kod, nu, kod, jag.kod, nu);
     }
-    return { ok: true, vanner: this.lista(jag.kod, lokal(nu, jag.tz).dag, nu) };
+    const d = lokal(nu, jag.tz).dag;
+    return { ok: true, vanner: this.lista(jag.kod, d, nu), ...this.veckoJag(jag, d) };
   }
   vanBort(id, kod, nu) {
     const jag = this.jag(id, nu);
@@ -420,12 +438,16 @@ export class Hub extends DurableObject {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
     this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
+    // veckans flest kunder (sedan totalt antal kunder). s7: räknas vid varje rapport, inte bara dagens första, så att
+    // siffran är veckans slutsiffra när veckan är slut. När en ny vecka börjar sparas den förra (fvecka, flager, fpoang).
+    const v = veckaAv(p.dag);
+    if (!jag.vecka || v > jag.vecka)
+      this.sql.exec('UPDATE spelare SET fvecka = ?, flager = ?, fpoang = ?, vecka = ?, vlager = ?, vpoang = ? WHERE id = ?',
+        jag.vecka ?? null, jag.vlager ?? null, jag.vpoang ?? null, v, p.stjarnor, p.tips, id);
+    else if (v === jag.vecka && (p.stjarnor > (jag.vlager || 0) || (p.stjarnor === jag.vlager && p.tips > (jag.vpoang || 0))))
+      this.sql.exec('UPDATE spelare SET vlager = ?, vpoang = ? WHERE id = ?', p.stjarnor, p.tips, id);
     if (jag.dag && p.dag <= jag.dag) return { ok: true, namn: jag.namn, push: [] };
     this.sql.exec('UPDATE spelare SET dag = ?, stjarnor = ?, tips = ?, ledtradar = ?, dag_t = ? WHERE id = ?', p.dag, p.stjarnor, p.tips, p.ledtradar, nu, id);
-    // veckans flest kunder (sedan totalt antal kunder)
-    const v = veckaAv(p.dag);
-    if (jag.vecka !== v || p.stjarnor > (jag.vlager || 0) || (p.stjarnor === jag.vlager && p.tips > (jag.vpoang || 0)))
-      this.sql.exec('UPDATE spelare SET vecka = ?, vlager = ?, vpoang = ? WHERE id = ?', v, p.stjarnor, p.tips, id);
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
