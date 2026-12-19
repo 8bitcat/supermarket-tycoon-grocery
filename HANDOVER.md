@@ -8,10 +8,15 @@ m9, m15, a2, a5, a6, a7, s1–s8, p4, p5 (p5 = nytt köp i ASC). Markera varje d
 `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport supermarket-tycoon-grocery --klar <id>`.
 Bygga iOS: `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery <version>`
 (appens EGET bygg.sh, inte mobilfabrikens).
-**Självuppdateringarna byggs på main men släpps INTE förrän Apple har godkänt 1.0:** den inskickade koden är taggen `v1.0-bygge3`.
-Släpp med `node tools/slapp.mjs <version> "<nytt>"` först efter godkännandet. Grupper: 1) m9+a2, m15, a5, a6, a7, p4 · 2) s1, s2, s3, s8 ·
-3) s4, s5, s6, s7. Kolla BESLUT.md («Självuppdatering 1») och framsteg.mjs för vad som är klart. p5 (julpaketet) går i nästa
-appversion som inAppPurchaseVersion med rekommenderat pris från spelets butik. Prov för kön: `tools/ko.mjs`, för köpen: `tools/kopprov.mjs`.
+**Självuppdateringarna (39 av 40) är BYGGDA på main men inte släppta.** Den inskickade koden är taggen `v1.0-bygge3`.
+När Apple har godkänt 1.0, i den här ordningen:
+1. Driftsätt servern (s7 Veckans topp behöver den): `bash tools/server-deploy.sh` och sedan `node server/test.mjs` (alla rader OK).
+2. Släpp självuppdateringen: `node tools/slapp.mjs 1.1.0 "<nytt>"`. Nytt: kvällen och stängningen, animationer, Veckans stånd,
+   önskningar, rusningen, julpynt (1–26 dec), utseende, packa leveransen, händelser och veckans topp.
+3. Kolla att version.json på Pages har den nya versionen, och skicka klart.mjs (typ slappt).
+Kvar: p5 (julpaketet) i nästa appversion som inAppPurchaseVersion med rekommenderat pris från spelets butik.
+Provskript för varje del: tools/{ko,kvall,borta,anim,stand,onskan,rusning,jul,vagg,utseende,packa,handelse,veckotopp,kopprov}.mjs.
+I december: lägg `?jul=0` på storebilder om App Store-bilderna inte ska visa pyntet.
 
 ## Var saker ligger
 - Spelet: `index.html` + `js/` (ES-moduler, ritat i kod med `js/kit.js`, Drömgården-stilen).
