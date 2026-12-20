@@ -1,4 +1,4 @@
-# Supermarket Tycoon: Grocery – överlämning (stängd 2026-12-20)
+# Supermarket Tycoon: Grocery – överlämning (stängd 2026-12-20, inget arbete pågår)
 
 ## Läget nu
 - **1.0 bygge 3 är INSKICKAD till App Review.** Inskick `c5d67112`, AFTER_APPROVAL, alla 7 köp med i samma inskick.
