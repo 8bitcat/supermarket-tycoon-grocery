@@ -10,6 +10,7 @@ import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fy
   utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg } from './spar.js';
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
+import { upplagg as upplaggLista } from './rutnat.js';
 import { portratt, utseende } from './folk.js';
 
 export const D = { namn: null, data: {}, t0: 0, rull: 0, hojd: 0, ko: [], flik: 0 };
@@ -620,6 +621,23 @@ const RUTOR = {
       if (d.ikon) { const ik = typeof d.ikon === 'string' ? R.ikon(d.ikon) : d.ikon; rita(ik, r.ix + Math.round((r.iw - ik.width) / 2), y + Math.round(Math.sin(t * 4))); y += ik.height + 6; }
       y += textblock(d.text, r.ix, y, r.iw, { f: F.text, lh: 10, mitt: true }) + 6;
       tangent('belon_ok', r.ix, y, r.iw, 22, d.knapp || T(['Great!', 'Toppen!']), () => stang(), { farg: 'gron' }); y += 26;
+      return y - y0;
+    });
+  },
+  // r2-s4: tre platser att spara butikens upplägg i (till exempel ett för rusningen)
+  upplagg(t) {
+    const r = ram(T(['Layouts', 'Upplägg']), t);
+    rullande(r, t, (y) => {
+      const y0 = y, u = upplaggLista(), bw = Math.floor((r.iw - 6) / 3);
+      y += textblock(T(['Save how the shop is set up, and set it up the same way again with one tap.', 'Spara hur butiken är uppställd, och ställ upp den likadant igen med ett tryck.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 6;
+      for (let i = 0; i < 3; i++) {
+        streck(r.ix, y, r.iw); y += 5;
+        skriv(T(['Layout {0}', 'Upplägg {0}'], i + 1), r.ix, y + 6, { f: F.text });
+        skriv(u[i] ? T(['{0} things', '{0} saker'], u[i].n) : T(['Empty', 'Tomt']), r.ix, y + 16, { f: F.text2 });
+        tangent('upplagg_spara_' + i, r.ix + r.iw - 2 * bw - 4, y + 2, bw, 22, u[i] ? T(['Replace', 'Ersätt']) : T(['Save', 'Spara']), () => H.upplaggSpara(i), { farg: 'gradde' });
+        if (u[i]) tangent('upplagg_anvand_' + i, r.ix + r.iw - bw, y + 2, bw, 22, T(['Use', 'Använd']), () => H.upplaggAnvand(i), { farg: 'gron' });
+        y += 28;
+      }
       return y - y0;
     });
   },

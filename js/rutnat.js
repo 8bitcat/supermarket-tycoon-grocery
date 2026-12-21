@@ -3,8 +3,8 @@
 // plan.js gör om till bildpunkter. Ritar ingenting.
 // En sak får inte stänga vägen: från dörren ska kunderna nå framsidan på varje hylla, banan vid varje kassa och
 // lagerdörren (Olle). Dörren (nere till höger) och rutan framför lagerdörren (uppe till höger) hålls alltid fria.
-import { SAKER, MAX_K, MAX_R, AVD_ORDNING, KASSOR } from './data.js';
-import { B, lay, sakTyp, ytaRekt, layVer, agerSak, staller } from './spar.js';
+import { SAKER, MAX_K, MAX_R, AVD_ORDNING, KASSOR, GRANNAR } from './data.js';
+import { B, lay, sakTyp, ytaRekt, layVer, agerSak, staller, layAndrad, spara } from './spar.js';
 
 export const N = MAX_K * MAX_R;
 const idx = (c, r) => r * MAX_K + c;
@@ -180,5 +180,71 @@ export function ordnaGammal(plan, extra = []) {
   b.yta = 4; b.lay = [];
   for (const id of ids) { const p = hittaPlats(id); if (p) b.lay.push({ id, c: p.c, r: p.r }); }
   return false;
+}
+// ---------- r2-s4: «Ordna åt mig» och tre sparade upplägg ----------
+// Ordningen: kassorna först (närmast dörren), avdelningarna i spelets ordning med grannparen intill varandra, sist
+// korgstationen, ståndet och inredningen. hittaPlats ger varannan rad uppifrån, så två i rad hamnar bredvid varandra.
+const RESTEN = { station: 0, stand: 1, dekor: 2 };
+function ordningFor(ids) {
+  const avd = AVD_ORDNING.filter((d) => ids.includes('avd:' + d)), ut = [];
+  for (const d of avd) {
+    if (ut.includes('avd:' + d)) continue;
+    ut.push('avd:' + d);
+    const g = GRANNAR.find((x) => x.a === d || x.b === d), o = g && (g.a === d ? g.b : g.a);
+    if (o && avd.includes(o) && !ut.includes('avd:' + o)) ut.push('avd:' + o);
+  }
+  const kassor = ids.filter((i) => sakTyp(i) === 'kassa').sort();
+  const resten = ids.filter((i) => sakTyp(i) !== 'kassa' && sakTyp(i) !== 'avd').sort((a, b) => (RESTEN[sakTyp(a)] ?? 9) - (RESTEN[sakTyp(b)] ?? 9));
+  return kassor.concat(ut, resten);
+}
+// avdelningarna med en ruta emellan (så att lapparna inte krockar; grannar räknas ändå), annars första lediga plats
+function snyggPlats(id) {
+  if (sakTyp(id) === 'avd') {
+    const R = ytaRekt(), s = SAKER.avd, rader = [];
+    for (let r = R.r0; r <= R.r1 - s.h + 1; r++) rader.push(r);
+    rader.sort((a, b) => ((a - R.r0) % 2) - ((b - R.r0) % 2) || a - b);
+    for (const r of rader) for (let c = R.c0; c <= R.c1 - s.w + 1; c += s.w + 1) if (kanStalla(id, c, r) === 'ok') return { c, r };
+  }
+  return hittaPlats(id);
+}
+// ställer ut allt som står i butiken i ordning → det gamla upplägget (för Ångra), eller null om allt inte fick plats
+// ställer ut ids i ordning på tom butik med platsvalet f → true om allt fick plats
+function stallAlla(ids, f) {
+  const b = B(); b.lay = [];
+  for (const id of ids) { const p = f(id); if (!p) return false; b.lay.push({ id, c: p.c, r: p.r }); }
+  return true;
+}
+// först med en ruta mellan hyllorna, sedan tätt, sist med kassorna efter hyllorna; går inget står butiken kvar
+function stallUppBast(ids) {
+  const o = ordningFor(ids), kassorSist = o.filter((i) => sakTyp(i) !== 'kassa').concat(o.filter((i) => sakTyp(i) === 'kassa'));
+  return stallAlla(o, snyggPlats) || stallAlla(o, hittaPlats) || stallAlla(kassorSist, hittaPlats);
+}
+export function ordnaAt() {
+  const b = B(), fore = lay().map((s) => ({ ...s }));
+  if (!stallUppBast(fore.map((s) => s.id))) { b.lay = fore; return null; }
+  layAndrad();
+  return fore;
+}
+export function tillbaka(fore) { B().lay = fore.map((s) => ({ ...s })); layAndrad(); }
+export const upplagg = () => { const b = B(); if (!Array.isArray(b.upplagg)) b.upplagg = [null, null, null]; return b.upplagg; };
+export function sparaUpplagg(i) { upplagg()[i] = { lay: lay().map((s) => ({ ...s })), n: lay().length }; spara(true); }
+// ställer upp ett sparat upplägg. Bara det som står i butiken nu flyttas; det som inte får stå där det stod (butiken
+// har vuxit, något nytt står i vägen) och det som är nytt sedan dess ställs ut på första lediga plats. → true/false
+export function anvandUpplagg(i) {
+  const u = upplagg()[i]; if (!u) return false;
+  const b = B(), fore = lay().map((s) => ({ ...s })), nu = new Set(fore.map((s) => s.id)), rest = [];
+  b.lay = [];
+  for (const s of u.lay) {
+    if (!nu.has(s.id)) continue;
+    if (kanStalla(s.id, s.c, s.r) === 'ok') b.lay.push({ id: s.id, c: s.c, r: s.r }); else rest.push(s.id);
+  }
+  for (const s of fore) if (!b.lay.some((x) => x.id === s.id) && !rest.includes(s.id)) rest.push(s.id);
+  for (const id of ordningFor(rest)) {
+    const p = snyggPlats(id);
+    if (!p) { b.lay = fore; return false; }
+    b.lay.push({ id, c: p.c, r: p.r });
+  }
+  layAndrad();
+  return true;
 }
 export { agerSak, staller };

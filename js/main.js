@@ -14,7 +14,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
-import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal } from './rutnat.js';
+import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal, ordnaAt, tillbaka, sparaUpplagg, anvandUpplagg } from './rutnat.js';
 import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K, DEKOR } from './data.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, ritaTipsHand, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
@@ -308,6 +308,12 @@ function ritaByggList(t, y) {
       tangent('flytta_flytta', 4, y + 18, bw, 22, T(['Move', 'Flytta']), () => startStall(g.vald), { farg: 'gul' });
       tangent('flytta_bort', 8 + bw, y + 18, bw, 22, T(['Remove', 'Ta bort']), () => byggTaBort(g.vald), { farg: 'rod' });
     }
+    // r2-s4: Ordna åt mig (Ångra efteråt) och de sparade uppläggen
+    if (!g.vald && !guideAktiv()) {
+      if (g.fore) tangent('flytta_angra', 4, y + 18, bw, 22, T(['Undo', 'Ångra']), () => { tillbaka(g.fore); g.fore = null; ordna(); omdirigera(); ljud.spela('bygg'); st8('ordna_angra'); }, { farg: 'gradde' });
+      else tangent('flytta_ordna', 4, y + 18, bw, 22, T(['Tidy up', 'Ordna']), () => ordnaKnapp(), { farg: 'gul' });
+      tangent('flytta_upplagg', 8 + bw, y + 18, bw, 22, T(['Layouts', 'Upplägg']), () => visa('upplagg'), { farg: 'gradde' });
+    }
     tangent('flytta_klar', Y.b - 4 - bw, y + 18, bw, 22, T(['Done', 'Klar']), () => { G.bygg = null; }, { farg: 'gron' });
     return;
   }
@@ -317,6 +323,16 @@ function ritaByggList(t, y) {
   if (!guideAktiv()) tangent('bygg_avbryt', 4, y + 26, bw, 22, T(['Cancel', 'Avbryt']), () => { G.bygg = null; ljud.spela('stang'); }, { farg: 'gradde' });
   tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' && !(guideAktiv() && !g.rord) ? 'gron' : 'gradde', ikon: g.gem ? R.ikon('gem') : g.kost ? R.ikon('mynt') : null });
 }
+// r2-s4: Ordna åt mig ställer upp allt som står i butiken snyggt; det gamla upplägget finns kvar för Ångra
+function ordnaKnapp() {
+  const fore = ordnaAt();
+  if (!fore) { ljud.spela('varning'); lapp(T(['Everything would not fit. The shop is as before.', 'Allt fick inte plats. Butiken är som förut.']), F.gul0, { d: 3 }); return; }
+  ordna(); omdirigera(); ljud.spela('bygg'); st8('ordna');
+  if (G.bygg) G.bygg.fore = fore;
+  lapp(T(['All tidied up! Undo brings back your own layout.', 'Nu är det ordnat! Ångra ger tillbaka ditt eget upplägg.']), F.gul0, { d: 3.5 });
+  setTimeout(kollaGrannar, 900);
+}
+window.__ordna = { ordna: () => ordnaKnapp(), spara: (i) => sparaUpplagg(i), anvand: (i) => anvandUpplagg(i) };
 window.__granne = { par: () => grannPar(), pris: (d) => varaPris(d) };
 window.__betyg = () => betyg();
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
@@ -458,6 +474,15 @@ kvittoHandelser({
   musik: () => ljud.vaxlaMusik(), ljudAv: () => ljud.vaxlaLjud(),
   notisPa: () => notisOn(), notiser: () => setNotis(!notisOn()),
   sprak: (k) => valjSprak(k),
+  upplaggSpara: (i) => { sparaUpplagg(i); st8('upplagg_spara'); ljud.spela('bygg'); lapp(T(['Layout {0} saved.', 'Upplägg {0} är sparat.'], i + 1), F.gron0, { d: 2.5 }); },
+  upplaggAnvand: (i) => {
+    const fore = lay().map((s) => ({ ...s }));
+    if (!anvandUpplagg(i)) { ljud.spela('varning'); lapp(T(['Everything would not fit. The shop is as before.', 'Allt fick inte plats. Butiken är som förut.']), F.gul0, { d: 3 }); return; }
+    stang(); ordna(); omdirigera(); ljud.spela('bygg'); st8('upplagg_anvand');
+    if (G.bygg) G.bygg.fore = fore;
+    lapp(T(['Layout {0} is set up. Undo brings back the one before.', 'Upplägg {0} är uppställt. Ångra ger tillbaka det förra.'], i + 1), F.gul0, { d: 3.5 });
+    setTimeout(kollaGrannar, 900);
+  },
   guide: () => { st8('guide_omstart'); stang(); G.bygg = null; guideStart(1); },
   betyg: () => { st8('betyg_lank'); oppnaUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
   lank: (k) => oppnaUrl(WEB + (k === 'privacy' ? 'privacy.html' : 'support.html')),

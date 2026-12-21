@@ -362,7 +362,7 @@
  "Yours": "Din",
  "{0} coins": "{0} mynter",
  "{0} gems": "{0} edelstener",
- "Use": "Velg",
+ "Use": "Bruk",
  "{0} is yours! It shows in every shop.": "{0} er din! Den vises i alle butikker.",
  "Drag the goods to the right shelf!": "Dra varene til riktig hylle!",
  "+{0} each": "+{0} per vare",
@@ -487,5 +487,18 @@
  "Fountain": "Fontene",
  "10% more customers, happier nearby.": "10 % flere kunder, gladere i nærheten.",
  "Shop rating": "Butikkens vurdering",
- "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Butikken din har {0} av 5 stjerner. Glade kunder og hjerter trekker opp. Lange køer, tomme hyller, gamle varer og sinte kunder trekker ned. Flere stjerner gir flere kunder."
+ "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Butikken din har {0} av 5 stjerner. Glade kunder og hjerter trekker opp. Lange køer, tomme hyller, gamle varer og sinte kunder trekker ned. Flere stjerner gir flere kunder.",
+ "Undo": "Angre",
+ "Tidy up": "Rydd",
+ "Layouts": "Oppsett",
+ "Everything would not fit. The shop is as before.": "Alt fikk ikke plass. Butikken er som før.",
+ "All tidied up! Undo brings back your own layout.": "Nå er det ryddig! Angre gir deg ditt eget oppsett igjen.",
+ "Layout {0} saved.": "Oppsett {0} er lagret.",
+ "Layout {0} is set up. Undo brings back the one before.": "Oppsett {0} er satt opp. Angre gir deg det forrige igjen.",
+ "Save how the shop is set up, and set it up the same way again with one tap.": "Lagre hvordan butikken er satt opp, og sett den opp likt igjen med ett trykk.",
+ "Layout {0}": "Oppsett {0}",
+ "{0} things": "{0} ting",
+ "Empty": "Tom",
+ "Replace": "Erstatt",
+ "Save": "Lagre"
 }

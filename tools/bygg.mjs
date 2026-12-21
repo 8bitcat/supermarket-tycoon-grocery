@@ -255,6 +255,50 @@ if (ska('betyg')) {
   if (ruta !== 'info') fel.push('betyg: skylten öppnade ingen förklaring');
   await p.close();
 }
+// r2-s4: Ordna åt mig ställer upp butiken (grannarna bredvid varandra), Ångra ger tillbaka; tre sparade upplägg
+if (ska('ordna')) {
+  const lay = [{ id: 'avd:frukt', c: 1, r: 4 }, { id: 'avd:mejeri', c: 6, r: 4 }, { id: 'avd:brod', c: 2, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }];
+  const s = spar({ avd: ['frukt', 'brod', 'mejeri'], niva: 6, yta: 2, lay, station: false });
+  const p = await sida('ordna', s);
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  await vanta(p, 800);
+  const L0 = () => p.evaluate(() => JSON.stringify(window.__S.b[0].lay.map((x) => [x.id, x.c, x.r]).sort()));
+  const fore = await L0();
+  await p.evaluate(() => { window.__G.bygg = { lage: 'flytta', vald: null }; }); await vanta(p, 300);
+  await bild(p, '18-ordna-fore');
+  await tryck(p, 'flytta_ordna'); await vanta(p, 1200);
+  const efter = await L0(), par = await p.evaluate(() => window.__granne.par());
+  await bild(p, '18b-ordna-efter');
+  await tryck(p, 'flytta_angra'); await vanta(p, 500);
+  const angrat = await L0();
+  // spara det egna upplägget i plats 1, ordna, och ställ upp plats 1 igen
+  await tryck(p, 'flytta_upplagg'); await vanta(p, 700);
+  await tryck(p, 'upplagg_spara_0'); await vanta(p, 400);
+  await bild(p, '18c-upplagg');
+  await p.evaluate(() => window.__stang()); await vanta(p, 400);
+  await tryck(p, 'flytta_ordna'); await vanta(p, 600);
+  await tryck(p, 'flytta_upplagg'); await vanta(p, 700);
+  await tryck(p, 'upplagg_anvand_0'); await vanta(p, 700);
+  const atersatt = await L0();
+  console.log('ordna före', fore, '\n efter', efter, 'par', JSON.stringify(par), '\n ångrat', angrat === fore, 'upplägg', atersatt === fore);
+  if (efter === fore || par.length !== 1) fel.push('ordna: butiken ordnades inte, eller grannarna hamnade inte bredvid varandra');
+  if (angrat !== fore) fel.push('ordna: Ångra gav inte tillbaka upplägget');
+  if (atersatt !== fore) fel.push('ordna: det sparade upplägget ställdes inte upp');
+  await p.close();
+  // den minsta butiken, full: Ordna ska ändå få plats med allt
+  for (const yta of [0, 1, 3]) {
+    const p2 = await sida('ordna-' + yta, spar({ avd: ['frukt', 'brod', 'mejeri', 'frys', 'kott', 'kaffe'].slice(0, [4, 5, 6, 6][yta]), niva: 8, yta, station: yta > 0 }));
+    await p2.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); }); await vanta(p2, 600);
+    const n0 = await p2.evaluate(() => window.__S.b[0].lay.length);
+    await p2.evaluate(() => { window.__G.bygg = { lage: 'flytta', vald: null }; }); await vanta(p2, 200);
+    const d0 = await p2.evaluate(() => window.__D.namn); await tryck(p2, 'flytta_ordna'); await vanta(p2, 900); console.log('ruta före', d0, 'bygg', await p2.evaluate(() => window.__G.bygg?.lage));
+    const r = await p2.evaluate(() => ({ n: window.__S.b[0].lay.length, angra: !!window.__G.bygg?.fore }));
+    await bild(p2, '18d-ordna-yta' + yta);
+    console.log('ordna yta', yta, 'saker', n0, '→', JSON.stringify(r));
+    if (r.n !== n0) fel.push('ordna: saker försvann i storlek ' + yta);
+    await p2.close();
+  }
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));
@@ -292,6 +336,7 @@ if (ska('utbygg')) {
   await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
   await vanta(p, 800); await bild(p, '11-fore-utbyggnad');
   await tryck(p, 'utbygg'); await vanta(p, 400);
+  for (let i = 0; i < 15 && !(await p.evaluate(() => !!window.__yta('utbygg_kop'))); i++) await vanta(p, 200);
   await bild(p, '12-utbygg-ruta');
   await tryck(p, 'utbygg_kop'); for (const n of ['a', 'b', 'c', 'd', 'e', 'f']) { await bild(p, '12' + n + '-utbygger'); await vanta(p, 150); } await vanta(p, 2500);
   await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
