@@ -12,6 +12,11 @@
 - **Inga självuppdateringar medan 1.1 ligger i granskning.**
 
 ## Nästa steg
+**Överlämning 21 dec sent (efter 9afad71, gräset och parkeringen):** jag stoppade inskicket. Bygge 5 med den nya utsidan
+ska ersätta bygge 4. Bilderna i `app/store/skarmbilder` är blandade (de/fr/en/sv har tegel, resten gräs), och
+`bilder --om` stoppades mitt i uppladdningen. Ta om alla bilder och kör `bilder --om` igen. Koppla bygge 5 med
+`asc-app.mjs bygge` och kör `asc-testflight.mjs`. Därefter `asc-event.mjs utkast byggut` och `asc-app.mjs skicka`.
+
 1. Skärmbilderna (`node tools/storebilder.mjs alla`) → `asc-app.mjs bilder --om` → `asc-event.mjs utkast byggut` →
    `asc-app.mjs skicka`. Sedan `framsteg.mjs --klar` för r2-p3, r2-p4, r2-p5.
 2. Efter godkännandet: kolla att händelsen syns från 4 jan och att Vinterpaketet går att köpa i TestFlight-sandlådan.
