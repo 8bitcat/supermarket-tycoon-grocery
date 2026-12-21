@@ -14,7 +14,8 @@ const ska = (n) => !VAL || VAL.includes(n);
 async function sida(namn, spar) {
   const p = await br.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2 });
   p.on('pageerror', (e) => fel.push(namn + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
-  p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_') && !m.text().includes('503')) fel.push(namn + ': ' + m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_') && !m.text().includes('503') && !m.text().includes('status of 404')) fel.push(namn + ': ' + m.text()); });
+  p.on('response', (r) => { if (r.status() === 404 && !r.url().includes('/audio/')) fel.push(namn + ': 404 ' + r.url()); });
   await p.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
   if (spar) await p.addInitScript((s) => { localStorage.setItem('grocery.spar', JSON.stringify(s)); }, spar);
   await p.goto(`http://127.0.0.1:${PORT}/?${spar ? '' : 'ny&'}lang=${LANG}&notch&jul=0`);
@@ -92,9 +93,10 @@ if (ska('kanslor')) {
   for (let i = 0; i < 16; i++) { await vanta(p, 1000); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
   await bild(p, '9-kanslor');
   // en smitare: tvinga nästa kund att smita och ta bilden när han smyger
-  await p.evaluate(() => { const k = window.__SIM.kunder.find((k) => k.korg?.length && k.fas !== 'ut' && k.fas !== 'smyger'); if (k) { k.tjuv = true; } });
+  // bara en kund som fortfarande handlar går mot dörren i stället för kassan (den som står i kön har redan valt)
   let sag = false;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 120; i++) {
+    if (i % 8 === 0) await p.evaluate(() => { for (const k of window.__SIM.kunder) if (k.fas === 'in' || k.fas === 'handla') k.tjuv = true; if (!window.__SIM.kunder.some((k) => k.fas === 'in' || k.fas === 'handla')) window.__nyKund?.(); });
     await vanta(p, 250);
     const s = await p.evaluate(() => window.__SIM.kunder.some((k) => k.fas === 'smyger'));
     if (s) { await vanta(p, 500); await bild(p, '10-smitare'); sag = true; break; }

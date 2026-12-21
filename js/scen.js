@@ -143,7 +143,11 @@ function ritaUtbyggnad(t, H) {
   const kan = B().niva >= n.niva, s1 = T(['Expand', 'Bygg ut']), s2 = kan ? tal(ytaKost()) : T(['Level {0}', 'Nivå {0}'], n.niva);
   const ik = R.ikon(kan ? 'mynt' : 'las'), w = Math.max(bredden(s1), bredden(s2) + ik.width + 3) + 10, hh = 24;
   let sx = Math.round(L.sx + L.sw / 2 - w / 2), sy = Math.round((Math.max(L.top, y0) + L.wy) / 2 - hh / 2);
-  if (L.wy - Math.max(L.top, y0) < hh + 4) { sy = L.wy + 4; sx = L.sx - w - 3 >= 2 ? L.sx - w - 3 : L.sx + L.sw + 3; if (sx + w > L.w - 2) return; }
+  if (L.wy - Math.max(L.top, y0) < hh + 4) {
+    // för trångt i förrådet: skylten står ovanför den streckade rutan, annars bredvid butiken
+    if (y0 - 4 - hh >= L.top + 2) sy = y0 - 4 - hh;
+    else { sy = L.wy + 4; sx = L.sx - w - 3 >= 2 ? L.sx - w - 3 : L.sx + L.sw + 3; if (sx + w > L.w - 2) return; }
+  }
   fyll(sx + 2, sy + 2, w, hh, 'rgba(20,10,8,0.5)'); fyll(sx, sy, w, hh, '#221a26'); fyll(sx + 1, sy + 1, w - 2, hh - 2, '#c4925a'); fyll(sx + 1, sy + 1, w - 2, 1, '#e2b880');
   skriv(s1, sx + w / 2, sy + 3, { mitt: true, f: F.text });
   const bx = sx + Math.round((w - bredden(s2) - ik.width - 3) / 2); rita(ik, bx, sy + 12); skriv(s2, bx + ik.width + 3, sy + 14, { f: kan && S.mynt >= ytaKost() ? F.text : F.text2 });

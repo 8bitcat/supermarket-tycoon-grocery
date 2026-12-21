@@ -124,6 +124,14 @@
   "sv": "+10 % på allt som säljs"
  },
  {
+  "en": "Shop Alarm",
+  "sv": "Larmbåge"
+ },
+ {
+  "en": "The alarm stops customers who sneak out",
+  "sv": "Larmet stoppar kunder som smiter"
+ },
+ {
   "en": "Cashier at till 1",
   "sv": "Kassörska i kassa 1"
  },
@@ -580,28 +588,52 @@
   "sv": "1 000 gem"
  },
  {
+  "en": "Welcome to Hilda's old corner shop! It is empty: you build everything yourself. Let's start with fruit and veg.",
+  "sv": "Välkommen till Hildas gamla hörnbutik! Den är tom: du bygger upp allt själv. Vi börjar med frukt och grönt."
+ },
+ {
+  "en": "Tap Build.",
+  "sv": "Tryck på Bygg."
+ },
+ {
+  "en": "Choose the fruit and veg counter.",
+  "sv": "Välj disken för frukt och grönt."
+ },
+ {
+  "en": "Tap the floor where the counter should stand. Green means it fits. Then tap Place.",
+  "sv": "Tryck på golvet där disken ska stå. Grönt betyder att den får plats. Tryck sedan på Ställ ut."
+ },
+ {
+  "en": "Customers need somewhere to pay. Tap Build again.",
+  "sv": "Kunderna måste kunna betala. Tryck på Bygg igen."
+ },
+ {
+  "en": "Choose the till.",
+  "sv": "Välj kassan."
+ },
+ {
+  "en": "Put the till near the door. Customers queue in the lane on its left. Then tap Place.",
+  "sv": "Ställ kassan nära dörren. Kunderna köar i banan till vänster om den. Tryck sedan på Ställ ut."
+ },
+ {
+  "en": "The counter is almost empty. Tap it to fill it with fruit.",
+  "sv": "Disken är nästan tom. Tryck på den och fyll på med frukt."
+ },
+ {
   "en": "A customer is waiting at the till! Tap the till to scan her shopping.",
   "sv": "En kund väntar i kassan! Tryck på kassan för att scanna varorna."
  },
  {
-  "en": "Your first customer is on the way to the till!",
-  "sv": "Din första kund är på väg till kassan!"
+  "en": "Your first customer is on the way!",
+  "sv": "Din första kund är på väg!"
  },
  {
-  "en": "The fruit shelf is almost empty. Tap it to refill it from the stockroom.",
-  "sv": "Frukthyllan är nästan tom. Tryck på den för att fylla på från lagret."
+  "en": "Well done! Under Build you place more shelves, baskets and tills. When the shop gets crowded, expand it.",
+  "sv": "Snyggt! Under Bygg ställer du ut fler hyllor, korgar och kassor. När det blir trångt bygger du ut butiken."
  },
  {
-  "en": "Bertil wants fresh bread. Tap Build.",
-  "sv": "Bertil vill ha nybakat bröd. Tryck på Bygg."
- },
- {
-  "en": "Build the bakery. More departments bring more customers.",
-  "sv": "Bygg bageriet. Fler avdelningar ger fler kunder."
- },
- {
-  "en": "The regulars give you jobs every day. Tap Goals.",
-  "sv": "Stamkunderna ger dig uppdrag varje dag. Tryck på Mål."
+  "en": "Next",
+  "sv": "Nästa"
  },
  {
   "en": "Skip",
@@ -680,6 +712,74 @@
   "sv": "Välj"
  },
  {
+  "en": "Till {0}",
+  "sv": "Kassa {0}"
+ },
+ {
+  "en": "Basket stand",
+  "sv": "Korgstation"
+ },
+ {
+  "en": "This week's stall",
+  "sv": "Veckans stånd"
+ },
+ {
+  "en": "Move or remove",
+  "sv": "Flytta eller ta bort"
+ },
+ {
+  "en": "In the store room",
+  "sv": "I förrådet"
+ },
+ {
+  "en": "Ready to place. Free.",
+  "sv": "Redo att ställa ut. Gratis."
+ },
+ {
+  "en": "Place",
+  "sv": "Ställ ut"
+ },
+ {
+  "en": "Buy",
+  "sv": "Köp"
+ },
+ {
+  "en": "Being built…",
+  "sv": "Byggs …"
+ },
+ {
+  "en": "{0} per item",
+  "sv": "{0} per vara"
+ },
+ {
+  "en": "fresh goods",
+  "sv": "färskvaror"
+ },
+ {
+  "en": "Opens at level {0}",
+  "sv": "Öppnar på nivå {0}"
+ },
+ {
+  "en": "Lv {0}",
+  "sv": "Nv {0}"
+ },
+ {
+  "en": "More tills, shorter queues.",
+  "sv": "Fler kassor, kortare köer."
+ },
+ {
+  "en": "Customers take a basket and buy more.",
+  "sv": "Kunderna tar en korg och köper mer."
+ },
+ {
+  "en": "Expand the shop",
+  "sv": "Bygg ut butiken"
+ },
+ {
+  "en": "Bigger shop: {0} × {1} squares.",
+  "sv": "Större butik: {0} × {1} rutor."
+ },
+ {
   "en": "Stockroom",
   "sv": "Lagret"
  },
@@ -736,24 +836,12 @@
   "sv": "Personal och kassor"
  },
  {
-  "en": "Till {0}",
-  "sv": "Kassa {0}"
- },
- {
   "en": "Open · {0} works here",
   "sv": "Öppen · {0} jobbar här"
  },
  {
   "en": "Built. Hire a cashier to open it.",
   "sv": "Byggd. Anställ en kassör så öppnar den."
- },
- {
-  "en": "More tills, shorter queues.",
-  "sv": "Fler kassor, kortare köer."
- },
- {
-  "en": "Opens at level {0}",
-  "sv": "Öppnar på nivå {0}"
  },
  {
   "en": "Scans on its own, in every shop.",
@@ -784,12 +872,8 @@
   "sv": "Bygg"
  },
  {
-  "en": "Departments",
-  "sv": "Avdelningar"
- },
- {
-  "en": "Shop",
-  "sv": "Butiken"
+  "en": "Upgrades",
+  "sv": "Förbättra"
  },
  {
   "en": "Town",
@@ -798,22 +882,6 @@
  {
   "en": "Decor",
   "sv": "Utseende"
- },
- {
-  "en": "{0} per item",
-  "sv": "{0} per vara"
- },
- {
-  "en": "fresh goods",
-  "sv": "färskvaror"
- },
- {
-  "en": "Being built…",
-  "sv": "Byggs …"
- },
- {
-  "en": "Lv {0}",
-  "sv": "Nv {0}"
  },
  {
   "en": "You are here.",
@@ -838,6 +906,22 @@
  {
   "en": "Your other shops earn {0} coins a minute.",
   "sv": "Dina andra butiker tjänar {0} mynt i minuten."
+ },
+ {
+  "en": "Your shop is {0} × {1} squares.",
+  "sv": "Butiken är {0} × {1} rutor."
+ },
+ {
+  "en": "The shop is as big as it gets!",
+  "sv": "Större än så här blir butiken inte!"
+ },
+ {
+  "en": "Expand to {0} × {1}",
+  "sv": "Bygg ut till {0} × {1}"
+ },
+ {
+  "en": "More room for shelves and tills. Everything stays where it is.",
+  "sv": "Mer plats för hyllor och kassor. Allt står kvar där det står."
  },
  {
   "en": "Goals",
@@ -882,6 +966,10 @@
  {
   "en": "Delivery streak: {0} days. A missed day is forgiven.",
   "sv": "Leveranser i rad: {0} dagar. En missad dag förlåts."
+ },
+ {
+  "en": "Shop",
+  "sv": "Köp"
  },
  {
   "en": "One-time · {0} left",
@@ -1196,6 +1284,26 @@
   "sv": "Rusning! Dubbelt så många kunder till 18:00."
  },
  {
+  "en": "A customer is sneaking out without paying! Tap her!",
+  "sv": "En kund smiter utan att betala! Tryck på henne!"
+ },
+ {
+  "en": "Someone is sneaking out! Tap her!",
+  "sv": "Någon smiter! Tryck på henne!"
+ },
+ {
+  "en": "Caught! She blushes and pays {0} coins.",
+  "sv": "Fast! Hon rodnar och betalar {0} mynt."
+ },
+ {
+  "en": "Beep! The alarm stopped a customer. She goes to the till.",
+  "sv": "Pip! Larmet stoppade en kund. Hon går till kassan."
+ },
+ {
+  "en": "A customer slipped out with {0} coins of goods!",
+  "sv": "En kund smet med varor för {0} mynt!"
+ },
+ {
   "en": "A new record day!",
   "sv": "Ett nytt rekord!"
  },
@@ -1236,6 +1344,86 @@
   "sv": "Den här veckan är det {0}, men du har ingen {1} än. Bygg den och var med!"
  },
  {
+  "en": "Needs shop level {0}.",
+  "sv": "Kräver butiksnivå {0}."
+ },
+ {
+  "en": "The builders are busy with another department.",
+  "sv": "Byggarna håller på med en annan avdelning."
+ },
+ {
+  "en": "The shop is full. Expand it to make room!",
+  "sv": "Butiken är full. Bygg ut den så får det plats!"
+ },
+ {
+  "en": "Outside the shop.",
+  "sv": "Utanför butiken."
+ },
+ {
+  "en": "Something is in the way.",
+  "sv": "Något står i vägen."
+ },
+ {
+  "en": "It would block the way for the customers.",
+  "sv": "Den stänger vägen för kunderna."
+ },
+ {
+  "en": "The builders start on the {0}. Ready in {1}.",
+  "sv": "Byggarna börjar på {0}. Klar om {1}."
+ },
+ {
+  "en": "Till {0} is built! Hire a cashier to open it.",
+  "sv": "Kassa {0} är byggd! Anställ en kassör så öppnar den."
+ },
+ {
+  "en": "Customers take a basket and buy more!",
+  "sv": "Kunderna tar en korg och köper mer!"
+ },
+ {
+  "en": "The builders need {0}. Gems finish it right away.",
+  "sv": "Byggarna behöver {0}. Med gem blir det klart direkt."
+ },
+ {
+  "en": "The shop needs its first till. You can move it.",
+  "sv": "Butiken behöver sin första kassa. Du kan flytta den."
+ },
+ {
+  "en": "The builders are working here. You can move it.",
+  "sv": "Byggarna jobbar här. Du kan flytta den."
+ },
+ {
+  "en": "{0} is in the store room. Place it again under Build.",
+  "sv": "{0} står i förrådet. Ställ ut den igen under Bygg."
+ },
+ {
+  "en": "Tap what you want to move.",
+  "sv": "Tryck på det du vill flytta."
+ },
+ {
+  "en": "Move",
+  "sv": "Flytta"
+ },
+ {
+  "en": "Remove",
+  "sv": "Ta bort"
+ },
+ {
+  "en": "Done",
+  "sv": "Klar"
+ },
+ {
+  "en": "Free",
+  "sv": "Gratis"
+ },
+ {
+  "en": "Tap the floor to move it.",
+  "sv": "Tryck på golvet för att flytta."
+ },
+ {
+  "en": "Cancel",
+  "sv": "Avbryt"
+ },
+ {
   "en": "A one-time offer for new shopkeepers!",
   "sv": "Ett engångserbjudande för nya butiksägare!"
  },
@@ -1264,6 +1452,10 @@
   "sv": "Köpet gick inte igenom."
  },
  {
+  "en": "kassa:3",
+  "sv": "avd:kaffe"
+ },
+ {
   "en": "Thank you!",
   "sv": "Tack!"
  },
@@ -1276,8 +1468,8 @@
   "sv": "Reaskylten sitter uppe: dubbelt så många kunder!"
  },
  {
-  "en": "Till {0} is built! Hire a cashier to open it.",
-  "sv": "Kassa {0} är byggd! Anställ en kassör så öppnar den."
+  "en": "The shop is bigger: {0} × {1} squares!",
+  "sv": "Butiken är större: {0} × {1} rutor!"
  },
  {
   "en": "{0} is hired!",
@@ -1286,18 +1478,6 @@
  {
   "en": "{0} got faster!",
   "sv": "{0} blev snabbare!"
- },
- {
-  "en": "Needs shop level {0}.",
-  "sv": "Kräver butiksnivå {0}."
- },
- {
-  "en": "The builders are busy with another department.",
-  "sv": "Byggarna håller på med en annan avdelning."
- },
- {
-  "en": "The builders need {0}. Gems finish it right away.",
-  "sv": "Byggarna behöver {0}. Med gem blir det klart direkt."
  },
  {
   "en": "{0} improved!",
@@ -1448,8 +1628,16 @@
   "sv": "Tryck på kassan! {0} i kö"
  },
  {
+  "en": "Place: {0}",
+  "sv": "Ställ ut: {0}"
+ },
+ {
   "en": "Next: {0} at level {1}",
   "sv": "Nästa: {0} på nivå {1}"
+ },
+ {
+  "en": "The shop is full! Expand · {0}",
+  "sv": "Butiken är full! Bygg ut · {0}"
  },
  {
   "en": "Next: {0} · {1}",
@@ -1596,6 +1784,10 @@
   "sv": ".k."
  },
  {
+  "en": "Expand",
+  "sv": "Bygg ut"
+ },
+ {
   "en": "Rush hour!",
   "sv": "Rusning!"
  },
@@ -1614,10 +1806,6 @@
  {
   "en": "Tap!",
   "sv": "Tryck!"
- },
- {
-  "en": "IN",
-  "sv": "IN"
  },
  {
   "en": "CLOSED",

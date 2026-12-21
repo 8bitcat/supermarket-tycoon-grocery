@@ -20,6 +20,7 @@ function samla() {
       const en = avEsc(m[1]), sv = avEsc(m[2]);
       if (!/[A-Za-z]/.test(en) || /^\d+$/.test(en)) continue;
       if (f === 'main.js' && /^\d{10}$/.test(en)) continue;
+      if (/^[a-z]+:[a-z0-9]+$/.test(en)) continue;          // id:n för saker i butiken ('kassa:3'), ingen text
       if (!ut.has(en)) ut.set(en, { en, sv, fil: f });
     }
   }
