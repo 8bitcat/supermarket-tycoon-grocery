@@ -418,4 +418,8 @@ export default {
   "Second among your friends last week with {0} customers. +{1} gems": "2. miejsce wśród znajomych w zeszłym tygodniu, klienci: {0}. Klejnoty: +{1}",
   "Third among your friends last week with {0} customers. +{1} gems": "3. miejsce wśród znajomych w zeszłym tygodniu, klienci: {0}. Klejnoty: +{1}",
   "The trophy stands in your shop all week.": "Puchar stoi w twoim sklepie przez cały tydzień.",
+  "Customers push carts and buy 1 more item": "Klienci biorą wózki i kupują o 1 produkt więcej",
+  "Fresh paint!": "Świeża farba!",
+  "A real shop!": "Prawdziwy sklep!",
+  "Supermarket!": "Supermarket!",
 };

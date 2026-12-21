@@ -34,7 +34,7 @@ export const KEDJA_PER_MIN = 2;       // en tidigare butik tjänar (summan av av
 // ---------- förbättringar av butiken ----------
 export const FORB = {
   skylt:  { namn: ['Shop Window', 'Skyltfönster'], text: ['+15% customers', '+15 % kunder'], kost: [300, 1500, 8000, 40000, 200000], ikon: 'skylt' },
-  vagn:   { namn: ['Shopping Carts', 'Kundvagnar'], text: ['Customers buy 1 more item', 'Kunderna köper en vara till'], kost: [800, 6000, 60000, 600000], ikon: 'vagn' },
+  vagn:   { namn: ['Shopping Carts', 'Kundvagnar'], text: ['Customers push carts and buy 1 more item', 'Kunderna kör kundvagn och köper en vara till'], kost: [800, 6000, 60000, 600000], ikon: 'vagn' },
   hylla:  { namn: ['Bigger Shelves', 'Större hyllor'], text: ['+2 items per shelf', '+2 varor per hylla'], kost: [500, 4000, 30000, 250000, 2000000], ikon: 'hylla' },
   kyl:    { namn: ['Cool Counters', 'Kyldiskar'], text: ['Fresh goods last 40% longer', 'Färskvaror håller 40 % längre'], kost: [1200, 12000, 120000, 1200000], ikon: 'kyl' },
   musik:  { namn: ['Shop Radio', 'Butiksradio'], text: ['Customers wait 25% longer', 'Kunderna väntar 25 % längre'], kost: [700, 9000, 90000], ikon: 'radio' },

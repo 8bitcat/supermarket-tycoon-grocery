@@ -418,4 +418,8 @@ export default {
   "Second among your friends last week with {0} customers. +{1} gems": "Kavereistasi toinen viime viikolla, asiakkaita {0}. +{1} jalokiveä",
   "Third among your friends last week with {0} customers. +{1} gems": "Kavereistasi kolmas viime viikolla, asiakkaita {0}. +{1} jalokiveä",
   "The trophy stands in your shop all week.": "Pokaali on kaupassasi koko viikon.",
+  "Customers push carts and buy 1 more item": "Asiakkaat ottavat ostoskärryn ja ostavat 1 tuotteen lisää",
+  "Fresh paint!": "Vastamaalattu!",
+  "A real shop!": "Oikea kauppa!",
+  "Supermarket!": "Supermarketti!",
 };

@@ -169,6 +169,8 @@ export function stegFor(b, i) { const n = AVD_ORDNING.filter((d) => b.avd[d]).le
 export const stegNu = () => stegFor(B(), S.butik);
 const STEG_TVING = /[?&]steg=([0-3])/.exec(location.search)?.[1];
 export function stegSett() { const b = B(); if (b.steg == null || b.steg > stegNu()) b.steg = stegNu(); return STEG_TVING != null ? +STEG_TVING : b.steg; }
+// ett steg som inte är firat än: { fran, till } (null när butiken redan visar rätt steg eller steget är tvingat i ett prov)
+export function stegNytt() { const b = B(); if (STEG_TVING != null) return null; const fran = stegSett(); return stegNu() > fran ? { fran, till: stegNu() } : null; }
 export function stegKlart() { B().steg = stegNu(); spara(true); }
 // så många avdelningar som krävs för nästa steg (null = stormarknaden är nådd)
 export const stegNasta = () => (stegNu() >= 3 ? null : STEG_AVD[stegNu() + 1]);

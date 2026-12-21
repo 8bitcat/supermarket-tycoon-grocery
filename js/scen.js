@@ -39,7 +39,7 @@ const stegVid = (y) => (SIM.lyft && lyftY != null ? (y < lyftY ? SIM.lyft.till :
 const flimmer = (t) => { const p = t % 5.3; return !((p > 4.6 && p < 4.68) || (p > 4.8 && p < 4.96) || (p > 5.1 && p < 5.15)); };
 // en liten skylt med mörk kant (hyllornas lappar, i stormarknadens gula och vita prislappar)
 function etikett(x, y, w, farg) {
-  const [bas, ljus] = { vit: ['#f4f4f0', '#ffffff'], gul: ['#f8d838', '#fff2a0'], rod: ['#e0303a', '#f47a6e'], gron: ['#229a4a', '#5ad07a'] }[farg];
+  const [bas, ljus] = { vit: 'f4f4f0 ffffff', gul: 'f8d838 fff2a0', rod: 'e0303a f47a6e', gron: '229a4a 5ad07a' }[farg].split(' ').map((s) => '#' + s);
   fyll(x, y, w, 10, '#221a26'); fyll(x + 1, y + 1, w - 2, 8, bas); fyll(x + 1, y + 1, w - 2, 1, ljus);
 }
 const kassorFigurer = {};

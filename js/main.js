@@ -9,13 +9,13 @@ import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_S
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
-  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil } from './spar.js';
+  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik } from './butik.js';
-import { L, planera, ritaButik, ritaPrat } from './scen.js';
+import { L, planera, ritaButik, ritaPrat, LYFT_SEK } from './scen.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
 import * as R from './ritverk.js';
-import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA } from './fest.js';
+import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA, storText, konfetti } from './fest.js';
 import { startPacka, ritaPacka, packaAktiv, packaHandelser } from './packa.js';
 import { portratt, utseende } from './folk.js';
 import * as ljud from './ljud.js';
@@ -160,6 +160,8 @@ function saknas(vad = 'mynt') {
   lapp(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), F.gul0, { d: 4, kop: S.sessioner >= 2 && !guideAktiv() ? (start ? 'startkorg' : 'gemficka') : null });
 }
 const scenH = {
+  // korg- och vagnstationen vid entrén öppnar Bygg → Förbättringar, där Kundvagnar köps
+  station: () => { if (!guideAktiv()) visa('bygg', { flik: 1 }); },
   hylla: (d) => fyllPa(d),
   kassa: (i) => {
     const k = kundVidKassa(i);
@@ -626,6 +628,7 @@ function ritaAllt(t, nu) {
   ritaPacka(t, matY);
   ritaFlygMynt(t);
   ritaKvitto(t);
+  ritaLyft(t);
   if (G.fest) {
     const f = G.fest;
     if (!f.framme && t - f.t0 >= NIVA_FLYG) { f.framme = true; G.nivaStuds = t; ljud.spela('niva'); }
@@ -669,6 +672,34 @@ if (nySpelare) st8('ny_spelare');
 window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = ytaMed; window.__guide = () => guideSteg(); window.__nyKund = nyKund; window.__handelse = visaHandelse;
 
 // ---------- bildrutan ----------
+// ---------- butiken lyfts ett steg (grafiken): sliten hörnbutik → nymålad → riktig butik → stormarknad ----------
+// När antalet avdelningar når nästa steg (spar.js stegNytt) rullas den nya butiken fram uppifrån och ner (scen.js),
+// med stora bokstäver och konfetti. Väntar tills inget annat pågår, så att avtäckningen av avdelningen syns först.
+const STEG_TEXT = [null, ['Fresh paint!', 'Nymålat!'], ['A real shop!', 'En riktig butik!'], ['Supermarket!', 'Stormarknad!']];
+function kollaSteg() {
+  if (SIM.lyft || oppen() || guideAktiv() || packaAktiv() || SIM.avtack || G.fest || G.lada) return;
+  const n = stegNytt(); if (!n) return;
+  const t0 = performance.now() / 1000;
+  SIM.lyft = { t0, fran: n.fran, till: n.till };
+  G.lyft = { t0, text: T(STEG_TEXT[n.till]) };
+  ljud.spela('hurra'); st8('steg_' + n.till);
+  setTimeout(() => { stegKlart(); SIM.lyft = null; }, LYFT_SEK * 1000);
+}
+function ritaLyft(t) {
+  const f = G.lyft; if (!f) return;
+  const a = t - f.t0;
+  if (a > LYFT_SEK + 1.3) { G.lyft = null; return; }
+  // en lång text (t.ex. spanskans) delas på två rader vid mellanslaget närmast mitten
+  let rader = [f.text];
+  if (storText(f.text).width > Y.b - 6 && f.text.includes(' ')) {
+    const ord = f.text.split(' '); let bast = 1;
+    for (let i = 1; i < ord.length; i++) if (Math.abs(ord.slice(0, i).join(' ').length - f.text.length / 2) < Math.abs(ord.slice(0, bast).join(' ').length - f.text.length / 2)) bast = i;
+    rader = [ord.slice(0, bast).join(' '), ord.slice(bast).join(' ')];
+  }
+  const in_ = Math.min(1, a / 0.25), y = Math.round(Y.h * 0.42 - (1 - in_) * 10 + (a > LYFT_SEK + 1 ? (a - LYFT_SEK - 1) * -40 : 0));
+  konfetti(Y.b / 2, y + 8, a - 0.5, 44, 1.2);
+  genom(Math.min(1, in_ * 1.2), () => rader.forEach((r, i) => { const b = storText(r); rita(b, Math.round((Y.b - b.width) / 2), y + i * 25 - (rader.length - 1) * 12); }));
+}
 let forra = performance.now(), sekund = 0;
 function bildruta(nu) {
   const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
@@ -679,7 +710,7 @@ function bildruta(nu) {
   if (sekund >= 1) {
     sekund = 0;
     const d = byggKoll(); if (d) klarAvd(d);
-    kollaHandelse();
+    kollaHandelse(); kollaSteg();
     if (B().dag.tid !== undefined) B().dag.tid = SIM.tid;
   }
   ritaAllt(t, nu);

@@ -418,4 +418,8 @@ export default {
   "Second among your friends last week with {0} customers. +{1} gems": "Geçen hafta arkadaşların arasında {0} müşteriyle ikinci. +{1} elmas",
   "Third among your friends last week with {0} customers. +{1} gems": "Geçen hafta arkadaşların arasında {0} müşteriyle üçüncü. +{1} elmas",
   "The trophy stands in your shop all week.": "Kupa bütün hafta mağazanda duruyor.",
+  "Customers push carts and buy 1 more item": "Müşteriler alışveriş arabası alır ve 1 ürün daha alır",
+  "Fresh paint!": "Yeni boya!",
+  "A real shop!": "Gerçek bir market!",
+  "Supermarket!": "Süpermarket!",
 };

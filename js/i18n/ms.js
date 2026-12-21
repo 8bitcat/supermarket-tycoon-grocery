@@ -418,4 +418,8 @@ export default {
   "Second among your friends last week with {0} customers. +{1} gems": "Tempat ke-2 antara kawan anda minggu lepas dengan {0} pembeli. +{1} permata",
   "Third among your friends last week with {0} customers. +{1} gems": "Tempat ke-3 antara kawan anda minggu lepas dengan {0} pembeli. +{1} permata",
   "The trophy stands in your shop all week.": "Piala itu ada di kedai anda sepanjang minggu.",
+  "Customers push carts and buy 1 more item": "Pelanggan guna troli dan beli 1 barang lagi",
+  "Fresh paint!": "Cat baharu!",
+  "A real shop!": "Kedai sebenar!",
+  "Supermarket!": "Pasar raya!",
 };

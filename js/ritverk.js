@@ -309,7 +309,7 @@ export function hylla(typ, w, steg = 3) {
       else if (steg >= 1) { P.hl(1, 1, w - 2, mix(col, 0xffffff, 0.3)); P.hl(1, 2, w - 2, col); }
       if (typ === 'burkar' && ny) for (const y of [13, 22]) for (let x = 2; x < w - 2; x++) if (hash(x, y, 11) > 0.35) P.px(x, y, PACKS[Math.floor(hash(x, y, 12) * 8)]);
     }
-    if (steg === 0) slit(P, w, ['kyl', 'frysbox'].includes(typ));
+    if (steg === 0) slit(P, w, typ === 'kyl' || typ === 'frysbox');
     P.outline(OUT, 0.5);
     P.shadow(w / 2, 28, w / 2 - 1, 2.2, 0.34);
   });

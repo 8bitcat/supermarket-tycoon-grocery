@@ -418,4 +418,8 @@ export default {
   "Second among your friends last week with {0} customers. +{1} gems": "Nummer 2 blandt dine venner i sidste uge med {0} kunder. +{1} ædelsten",
   "Third among your friends last week with {0} customers. +{1} gems": "Nummer 3 blandt dine venner i sidste uge med {0} kunder. +{1} ædelsten",
   "The trophy stands in your shop all week.": "Pokalen står i din butik hele ugen.",
+  "Customers push carts and buy 1 more item": "Kunderne kører med indkøbsvogn og køber 1 vare mere",
+  "Fresh paint!": "Nymalet!",
+  "A real shop!": "En rigtig butik!",
+  "Supermarket!": "Supermarked!",
 };
