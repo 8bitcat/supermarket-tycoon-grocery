@@ -1,38 +1,21 @@
 # Supermarket Tycoon: Grocery – överlämning (uppdaterad 2026-12-21 kväll)
 
-## Läget nu (21 dec kväll, efter godkännandet)
-- **1.0 är GODKÄND och ute i App Store** (bygge 3, taggen `v1.0-bygge3`). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
-- **Servern är driftsatt** med veckofälten (`node server/test.mjs`: SERVERTEST GODKÄNT).
-- **Självuppdateringen 1.1.0 är släppt** (commit 6f67a28, tagg v1.1.0). version.json visar 1.1.0 och paketet svarar 200.
-  Den innehåller byggläget, den nya grafiken, rapport 1:s delar och rapport 2:s delar u1–u7, m1–m3, a1–a5, s1 och s2.
-- **Rapport 2:** 17/26 klara. Kvar: s3 betyg (pågår), s4 ordna åt mig, s5 besök vänner, s6 snattarveckan, p1–p5.
-- **App Store-läget (21 dec):** p5 Vinterpaketet får priset som spelets butik visar och skickas som inAppPurchaseVersion
-  i samma inskick som 1.1. Kör likhetskollen före inskick, inga prisord i event eller metadata.
-  **Inga självuppdateringar medan 1.1 ligger i granskning.**
-
-## Ny grafik 21 dec (byggd och pushad på main, INTE släppt)
-- Hela butiken är omritad i Pixelcity-stormarknadens stil (`js/pix.js`, `js/miljo.js`, `js/ritverk.js`, `js/folk.js`, `js/scen.js`).
-- Butiken börjar som en sliten hörnbutik och lyfts i tre steg vid 3, 5 och 8 avdelningar (`stegFor` i `js/spar.js`, lyftet i `kollaSteg` i `js/main.js`).
-- Kunderna bär kundkorg. Uppgraderingen Kundvagnar ger vagnar. Stationen vid entrén öppnar uppgraderingen.
-- Prov: `node tools/steg.mjs` (alla steg, korg och vagn, jul, butik 2) och `node tools/lyft.mjs [språk]` (lyftet 0→3, gammal sparfil, stationen). Bilder i `shots/pixelcity-*.png`, jämförelsen med förlagan i `shots/pixelcity-jamfor-forlaga.png`.
-- Går ut med nästa självuppdatering, i samma ordning som stegen nedan. App Store-bilderna (`tools/storebilder.mjs`) visar den gamla grafiken och bör tas om före nästa appversion.
-- `tools/onskan.mjs` och `tools/rusning.mjs` ger samma utfall som före omritningen (1 av 6 önskningar, timeout rad 46). De är inte rättade.
-
-## Byggläget 21 dec (byggt, provat och committat på main, INTE släppt)
-- Spelaren bygger butiken själv: tom butik på 7 × 4 rutor, ställer ut disk, hyllor, kassor och korgstation i ett rutnät
-  (`js/rutnat.js`) och bygger ut i fem storlekar. Kunderna visar känslor och kan smita. Detaljer: BESLUT.md «21 dec – spelaren bygger butiken själv».
-- Prov: `node tools/bygg.mjs [bredd höjd] [språk]` (`VAL=guide,kanslor,utbygg,gammal` väljer delar). Senast grönt i sv, de och fi.
-- Går ut med nästa självuppdatering, tillsammans med den nya grafiken. Ta om App Store-bilderna före nästa appversion.
-- Kvar att putsa (grafik, inte funktion): fler och tydligare varor på hyllorna, skyltar och prislappar som i förlagan,
-  mindre mörka fläckar på golvet i den slitna butiken och tomma ytan ovanför den lilla butiken.
+## Läget nu (21 dec sent)
+- **1.0 är ute i App Store** (bygge 3). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
+- **Självuppdateringen 1.1.0 är släppt.** Allt efter den (rapport 2 s3–s6, p1–p5) går ut med appversion 1.1.
+- **Appversion 1.1, bygge 4:** VALID, IN_BETA_TESTING, Carl INSTALLED. Paketet har spelversion 1.1.1 (`js/config.js`), högre
+  än självuppdateringen 1.1.0. Version 1.1 finns i ASC med texter (15 språk), undertitel, Notes och bygge 4 kopplat.
+- **Vinterpaketet** (`vinter`, $1.99) är READY_TO_SUBMIT och följer med 1.1-inskicket (`asc-app.mjs skicka` tar med köpen).
+- **In-App Event «Bygg ut-veckan»** (6850386509): texter och bilder COMPLETE på 15 språk. Läggs i samma inskick med
+  `asc-event.mjs utkast byggut` före `asc-app.mjs skicka`.
+- Likhetskollen: högst 2 % mot de andra tycoon-spelen. APPLE-FEL avbockad.
+- **Inga självuppdateringar medan 1.1 ligger i granskning.**
 
 ## Nästa steg
-1. Bygg resten av rapport 2 i ordning: s3, s4, s5 (serverändring), s6, p1, p2, p3 (nya App Store-bilder med den nya grafiken), p4 (undertitel och nyckelord, kolla NAMNVAL.md).
-   En commit, en rad i BESLUT.md och `framsteg.mjs --klar <id>` per del.
-2. Det som blir klart före 1.1-inskicket kan gå ut som självuppdatering 1.1.x. När 1.1 är inskickad: inga självuppdateringar.
-3. **p5 Vinterpaketet + appversion 1.1:** snö-utseende (s4-systemet), 2 000 mynt och 40 gem, januari–februari.
-   Köpet i `asc-iap.mjs`, `js/shop.js` och `js/data.js`. Bygge hemma (xtool/WSL), TestFlight-koll, inskick AFTER_APPROVAL
-   med köpet i samma reviewSubmission, sedan `framsteg.mjs --klar r2-p5`.
+1. Skärmbilderna (`node tools/storebilder.mjs alla`) → `asc-app.mjs bilder --om` → `asc-event.mjs utkast byggut` →
+   `asc-app.mjs skicka`. Sedan `framsteg.mjs --klar` för r2-p3, r2-p4, r2-p5.
+2. Efter godkännandet: kolla att händelsen syns från 4 jan och att Vinterpaketet går att köpa i TestFlight-sandlådan.
+3. Nästa självuppdatering måste vara högre än 1.1.1.
 
 ## Öppna frågor
 - AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja. Filer i `audio/sfx/<namn>.m4a` tar då över syntljuden, och
