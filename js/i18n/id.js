@@ -532,4 +532,7 @@ export default {
   "Winter only": "Hanya musim dingin",
   "In the {0}": "Dalam {0}",
   "Your shop is dressed for winter! Change it any time in Build → Decor.": "Tokomu sudah berhias musim dingin! Ganti kapan saja di Bangun → Gaya.",
+  "Expansion Week!": "Pekan Perluasan!",
+  "Let's build!": "Ayo bangun!",
+  "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.": "Sepanjang minggu, setiap pelanggan senang memberi pengalaman ganda. Naik level lebih cepat dan buka bagian serta toko yang lebih besar.",
 };

@@ -532,4 +532,7 @@ export default {
   "Winter only": "Kun om vinteren",
   "In the {0}": "I {0}",
   "Your shop is dressed for winter! Change it any time in Build → Decor.": "Din butik er klædt på til vinter! Skift når du vil under Byg → Stil.",
+  "Expansion Week!": "Udvidelsesugen!",
+  "Let's build!": "Lad os bygge!",
+  "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.": "Hele ugen giver hver glad kunde dobbelt erfaring. Nå nye niveauer hurtigere og lås afdelinger og større butikker op.",
 };

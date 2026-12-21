@@ -532,4 +532,7 @@ export default {
   "Winter only": "Sadece kışın",
   "In the {0}": "{0} içinde",
   "Your shop is dressed for winter! Change it any time in Build → Decor.": "Dükkânın kışa hazır! İstediğin zaman İnşa Et → Dekor bölümünden değiştir.",
+  "Expansion Week!": "Büyüme Haftası!",
+  "Let's build!": "Hadi inşa edelim!",
+  "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.": "Bütün hafta her mutlu müşteri iki kat deneyim verir. Yeni seviyelere daha hızlı ulaş, reyonları ve daha büyük dükkânları aç.",
 };

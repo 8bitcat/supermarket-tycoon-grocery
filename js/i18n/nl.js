@@ -532,4 +532,7 @@ export default {
   "Winter only": "Alleen in de winter",
   "In the {0}": "In het {0}",
   "Your shop is dressed for winter! Change it any time in Build → Decor.": "Je winkel is klaar voor de winter! Verander het wanneer je wilt bij Bouwen → Decor.",
+  "Expansion Week!": "Uitbreidingsweek!",
+  "Let's build!": "Aan de slag!",
+  "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.": "De hele week geeft elke tevreden klant dubbele ervaring. Bereik sneller nieuwe niveaus en speel afdelingen en grotere winkels vrij.",
 };

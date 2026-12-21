@@ -10,7 +10,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
-  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag, ytaNr, stegSett, snattAktiv, snattFangad, hamtaSnatt, snattAttHamta } from './spar.js';
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag, ytaNr, stegSett, snattAktiv, snattFangad, hamtaSnatt, snattAttHamta, xpF } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
@@ -336,6 +336,7 @@ function ordnaKnapp() {
 window.__ordna = { ordna: () => ordnaKnapp(), spara: (i) => sparaUpplagg(i), anvand: (i) => anvandUpplagg(i) };
 window.__granne = { par: () => grannPar(), pris: (d) => varaPris(d) };
 window.__betyg = () => betyg();
+window.__byggut = { xpF: () => xpF() };
 window.__snatt = { aktiv: () => snattAktiv(), larm: () => forbKost('larm') };
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
 
@@ -531,10 +532,19 @@ function snattBock(k) {
 }
 // en gång i veckan, första gången spelet öppnas under Snattarveckan
 function kollaSnatt() {
+  if (kollaByggut()) return;
   if (!snattAktiv() || S.sett.snattV === veckaNu() || oppen() || guideAktiv()) return;
   S.sett.snattV = veckaNu(); spara(); st8('snatt_vecka');
   visa('belon', { titel: T(['Shoplifter Week!', 'Snattarveckan!']), ikon: 'larm', knapp: T(['I\'m ready!', 'Jag är redo!']),
     text: T(['This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.', 'Den här veckan försöker fler kunder smita. Fånga {0} så får du {1} gem i Mål. Larmbågen kostar halva priset hela veckan.'], SNATT.bockar, SNATT.gem) });
+}
+// r2-p5: en gång, första gången spelet öppnas under Bygg ut-veckan → true om rutan visades
+function kollaByggut() {
+  if (xpF() < 2 || S.sett.byggut || oppen() || guideAktiv()) return false;
+  S.sett.byggut = true; spara(); st8('byggut_vecka');
+  visa('belon', { titel: T(['Expansion Week!', 'Bygg ut-veckan!']), ikon: 'utbygg', knapp: T(['Let\'s build!', 'Nu bygger vi!']),
+    text: T(['All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.', 'Hela veckan ger varje nöjd kund dubbel erfarenhet. Nå nya nivåer snabbare och lås upp avdelningar och större butiker.']) });
+  return true;
 }
 function kollaGrannar() {
   const sett = S.sett.grannar || (S.sett.grannar = []);
@@ -779,6 +789,8 @@ function ritaHud(t) {
   const nStuds = t - (G.nivaStuds ?? -9) < 0.25 ? 1 : 0, nVis = G.fest && !G.fest.framme ? G.fest.niva - G.fest.upp : B().niva;
   rita(R.ikon('stjarna'), nx, y + 3 - nStuds);
   skriv(String(nVis), nx + 15, y + 5 - nStuds, { f: nStuds ? F.vit : F.gul0 });
+  // r2-p5: under Bygg ut-veckan står ×2 efter nivån
+  if (xpF() > 1) skriv('×' + xpF(), nx + 15 + bredden(String(nVis)) + 4, y + 5, { f: F.gron0 });
   matare(nx, y + 16, nw, 5, B().xp / xpNasta(), F.gul2, F.mork2);
   yta('hud_niva', nx, y + 1, nw, 22, () => visa('mal'));
   // gem

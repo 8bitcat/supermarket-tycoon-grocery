@@ -532,4 +532,7 @@ export default {
   "Winter only": "Vain talvella",
   "In the {0}": "Mukana: {0}",
   "Your shop is dressed for winter! Change it any time in Build → Decor.": "Kauppasi on puettu talveen! Vaihda milloin vain kohdasta Rakenna → Tyyli.",
+  "Expansion Week!": "Laajennusviikko!",
+  "Let's build!": "Rakennetaan!",
+  "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.": "Koko viikon jokainen tyytyväinen asiakas antaa tuplasti kokemusta. Nouse tasoja nopeammin ja avaa osastoja ja isompia kauppoja.",
 };

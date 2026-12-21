@@ -2,7 +2,7 @@
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
   KOP, KOP_ORDNING, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
-  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT } from './data.js';
+  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT, BYGGUT } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 // s9: en ny butik är tom. Frukt-och-grönt-disken och första kassan finns i förrådet och ställs ut av spelaren
@@ -251,10 +251,17 @@ export function kassorna() {
 }
 
 // ---------- erfarenhet och nivå ----------
+// r2-p5: Bygg ut-veckan (BYGGUT, lokal tid). ?byggut=1/0 i adressen tvingar fram eller bort den (test).
+export function byggutVecka() {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('byggut') : null;
+  if (q != null) return q === '1';
+  return idag() >= BYGGUT.fran && idag() <= BYGGUT.till;
+}
+export const xpF = () => (byggutVecka() && S.guide < 0 ? BYGGUT.xp : 1);
 export const xpNasta = () => xpTill(B().niva);
 // → antal nya nivåer
 export function geXp(n) {
-  const b = B(); b.xp += n;
+  const b = B(); b.xp += n * xpF();
   let upp = 0;
   while (b.xp >= xpTill(b.niva)) { b.xp -= xpTill(b.niva); b.niva++; upp++; }
   spara();

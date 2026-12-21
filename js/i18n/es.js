@@ -532,4 +532,7 @@ export default {
   "Winter only": "Solo en invierno",
   "In the {0}": "En el {0}",
   "Your shop is dressed for winter! Change it any time in Build → Decor.": "¡Tu tienda está vestida de invierno! Cámbialo cuando quieras en Construir → Estilo.",
+  "Expansion Week!": "¡Semana de ampliación!",
+  "Let's build!": "¡A construir!",
+  "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.": "Toda la semana, cada cliente contento da el doble de experiencia. Sube de nivel más rápido y desbloquea secciones y tiendas más grandes.",
 };

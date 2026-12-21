@@ -369,6 +369,24 @@ if (ska('snatt')) {
   if (gem1 - gem0 !== 10) fel.push('snatt: kortet gav inte 10 gem');
   await p.close();
 }
+// r2-p5: Bygg ut-veckan: rutan en gång, ×2 efter nivån och dubbel erfarenhet
+if (ska('byggut')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }];
+  const s = spar({ avd: ['frukt'], niva: 3, yta: 0, lay, station: false });
+  const p = await sida('byggut', s, '&byggut=1');
+  for (let i = 0; i < 30 && (await p.evaluate(() => window.__D.namn)) !== 'belon'; i++) { await p.evaluate(() => { if (window.__D.namn && window.__D.namn !== 'belon') window.__stang(); }); await vanta(p, 250); }
+  const ruta = await p.evaluate(() => window.__D.namn);
+  await vanta(p, 400); await bild(p, '22-byggut-ruta');
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); }); await vanta(p, 500); await bild(p, '22b-byggut-hud');
+  const xpF = await p.evaluate(() => window.__byggut.xpF());
+  console.log('byggut ruta', ruta, 'xpF', xpF);
+  if (ruta !== 'belon') fel.push('byggut: rutan om Bygg ut-veckan kom inte');
+  if (xpF !== 2) fel.push('byggut: erfarenheten är inte dubbel');
+  await p.close();
+  const p2 = await sida('byggut0', s, '&byggut=0');
+  if ((await p2.evaluate(() => window.__byggut.xpF())) !== 1) fel.push('byggut: dubbel erfarenhet utanför veckan');
+  await p2.close();
+}
 // r2-p2: räcker inte mynten till nästa storlek visar Bygg ut-rutan Startkorgen så länge erbjudandet gäller
 if (ska('startkorg')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }];
