@@ -10,7 +10,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
-  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay } from './spar.js';
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
@@ -276,6 +276,7 @@ function byggBekrafta() {
   if (t === 'kassa' && ny && +a > 0 && +a < 3) lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], +a + 1), F.gul0);
   if (t === 'station' && ny) lapp(T(['Customers take a basket and buy more!', 'Kunderna tar en korg och köper mer!']), F.gul0);
   guideHandelse('stallt_' + id);
+  if (t === 'avd') setTimeout(kollaGrannar, 900);
   if (t === 'avd' && ny && byggKvar() > 3600 && !S.erbj.gemsack) { S.erbj.gemsack = true; spara(); setTimeout(() => erbjud('gemsack', T(['The builders need {0}. Gems finish it right away.', 'Byggarna behöver {0}. Med gem blir det klart direkt.'], langTid(byggKvar()))), 500); }
 }
 function byggTaBort(id) {
@@ -306,6 +307,7 @@ function ritaByggList(t, y) {
   if (!guideAktiv()) tangent('bygg_avbryt', 4, y + 26, bw, 22, T(['Cancel', 'Avbryt']), () => { G.bygg = null; ljud.spela('stang'); }, { farg: 'gradde' });
   tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' && !(guideAktiv() && !g.rord) ? 'gron' : 'gradde', ikon: g.kost ? R.ikon('mynt') : null });
 }
+window.__granne = { par: () => grannPar(), pris: (d) => varaPris(d) };
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
 
 // ---------- erbjudanden (G2 Startkorgen och köpen där spelaren möter dem) ----------
@@ -464,8 +466,18 @@ kvittoHandelser({
 // en ny avdelning öppnar. a5: först avtäckningen i butiken (avspärrningen faller, damm och glitter, varorna ställs
 // fram, scen.js), och först när den är klar efter 1,25 s kommer rutan «… har öppnat!»
 const AVTACK_SEK = 1.25;
+// r2-s1: första gången ett par blir grannar säger en lapp vad det ger
+function kollaGrannar() {
+  const sett = S.sett.grannar || (S.sett.grannar = []);
+  for (const [a, g] of grannPar()) {
+    if (sett.includes(a)) continue;
+    sett.push(a); spara(); st8('granne_' + a);
+    lapp(T(['Neighbours! {0} and {1} sell for 10% more side by side.', 'Grannar! {0} och {1} säljer för 10 % mer bredvid varandra.'], T(AVD[a].namn), T(AVD[g].namn)), F.gul0, { d: 4 });
+    return;
+  }
+}
 function klarAvd(d) {
-  ljud.spela('bygg'); st8('avd_' + d);
+  ljud.spela('bygg'); st8('avd_' + d); setTimeout(kollaGrannar, 2500);
   guideHandelse('byggt');
   if (D.namn === 'bygg' || D.namn === 'bygget') stang();
   SIM.avtack = { d, t0: performance.now() / 1000 };
@@ -847,7 +859,7 @@ if (nySpelare) st8('ny_spelare');
     visa('belon', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['The regulars missed you! A welcome-back gift: {0} coins and 3 gems.', 'Stamkunderna har saknat dig! En välkommen tillbaka-gåva: {0} mynt och 3 gem.'], tal(gava)) });
   }
   if (!guideAktiv() && gavaKlar() && !nySpelare) visa('gava');
-  if (!guideAktiv()) setTimeout(erbjudanden, 500);
+  if (!guideAktiv()) { setTimeout(erbjudanden, 500); setTimeout(() => { if (!oppen() && !guideAktiv()) kollaGrannar(); }, 2500); }
 }
 window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = ytaMed; window.__guide = () => guideSteg(); window.__nyKund = nyKund; window.__handelse = visaHandelse;
 

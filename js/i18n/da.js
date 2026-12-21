@@ -477,5 +477,6 @@ export default {
   "Expand": "Byg ud",
   "Room to grow": "Her kan butikken vokse",
   "Good spot! Now tap Place.": "Godt sted! Tryk nu på Stil op.",
-  "Sale": "Tilbud"
+  "Sale": "Tilbud",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Naboer! {0} og {1} sælger for 10 % mere side om side.",
 };

@@ -477,5 +477,6 @@ export default {
   "Expand": "Agrandir",
   "Room to grow": "Le magasin peut grandir ici",
   "Good spot! Now tap Place.": "Bon emplacement ! Touche maintenant Placer.",
-  "Sale": "Promo"
+  "Sale": "Promo",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Voisins ! {0} et {1} vendent 10 % plus cher côte à côte.",
 };

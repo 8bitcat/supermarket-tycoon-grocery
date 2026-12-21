@@ -477,5 +477,6 @@ export default {
   "Expand": "Besarkan",
   "Room to grow": "Kedai boleh berkembang di sini",
   "Good spot! Now tap Place.": "Tempat yang bagus! Sekarang ketik Letak.",
-  "Sale": "Promosi"
+  "Sale": "Promosi",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Jiran! {0} dan {1} dijual 10% lebih mahal bersebelahan.",
 };

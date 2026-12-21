@@ -477,5 +477,6 @@ export default {
   "Expand": "Ausbauen",
   "Room to grow": "Hier kann der Laden wachsen",
   "Good spot! Now tap Place.": "Guter Platz! Tippe jetzt auf Aufstellen.",
-  "Sale": "Aktion"
+  "Sale": "Aktion",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Nachbarn! {0} und {1} verkaufen nebeneinander 10 % teurer.",
 };

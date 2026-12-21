@@ -477,5 +477,6 @@ export default {
   "Expand": "Laajenna",
   "Room to grow": "Tähän kauppa voi kasvaa",
   "Good spot! Now tap Place.": "Hyvä paikka! Napauta nyt Aseta.",
-  "Sale": "Tarjous"
+  "Sale": "Tarjous",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Naapurit! {0} ja {1} myyvät vierekkäin 10 % kalliimmalla.",
 };

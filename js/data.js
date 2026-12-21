@@ -144,6 +144,8 @@ export const KAMPANJER = [
 ];
 export const JUL = { namn: ['Christmas Feast', 'Julbord'], avd: 'deli' };
 export const KAMPANJ_F = 1.5;
+// r2-s1: avdelningar som hör ihop säljer för 10 % mer när de står nära varandra (högst en ruta emellan)
+export const GRANNAR = [{ a: 'brod', b: 'mejeri' }, { a: 'kott', b: 'frys' }, { a: 'blommor', b: 'kaffe' }], GRANN_F = 1.1;
 // s1: veckans stånd. Kampanjen har en egen vagn i butiken med kampanjens varor (samma pris som kampanjvaran).
 // andel = chansen att en kund handlar från ståndet · per dag = så många sålda för dagens bock i Mål ·
 // bockar = kortet är fullt (högst en bock per dag, så två missade dagar i veckan förlåts) · gem = belöningen

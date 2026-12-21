@@ -179,6 +179,28 @@ if (ska('sprid')) {
   await bild(p, 'sprid');
   await p.close();
 }
+// r2-s1: bröd och mejeri med en ruta emellan är grannar och säljer för 10 % mer; längre isär inte
+if (ska('granne')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 8 }, { id: 'avd:brod', c: 2, r: 6 }, { id: 'avd:mejeri', c: 5, r: 6 }, { id: 'kassa:0', c: 7, r: 8 }];
+  const s = spar({ avd: ['frukt', 'brod', 'mejeri'], niva: 6, yta: 2, lay, station: false });
+  const p = await sida('granne', s);
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  await vanta(p, 3000);
+  const nara = await p.evaluate(() => ({ par: window.__granne.par(), brod: window.__granne.pris('brod'), sett: window.__S.sett.grannar || [] }));
+  await bild(p, '15-grannar');
+  // flytta mejeriet långt bort: ringen syns, ingen länk; sedan tillbaka: länken
+  await p.evaluate(() => { window.__bygg.start('avd:mejeri'); const g = window.__bygg.G(); g.c = 7; g.r = 4; });
+  await vanta(p, 400); await bild(p, '15b-granne-langt');
+  await p.evaluate(() => { const g = window.__bygg.G(); g.c = 7; g.r = 4; window.__bygg.ok(); });
+  await vanta(p, 600);
+  const langt = await p.evaluate(() => ({ par: window.__granne.par(), brod: window.__granne.pris('brod') }));
+  await p.evaluate(() => { window.__bygg.start('avd:mejeri'); const g = window.__bygg.G(); g.c = 5; g.r = 6; });
+  await vanta(p, 400); await bild(p, '15c-granne-lank');
+  console.log('granne nära', JSON.stringify(nara), 'långt', JSON.stringify(langt));
+  if (nara.par.length !== 1 || !nara.sett.includes('brod')) fel.push('granne: paret räknades inte, eller lappen kom inte');
+  if (langt.par.length !== 0 || Math.round(nara.brod / langt.brod * 100) !== 110) fel.push('granne: priset ändrades inte med 10 %');
+  await p.close();
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

@@ -477,5 +477,6 @@ export default {
   "Expand": "Uitbouwen",
   "Room to grow": "Hier kan de winkel groeien",
   "Good spot! Now tap Place.": "Goede plek! Tik nu op Plaatsen.",
-  "Sale": "Actie"
+  "Sale": "Actie",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Buren! {0} en {1} verkopen naast elkaar voor 10% meer.",
 };

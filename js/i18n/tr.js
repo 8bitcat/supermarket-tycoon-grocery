@@ -477,5 +477,6 @@ export default {
   "Expand": "Büyüt",
   "Room to grow": "Dükkan burada büyüyebilir",
   "Good spot! Now tap Place.": "Güzel yer! Şimdi Yerleştir'e dokun.",
-  "Sale": "Kampanya"
+  "Sale": "Kampanya",
+  "Neighbours! {0} and {1} sell for 10% more side by side.": "Komşular! {0} ve {1} yan yana %10 daha pahalıya satar.",
 };

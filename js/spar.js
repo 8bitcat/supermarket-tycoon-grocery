@@ -1,7 +1,7 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST } from './data.js';
+  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 // s9: en ny butik är tom. Frukt-och-grönt-disken och första kassan finns i förrådet och ställs ut av spelaren
@@ -178,7 +178,18 @@ export function stegNytt() { const b = B(); if (STEG_TVING != null) return null;
 export function stegKlart() { B().steg = stegNu(); spara(true); }
 
 export const forb = (k) => B().forb[k] || 0;
-export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1));
+export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1) * (grannAktiv(d) ? GRANN_F : 1));
+// ---------- r2-s1: grannbonus ----------
+export const granne = (d) => { for (const { a, b } of GRANNAR) { if (d === a) return b; if (d === b) return a; } return null; };
+// två hyllor (2×1) är grannar när det är högst en ruta mellan dem, åt sidan och uppåt eller nedåt
+export const grannarNara = (ca, ra, cb, rb) => Math.max(0, Math.abs(ca - cb) - 2) <= 1 && Math.max(0, Math.abs(ra - rb) - 1) <= 1;
+export function grannAktiv(d) {
+  const g = granne(d); if (!g || !avdOppen(d) || !avdOppen(g)) return false;
+  const a = staller('avd:' + d), b = staller('avd:' + g);
+  return !!a && !!b && grannarNara(a.c, a.r, b.c, b.r);
+}
+// paren som ger bonus just nu
+export const grannPar = () => GRANNAR.filter((p) => grannAktiv(p.a)).map((p) => [p.a, p.b]);
 export const inkop = (d) => Math.max(1, Math.round(AVD[d].pris * butikF() * INKOP));
 export const kap = () => HYLLA_BAS + forb('hylla') * 2;
 export const farskTid = (d) => (AVD[d].farsk ? AVD[d].farsk * (1 + forb('kyl') * 0.4) : 0);

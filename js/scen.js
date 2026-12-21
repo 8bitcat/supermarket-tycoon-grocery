@@ -5,7 +5,7 @@ import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, marksku
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND, RUTA } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra, stegSett, forb, ager,
-  korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt } from './spar.js';
+  korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt, granne, grannarNara, grannPar, staller } from './spar.js';
 import { L, planera, ordna, ordnad, rx, ry, VAGG_H, DORR_H, GLIPA, SIDA } from './plan.js';
 import { vagarFor } from './rutnat.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning, koDolda } from './butik.js';
@@ -106,6 +106,8 @@ export function ritaButik(t, H) {
   lista.sort((a, b2) => a.y - b2.y);
   for (const o of lista) o.f();
   for (const f of lappar) f();
+  // r2-s1: grannarna som ger bonus har ett litet grönt länkmärke mellan sig
+  for (const [a, g] of grannPar()) { const p = L.plats[a], q = L.plats[g]; if (p && q) lankMarke(Math.round((p.x + p.w / 2 + q.x + q.w / 2) / 2), Math.round((p.y + q.y) / 2 + 8)); }
   // lådorna som flyger från lagret
   for (const o of SIM.flyg) {
     const a = o.t / o.dur, x = o.x0 + (o.x1 - o.x0) * a, y = o.y0 + (o.y1 - o.y0) * a - Math.sin(a * Math.PI) * 18;
@@ -721,6 +723,23 @@ export function ritaBygg(G, t, H) {
   // framsidan: pilar upp mot hyllan där kunderna ska stå, och kassans bana
   if (typ === 'avd' || typ === 'stand') for (let i = 0; i < 2; i++) { const px = x + i * 16 + 6, py = y + 16 + 4 + (Math.floor(t * 3) % 2); fyll(px + 1, py, 2, 1, farg); fyll(px, py + 1, 4, 1, farg); fyll(px + 1, py + 2, 2, 4, farg); }
   if (typ === 'kassa') genom(0.5, () => fyll(x + 2, y + 2, 12, 28, '#3a3e46'));
+  // r2-s1: hyllan som hör ihop med den här lyser; står de nära varandra syns en grön länk med «+10%»
+  const g = typ === 'avd' ? granne(G.id.split(':')[1]) : null, gs = g && staller('avd:' + g);
+  if (gs && avdOppen(g)) {
+    const nara = grannarNara(G.c, G.r, gs.c, gs.r), px = rx(gs.c), py = ry(gs.r), pa = Math.floor(t * 3) % 2;
+    ram(px - 1, py - 1, 34, 18, nara ? '#5ad07a' : pa ? '#b8f0c0' : '#5ad07a', nara ? 1 : 0.7);
+    if (nara) {
+      const x1 = x + w / 2, y1 = y + h / 2, x2 = px + 16, y2 = py + 8, n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / 4));
+      for (let i = 1; i < n; i++) { if ((i + Math.floor(t * 6)) % 2) continue; const lx = Math.round(x1 + (x2 - x1) * i / n), ly = Math.round(y1 + (y2 - y1) * i / n); fyll(lx - 1, ly - 1, 4, 4, '#1e3a24'); fyll(lx, ly, 2, 2, '#5ad07a'); }
+      const s = '+10%', sw = bredden(s) + 6, mx = Math.round((x1 + x2) / 2 - sw / 2), my = Math.round((y1 + y2) / 2 - 6);
+      fyll(mx, my, sw, 11, F.kant); fyll(mx + 1, my + 1, sw - 2, 9, '#5ad07a'); skriv(s, mx + 3, my + 2, { f: '#1e3a24' });
+    }
+  }
+}
+// r2-s1: två gröna ringar i varandra, med mörk kant
+function lankMarke(x, y) {
+  fyll(x - 5, y - 3, 11, 7, F.kant);
+  for (const ox of [-3, 1]) { fyll(x + ox, y - 2, 3, 1, '#5ad07a'); fyll(x + ox, y + 2, 3, 1, '#5ad07a'); fyll(x + ox - 1, y - 1, 1, 3, '#5ad07a'); fyll(x + ox + 3, y - 1, 1, 3, '#3a9a50'); }
 }
 function ram(x, y, w, h, f, a = 1) {
   genom(a, () => { fyll(x, y, w, 1, f); fyll(x, y + h - 1, w, 1, f); fyll(x, y, 1, h, f); fyll(x + w - 1, y, 1, h, f); });
