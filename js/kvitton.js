@@ -309,7 +309,8 @@ const RUTOR = {
         BUTIKER.forEach((bu, i) => {
           const har = i < S.b.length, nu = i === S.butik, nasta = i === S.b.length;
           const txt = har ? (nu ? T(['You are here.', 'Du är här.']) : T(['Earns money for you all the time.', 'Tjänar pengar åt dig hela tiden.'])) : nasta ? T(['Build all ten departments, then open: prices ×{0}.', 'Bygg alla tio avdelningar och öppna sedan: priser ×{0}.'], bu.f) : T(['Later', 'Senare']);
-          y += rad(r, y, { ikon: R.ikon(har ? 'hem' : 'las'), titel: `${T(bu.namn)} · ${T(bu.del)}`, text: txt, id: 'butik_' + i, knapp: nu ? '✓' : har ? T(['Go', 'Åk dit']) : tal(bu.kost), kikon: !har ? R.ikon('mynt') : null, av: nu || (!har && !kanNyButik()) || (!har && !nasta), ocksaAv: true, farg: har ? 'gul' : 'gron', gor: () => (har ? H.bytButik(i) : H.nyButik()) });
+          y += rad(r, y, { ikon: R.ikon(har ? 'hem' : 'las'), titel: T(bu.namn), titelBred: bredden(T(bu.namn)) > r.iw - 80, text: `${T(bu.del)} · ${txt}`,   // r2-u7: stadsdelen på raden under namnet, så att namnet inte klipps
+           id: 'butik_' + i, knapp: nu ? '✓' : har ? T(['Go', 'Åk dit']) : tal(bu.kost), kikon: !har ? R.ikon('mynt') : null, av: nu || (!har && !kanNyButik()) || (!har && !nasta), ocksaAv: true, farg: har ? 'gul' : 'gron', gor: () => (har ? H.bytButik(i) : H.nyButik()) });
         });
         const k = kedjaPerMin();
         if (k) y += textblock(T(['Your other shops earn {0} coins a minute.', 'Dina andra butiker tjänar {0} mynt i minuten.'], tal(k)), r.ix, y + 2, r.iw, { f: F.gron3, lh: 10 }) + 4;
