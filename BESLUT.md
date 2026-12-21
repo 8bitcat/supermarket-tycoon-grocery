@@ -151,3 +151,10 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - Parkeringen är upp till 40 bildpunkter hög (förut 12 för gatan), men lämnar alltid plats för namnskylten ovanför den fullt utbyggda butiken (`PARK_H` i `js/plan.js`). 390×844 och 430×932: 40, 375×812: 35. Rutnätet flyttas upp lika mycket; kunderna kommer fortfarande in vid dörren, så ingen väntetid läggs till.
 - Bilarna väljs med en fast slumpföljd per steg och bredd, så att de står still. Rekommenderat val: ändringen följer med appversion 1.1 (inte inskickad än), med nytt bygge och nya App Store-bilder.
 - Provat: `node tools/utsida.mjs` i 390×844, 375×812, 430×932 och 375×667, `tools/utsida-steg.mjs`, och hela `node tools/bygg.mjs` (ordna och känslor omkörda var för sig: inga fel).
+
+## 22 dec – 1.1 inskickad med bygge 5
+- **Bygge 5** (job-000377, VALID, Carl INSTALLED, IN_BETA_TESTING) har gräset och parkeringen (`PARK_H` i ipa:ns plan.js, spelversion 1.1.1).
+- **r2-p3:** nya skärmbilder på 15 språk × 3 enheter med gräset och parkeringen (270 bilder, mått kollade), uppladdade med `bilder --om` (45 uppsättningar COMPLETE). Vinterpaketets granskningsbild och händelsens kort/sida (15 språk) tagna om och uppladdade.
+- **r2-p4:** undertitel och nyckelord om att bygga låg redan i version 1.1 (koll: «Build & design your own shop» m.fl.). Inga prisord i texterna.
+- **Inskick `bece9aac`:** 1.1 bygge 5 + `vinter`, AFTER_APPROVAL. Likhetskoll före: högst 3 % (`shots/likhet5.txt`).
+- **r2-p5 väntar:** App Store-läget: händelsen skickas bara in om innehållet finns i appen som är ute. Dubbel erfarenhet kom först i 1.1, så `asc-event.mjs skicka byggut` körs när 1.1 är READY_FOR_SALE (`framsteg --vantar r2-p5`). Händelsen syns från 4 jan; ett godkännande före dess räcker.

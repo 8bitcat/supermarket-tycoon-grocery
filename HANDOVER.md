@@ -1,29 +1,22 @@
-# Supermarket Tycoon: Grocery – överlämning (avslutande, 2026-12-21 sent)
+# Supermarket Tycoon: Grocery – överlämning (22 dec natt)
 
 ## Läget nu
-- **1.0 är ute i App Store** (bygge 3). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
-- **Självuppdateringen 1.1.0 är släppt.** Allt efter den går ut med appversion 1.1, så inga självuppdateringar nu.
-- **Appversion 1.1 är INTE inskickad.** Den nya utsidan (9afad71: gräs runt butiken och parkering framför, Carls önskan)
-  kom efter bygge 4, så 1.1 ska skickas med ett nytt bygge 5.
-- **Klart i ASC:**
-  - Version 1.1 med texter, undertitel och info på 15 språk och Notes. Bygge 4 är kopplat och ska bytas mot 5.
-  - Vinterpaketet `vinter` ($1.99) är READY_TO_SUBMIT.
-  - Händelsen «Bygg ut-veckan» 6850386509 (DRAFT) har texter och bilder COMPLETE på 15 språk.
-- **Skärmbilderna är blandade.** `app/store/skarmbilder`: de/fr/en/sv har tegelfasaden, resten gräset.
-  `asc-app.mjs bilder --om` stoppades mitt i uppladdningen.
-- **Rapport 2:** 23/26 i tornet. r2-p3 (--nu), r2-p4 och r2-p5 är byggda och väntar på inskicket.
-- Sessionen supermarket-tycoon-grocery-58 sa att den tar bygge 5, bilderna och inskicket. Den gick inte att nå efteråt.
-- Inget körs i bakgrunden från den här sessionen. Byggkön har inget jobb från mig (job-000368 är klart).
+- **1.0 är ute** (bygge 3). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
+- **1.1 bygge 5 är inskickad** (`bece9aac`, AFTER_APPROVAL) med Vinterpaketet. Bygget har gräset och parkeringen runt butiken
+  (9afad71), alla App Store-bilder är nya. Inga självuppdateringar medan 1.1 ligger i granskning.
+- **Rapport 2:** 25/26. r2-p5 (händelsen Bygg ut-veckan 6850386509, DRAFT, texter och bilder COMPLETE) väntar på att 1.1 blir
+  READY_FOR_SALE.
 
-## Nästa steg (den som tar 1.1)
-1. Bygg 5: `jobb.mjs ny --ko bygg …` och sedan `jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery 1.1`.
-   Därefter `asc-app.mjs bygge` och `asc-testflight.mjs --bundle io.eightbitcat.supermarkettycoongrocery`.
-2. `node tools/storebilder.mjs alla` och `node app/tools/asc-app.mjs bilder --om` (ersätter allt).
-3. `node app/tools/asc-event.mjs utkast byggut` (skapar utkastet) och sedan `node app/tools/asc-app.mjs skicka`.
-   Skicka tar med Vinterpaketet. AFTER_APPROVAL.
-4. `framsteg.mjs --rapport supermarket-tycoon-grocery --klar r2-p3,r2-p4,r2-p5`, klart-notisen, och ett minne om släppet.
-5. Efter godkännandet: kolla att händelsen syns från 4 jan och att Vinterpaketet går att köpa i sandlådan.
-   Nästa självuppdatering måste vara högre än 1.1.1 (`js/config.js`).
+## Nästa steg
+1. När 1.1 är READY_FOR_SALE: `node app/tools/asc-event.mjs skicka byggut`, sedan `framsteg.mjs --rapport supermarket-tycoon-grocery --klar r2-p5`.
+   Händelsen ska vara godkänd före 4 jan (den syns från dess, veckan är 18–24 jan).
+2. Kolla att Vinterpaketet går att köpa i TestFlight-sandlådan.
+3. Nästa självuppdatering måste vara högre än 1.1.1 (`js/config.js`).
+4. Vid avslag: läs D:\GamesProjects\APPLE-FEL.md och skicka om med `asc-app.mjs skicka`.
+
+## Prov
+- `node tools/utsida.mjs [bredd höjd]` och `node tools/utsida-steg.mjs`: gräset och parkeringen. `node tools/bygg.mjs`: hela byggläget.
+- Kör inte två Playwright-prov samtidigt: då faller ordna- och smitarproven fast inget är fel.
 
 ## Öppna frågor
 - AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja.
@@ -35,7 +28,7 @@
   - `node tools/i18n.mjs koll`: alla ✓.
   - Likhetskollen: högst 2 % mot cafe/burger/car-wash/hotel/hospital/fitness/airport.
 - **Bygge 4:** job-000368, VALID, IN_BETA_TESTING, Carl INSTALLED.
-- **Bilduppladdningen som stoppades:** `shots/bilder-upp-1.1.log`.
+- **Bygge 5:** job-000377, `shots/bygg5.log`. Bilder: `shots/storebilder5.log`, uppladdning `shots/bilder-upp5.log`. Likhet: `shots/likhet5.txt` (högst 3 %).
 
 ## Var saker ligger
 - **Spelet:** `index.html` + `js/`, ES-moduler ritade i kod med `js/pix.js` i Pixelcity-stilen (förlagan: `D:\GamesProjects\snabbfilen\js\scenes\shop-mat.js`).
