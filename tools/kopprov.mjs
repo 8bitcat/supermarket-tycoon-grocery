@@ -125,7 +125,8 @@ await pg.evaluate(() => window.__visa('folk')); await vanta(900); await tryck('k
 await pg.evaluate(() => window.__visa('erbj', { k: 'startkorg', skal: 'Prov' })); await vanta(900); await stang();
 await pg.evaluate(() => window.dispatchEvent(new Event('pagehide')));
 await vanta(6000);
-const KOP = /^(butik_oppnad|kop_start|kop|kop_avbrutet|kop_vantar|kop_fel|aterstall)$/;
+const KOP = /^(butik_oppnad|kop_start|kop|kop_avbrutet|kop_vantar|kop_fel|kop_fel_[a-z_]+|aterstall)$/;
+if (!skickat.some((h) => (h?.n || h) === 'kop_fel_nat')) fel.push('kop_fel_nat skickades inte (felkoden i namnet)');
 for (const h of skickat) if (typeof h === 'object' && KOP.test(h.n)) { const { t, ...rest } = h; console.log(JSON.stringify(rest)); } else if (typeof h === 'string' && KOP.test(h)) console.log(JSON.stringify({ n: h }));
 console.log('händelser totalt:', skickat.length);
 console.log(fel.join('\n') || 'inga fel');

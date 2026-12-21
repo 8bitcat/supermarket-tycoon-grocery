@@ -386,7 +386,8 @@ function kopt(k) {
 // ---------- kvittonas knappar ----------
 kvittoHandelser({
   ljud: (n) => ljud.spela(n),
-  rutaFel: (n) => st8('ruta_fel_' + n),
+  // r2-p1: ett fel i en ruta skickas med text och var i koden (rutan stängs, så det når inte window.onerror)
+  rutaFel: (n, e) => { try { window.stats8?.h('ruta_fel_' + n, { text: String(e?.message || e || '').slice(0, 80), plats: ((e?.stack || '').split('\n')[1] || '').trim().slice(-60) }); } catch { /* ingen statistik */ } },
   visad: (namn) => {
     st8('ruta_' + namn); guideHandelse('ruta_' + namn);
     // p1: butik_oppnad med varifrån (mynt, gem, nav, meny, lager, bygget) och erbjudandena som egna platser

@@ -38,6 +38,16 @@ function book(tx) {
   return ny ? k : null;
 }
 
+// r2-p1: felets kod i händelsens namn (kop_fel_ej_hittad, kop_fel_nat …), så att statistiken visar varför köp inte går
+// igenom utan att man behöver läsa texterna. Texten följer ändå med i fältet fel.
+export function felKod(m) {
+  if (/not.?found|invalid.?product|no.?product|unavailable|not available|could not find|productidentifier/i.test(m)) return 'ej_hittad';
+  if (/network|internet|offline|timed?.?out|connection/i.test(m)) return 'nat';
+  if (/not.?allowed|disabled|restricted|cannot make payments|parental|not authori[sz]ed/i.test(m)) return 'ej_tillatet';
+  if (/verif|receipt|signature|jws/i.test(m)) return 'verifiering';
+  if (/already|owned/i.test(m)) return 'redan';
+  return 'okant';
+}
 // → 'ok' | 'cancel' | 'pending' | 'error' | 'web' | 'owned'. plats = varifrån köpet gjordes, om inte från Köp-rutan.
 export async function buy(k, plats) {
   if (!KOP[k]) return 'error';
@@ -57,6 +67,7 @@ export async function buy(k, plats) {
     if (/pending|deferred/i.test(m)) { s8('kopVantar', PFX + k, plats); return 'pending'; }   // Ask to Buy
     if (/cancel/i.test(m)) { s8('kopAvbrutet', PFX + k, plats, 'avbrutet'); return 'cancel'; }
     s8('kopFel', PFX + k, plats, m.slice(0, 80) || 'okant');
+    s8('h', 'kop_fel_' + felKod(m), { sku: PFX + k, plats: plats || '', fel: m.slice(0, 80) || 'okant' });
     return 'error';
   } finally { kopPagar = false; }
 }
