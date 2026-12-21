@@ -150,6 +150,35 @@ if (ska('ko')) {
     await p.close();
   }
 }
+// r2-a5: i 9×6 sprids kunderna över hyllorna och står inte framför lapparna
+if (ska('sprid')) {
+  const avd = ['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis'];
+  const s = spar({ avd, niva: 14, kassor: 3, station: undefined });
+  delete s.b[0].yta; delete s.b[0].station; delete s.sett.bygg9; s.b[0].steg = 2;
+  for (const d of avd) s.b[0].avd[d].lager = 6;
+  const p = await sida('sprid', s);
+  if (process.env.VISA) { p.on('console', (m) => { if (m.text().startsWith('framför')) console.log(m.text()); }); await p.evaluate(() => { window.__visaSprid = true; }); }
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  const matt = [];
+  for (let i = 0; i < 24; i++) {
+    await vanta(p, 600);
+    await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); for (const d in window.__S.b[0].avd) window.__S.b[0].avd[d].lager = 6; window.__nyKund?.(); window.__nyKund?.(); });
+    if (i > 8) matt.push(await p.evaluate(() => {
+      const L = window.__L, per = {}; let framfor = 0;
+      for (const k of window.__SIM.kunder) {
+        if (k.fas !== 'plocka') continue;
+        per[k.mal] = (per[k.mal] || 0) + 1;
+        for (const d in L.plats) { const l = L.plats[d].lapp; if (l && k.x > l.x && k.x < l.x + l.w && k.y - 25 < l.y + l.h && k.y > l.y) { framfor++; if (window.__visaSprid) console.log('framför', d, JSON.stringify(l), k.mal, Math.round(k.x), Math.round(k.y), JSON.stringify(k.malPunkt), JSON.stringify(k.vag.at(-1) || null)); } }
+      }
+      return { per, framfor };
+    }));
+  }
+  const tot = {}, fr = matt.reduce((a, m) => a + m.framfor, 0);
+  for (const m of matt) for (const d in m.per) tot[d] = (tot[d] || 0) + m.per[d];
+  console.log('sprid: plockar per hylla', JSON.stringify(tot), 'framför lappen', fr);
+  await bild(p, 'sprid');
+  await p.close();
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

@@ -66,10 +66,20 @@ export function nyKund(o = {}) {
   return k;
 }
 function gaTill(k, p) { k.vag = vagMellan(k, p); }
+// r2-a5: hur många kunder som står vid (eller är på väg till) en hylla och en ruta framför den
+const vidHylla = (d, utom) => SIM.kunder.filter((o) => o !== utom && o.mal === d && (o.fas === 'handla' || o.fas === 'plocka')).length;
+// straff för att stå nära någon annan som handlar: 0 på 12 bildpunkters avstånd, 120 på samma plats
+const trangt = (x, y, utom) => SIM.kunder.reduce((s, o) => (o !== utom && o.malPunkt && (o.fas === 'handla' || o.fas === 'plocka') ? s + Math.max(0, 12 - Math.abs(o.malPunkt.x - x) - Math.abs(o.malPunkt.y - y) / 2) * 10 : s), 0);
 function nastaMal(k) {
   if (k.lista.length) {
-    const d = k.lista[0], p = L.plats[d];
-    gaTill(k, vidHyllan(p));
+    // r2-a5: av varorna på listan tas den vid hyllan där minst folk står först (närmast vid lika), så att kunderna
+    // sprids i en stor butik i stället för att klumpa sig vid de översta hyllorna
+    let bi = 0;
+    for (let i = 1; i < k.lista.length; i++) if (vidHylla(k.lista[i], k) < vidHylla(k.lista[bi], k)) bi = i;
+    if (bi) { const [d0] = k.lista.splice(bi, 1); k.lista.unshift(d0); }
+    const d = k.lista[0], p = L.plats[d], v = vidHyllan(p, Math.random(), (x, y) => trangt(x, y, k));
+    k.mal = d; k.malPunkt = { x: v.x, y: v.y };
+    gaTill(k, v);
     k.fas = 'handla';
     return;
   }

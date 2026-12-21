@@ -92,10 +92,24 @@ export function vagMellan(a, b) {
   return ut;
 }
 // var en kund (eller Olle) ställer sig vid hyllan: i en av rutorna framför den som går att nå
-export function vidHyllan(p, r = Math.random()) {
+// r2-a5: med trangsel (x, y) → straff för andra kunders platser nära väljer kunden platsen framför hyllan där hon står
+// friast och hennes kropp täcker minst av hyllornas lappar (lappen på hyllan nedanför sitter i samma rad som hon står i). Utan
+// trangsel (Olle) som förut.
+export function vidHyllan(p, r = Math.random(), trangsel = null) {
   const k = gangKarta(), n = nabara(k);
   const fria = (p.fram || []).filter((f) => gar(ruta(k, f.c, f.r)) && n[f.r * MAX_K + f.c]);
   const f = fria.length ? fria[Math.min(fria.length - 1, Math.floor(r * fria.length))] : (p.fram || [])[0] || { c: p.c, r: p.r + 1 };
-  const q = punkt(f.c, f.r);
-  return { x: q.x + Math.round((r - 0.5) * 6), y: q.y };
+  if (!trangsel) { const q = punkt(f.c, f.r); return { x: q.x + Math.round((r - 0.5) * 6), y: q.y, c: f.c, r: f.r }; }
+  const lappar = Object.values(L.plats).map((o) => o.lapp).filter(Boolean);
+  // figuren är 12 bred (utan armarna) och 25 hög, med fötterna i y
+  const tacker = (x, y) => lappar.reduce((s, l) => s + Math.max(0, Math.min(l.x + l.w, x + 6) - Math.max(l.x, x - 6)) * Math.max(0, Math.min(l.y + l.h, y) - Math.max(l.y, y - 25)), 0);
+  let bast = null;
+  for (const g of fria.length ? fria : [f]) {
+    const q = punkt(g.c, g.r);
+    for (const dx of [-6, -3, 0, 3, 6]) {
+      const poang = trangsel(q.x + dx, q.y) + tacker(q.x + dx, q.y) + Math.abs(dx - (r - 0.5) * 8) * 0.5;
+      if (!bast || poang < bast.poang) bast = { poang, x: q.x + dx, y: q.y, c: g.c, r: g.r };
+    }
+  }
+  return bast;
 }
