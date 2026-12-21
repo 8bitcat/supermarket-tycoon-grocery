@@ -403,7 +403,7 @@ function ritaFasad(t, H) {
     for (let i = 0; i < 3; i++) prick1(x + 2 + ((n * 7 + i * 6 + Math.floor(t * 0.5 + i) * 3) % 16), y + 5 + Math.floor((t * 5 + i * 3.7 + n) % 9), '#ffffff');
   }
   // dörröppningar vid kassabanorna (ut) och skjutdörren till höger (in)
-  for (let i = 0; i < Math.max(1, B().kassor + 1); i++) { const k = L.kassor[i]; rita(R.oppning(12, steg), k.banaX - 6, y + 2); rita(R.matta(12, steg, S.butik), k.banaX - 6, y + 13); }
+  for (let i = 0; i < Math.min(L.kassor.length, Math.max(1, B().kassor + 1)); i++) { const k = L.kassor[i]; rita(R.oppning(12, steg), k.banaX - 6, y + 2); rita(R.matta(12, steg, S.butik), k.banaX - 6, y + 13); }
   // efter stängning är dörren låst: den öppnas bara för den som går ut
   const nara = SIM.kunder.some((k) => Math.abs(k.y - L.in.y) < 22 && Math.abs(k.x - L.in.x) < 16 && (dagOppen() || k.fas === 'ut'));
   SIM.dorr = Math.max(0, Math.min(1, (SIM.dorr || 0) + (nara ? 0.12 : -0.08)));

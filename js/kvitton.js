@@ -7,7 +7,8 @@ import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIK
   GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER } from './data.js';
 import { S, B, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
-  utseNu, utseAger, utseKost } from './spar.js';
+  utseNu, utseAger, utseKost, stegSett } from './spar.js';
+import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
 import { portratt, utseende } from './folk.js';
 
@@ -172,7 +173,7 @@ function flikar(r, y, namn) {
 // s4: Bygg → Utseende. Golv, väggar, kassor och kampanjskylten, var och en med butikens eget utseende först. Det valda
 // syns direkt i butiken bakom kvittot. → höjden
 function utseLista(r, y) {
-  const y0 = y, typ = BUTIKER[S.butik].golv;
+  const y0 = y, steg = stegSett();
   y += textblock(T(['Give the shop your own style. What you buy is yours in every shop.', 'Ge butiken din egen stil. Det du köper har du i alla butiker.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
   for (const [del, rubrik] of UTSEENDE_DELAR) {
     skriv(T(rubrik), r.ix, y + 2, { f: F.rod2 }); y += 14;
@@ -180,7 +181,7 @@ function utseLista(r, y) {
     for (const s of [{ id: null, namn: ['Standard', 'Standard'] }, ...UTSEENDE[del]]) {
       const har = utseAger(del, s.id), vald = nu === s.id, k = s.id ? utseKost(s) : null;
       const text = vald ? T(['In use', 'Används nu']) : !s.id ? T(['The shop\'s own', 'Butikens eget']) : har ? T(['Yours', 'Ditt']) : k.mynt != null ? T(['{0} coins', '{0} mynt'], tal(k.mynt)) : T(['{0} gems', '{0} gem'], k.gem);
-      y += rad(r, y, { ikon: R.utsePrev(del, s.id, typ), titel: T(s.namn), titelBred: true, text, id: `utse_${del}_${s.id || 'standard'}`,
+      y += rad(r, y, { ikon: utsePrev(del, s.id, steg, S.butik), titel: T(s.namn), titelBred: true, text, id: `utse_${del}_${s.id || 'standard'}`,
         knapp: vald ? '✓' : har ? T(['Use', 'Välj']) : k.mynt != null ? tal(k.mynt) : String(k.gem), kikon: vald || har ? null : R.ikon(k.mynt != null ? 'mynt' : 'gem'),
         av: vald, farg: har ? 'gul' : k?.mynt != null ? 'gron' : 'bla', gor: () => H.utse(del, s.id) });
     }

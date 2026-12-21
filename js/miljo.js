@@ -6,7 +6,7 @@
 // Steg 3 stormarknaden: flingig vinyl med accentplattor, ekgolv under första hyllraden, kakel, sprinklerrör,
 // ventilationstrumma, ljuskäglor, gummimattor och kölinjer vid kassorna.
 import { Pix, mul, mix, hash, bayer, vnoise, ramp, qd, clamp, STEEL, OAK, GREEN_HI } from './pix.js';
-import { accent, SLITEN } from './ritverk.js';
+import { accent, SLITEN, kassaBana, SKYLT_STIL } from './ritverk.js';
 
 // ---------- golven ----------
 function vinyl(x, y, w, acc, fin) {
@@ -298,4 +298,34 @@ export function vaggProv(g, id, steg, butik, x0, y0) {
   const P = new Pix(32, 30);
   malaVagg(P, 32, steg, butik, id);
   g.drawImage(P.flush(), 14, steg >= 2 ? 8 : 2, 16, 20, x0, y0, 16, 20);
+}
+
+// ---------- Bygg → Utseende: små förhandsbilder ----------
+const prevMinne = new Map();
+export function utsePrev(del, id, steg, butik) {
+  const nyckel = `${del}:${id}:${steg}:${butik}`;
+  let b = prevMinne.get(nyckel);
+  if (b) return b;
+  const [w, h] = { golv: [18, 18], vagg: [18, 22], kassa: [18, 22], skylt: [22, 14] }[del];
+  b = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const g = b.getContext('2d');
+  g.fillStyle = '#221a26'; g.fillRect(0, 0, w, h);
+  if (del === 'golv') golvProv(g, id, steg, butik, 1, 1);
+  else if (del === 'vagg') vaggProv(g, id, steg, butik, 1, 1);
+  else if (del === 'kassa') {
+    for (let y = 0; y < 20; y += 16) golvProv(g, null, steg, butik, 1, 1 + y);
+    g.fillStyle = '#221a26'; g.fillRect(0, 21, w, 1);
+    g.drawImage(kassaBana(true, false, id, steg, butik), 0, 12, 16, 20, 1, 1, 16, 20);
+  } else {
+    const s = SKYLT_STIL[id] || SKYLT_STIL.null;
+    g.fillStyle = '#d8d2c6'; g.fillRect(1, 1, w - 2, h - 2);
+    g.fillStyle = '#8a8690'; g.fillRect(6, 1, 1, 3); g.fillRect(w - 7, 1, 1, 3);
+    g.fillStyle = '#221a26'; g.fillRect(2, 4, w - 4, 9);
+    g.fillStyle = s.ram || s.bas; g.fillRect(3, 5, w - 6, 7);
+    g.fillStyle = s.bas; g.fillRect(s.ram ? 4 : 3, s.ram ? 6 : 5, s.ram ? w - 8 : w - 6, s.ram ? 5 : 7);
+    g.fillStyle = s.ljus; g.fillRect(s.ram ? 4 : 3, s.ram ? 6 : 5, s.ram ? w - 8 : w - 6, 1);
+    g.fillStyle = s.text; g.fillRect(6, 8, w - 12, 1); g.fillRect(6, 9, 4, 1);
+  }
+  prevMinne.set(nyckel, b);
+  return b;
 }
