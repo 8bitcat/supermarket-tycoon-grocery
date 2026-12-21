@@ -9,11 +9,15 @@ import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_S
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
-  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart } from './spar.js';
-import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik } from './butik.js';
-import { L, planera, ritaButik, ritaPrat, LYFT_SEK } from './scen.js';
+  xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay } from './spar.js';
+import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
+import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg } from './scen.js';
+import { ordna, rutaVid } from './plan.js';
+import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal } from './rutnat.js';
+import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K } from './data.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
-import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart } from './guide.js';
+import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
 import * as R from './ritverk.js';
 import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA, storText, konfetti } from './fest.js';
 import { startPacka, ritaPacka, packaAktiv, packaHandelser } from './packa.js';
@@ -32,6 +36,20 @@ try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, fors
 if (!S.nick) {
   const a = ['Happy', 'Busy', 'Lucky', 'Sunny', 'Jolly', 'Speedy', 'Cosy', 'Friendly', 'Clever', 'Merry'], b = ['Grocer', 'Cashier', 'Baker', 'Shopkeeper', 'Florist', 'Barista', 'Stocker', 'Manager'];
   S.nick = `${a[Math.floor(Math.random() * a.length)]} ${b[Math.floor(Math.random() * b.length)]} ${10 + Math.floor(Math.random() * 90)}`;
+}
+// s9: gamla sparfiler (från före byggläget) får butiken uppställd automatiskt i en rimlig storlek
+{
+  const forr = S.butik;
+  let gammal = false;
+  S.b.forEach((b, i) => {
+    const plan = stallUppGammal(b, i);
+    if (!plan) return;
+    gammal = true; S.butik = i;
+    ordnaGammal(plan, ager('extrakassa') ? ['kassa:3'] : []);
+    b.steg = Math.max(i > 0 ? 1 : 0, YTOR[b.yta].steg);   // utan lyft: butiken visas direkt som den är
+  });
+  S.butik = forr;
+  if (gammal) { if (S.guide > 0) S.guide = -1; S.sett.bygg9 = true; spara(true); }
 }
 const dagarBorta = (() => { const s = S.dagar[S.dagar.length - 1]; return s && s !== idag() ? Math.round((new Date(idag() + 'T12:00') - new Date(s + 'T12:00')) / 864e5) : 0; })();
 markeraDag();
@@ -108,6 +126,15 @@ simHandelser({
   onskar: (k) => { k.prat = T(ONSKA[k.onska]); k.pratIkon = k.onska; st8('onskan'); },
   fyllt: (d) => { uppdragSteg('fyll', 1); flygLada(d); ljud.spela('fyll', { vol: 0.5 }); },
   dorr: () => ljud.spela('dorr', { vol: 0.5 }),
+  // s9: en kund försöker smita. Första gången säger en lapp vad man gör.
+  smyger: () => { st8('smit_forsok'); if (!S.sett.smit) { S.sett.smit = true; spara(); lapp(T(['A customer is sneaking out without paying! Tap her!', 'En kund smiter utan att betala! Tryck på henne!']), F.gul0, { d: 4 }); } else lapp(T(['Someone is sneaking out! Tap her!', 'Någon smiter! Tryck på henne!']), F.gul0, { nyckel: 'smit', var: 8000 }); },
+  fangad: (k, summa) => {
+    geMynt(summa); flyttext(k.x, k.y - 30, '+' + tal(summa)); skickaMynt(k.x, k.y - 26, summa); ljud.spela('kassa'); st8('smit_fangad');
+    sattNiva(geXp(1), k.x, k.y - 26); raknaKund(1);
+    lapp(T(['Caught! She blushes and pays {0} coins.', 'Fast! Hon rodnar och betalar {0} mynt.'], tal(summa)), F.gul0, { nyckel: 'fangad', var: 3000 });
+  },
+  larm: (k) => { SIM.larmT = performance.now() / 1000; ljud.spela('varning'); st8('smit_larm'); lapp(T(['Beep! The alarm stopped a customer. She goes to the till.', 'Pip! Larmet stoppade en kund. Hon går till kassan.']), F.gul0, { nyckel: 'larm', var: 6000 }); },
+  smet: (k, summa) => { ljud.spela('arg'); st8('smit_lyckad'); lapp(T(['A customer slipped out with {0} coins of goods!', 'En kund smet med varor för {0} mynt!'], tal(summa)), F.rod0, { nyckel: 'smet', var: 6000 }); },
   framme: () => {},
   plockat: () => {},
   tomhant: () => forstaKundGick(),
@@ -168,12 +195,112 @@ const scenH = {
     if (!k) { if (!SIM.ko[i]?.length) lapp(T(['No one at this till yet.', 'Ingen vid den här kassan än.']), F.blek, { nyckel: 'ingen', var: 6000 }); return; }
     tryckKassa(i);
   },
-  nyKassa: () => visa('folk'), vanner: () => visa('vanner'), pokal: () => visa('vanner', { flik: 1 }), lager: () => visa('lager'),
-  byggPlats: () => visa('bygg', { flik: 0 }), bygget: (d) => visa('bygget', { avd: d }), gava: () => visa('gava'),
+  vanner: () => visa('vanner'), pokal: () => visa('vanner', { flik: 1 }), lager: () => visa('lager'),
+  bygget: (d) => visa('bygget', { avd: d }), gava: () => visa('gava'),
+  // s9: byggläget, utbyggnaden och kunderna som smiter
+  utbygg: () => { if (!guideAktiv()) visa('utbygg'); },
+  fanga: (k) => { if (fanga(k)) ljud.spela('pip'); },
+  valj: (id) => { if (G.bygg) G.bygg.vald = G.bygg.vald === id ? null : id; ljud.spela('tap'); },
+  byggFlytta: (x, y) => byggFlytta(x, y),
   klocka: () => visa('info', { titel: T(['Opening hours', 'Öppettider']), text: T(['The shop is open 08:00–20:00. A day takes two and a half minutes. At closing time the till prints the day\'s receipt and a bonus.', 'Butiken har öppet 08:00–20:00. En dag tar två och en halv minut. Vid stängning skriver kassan ut dagens kvitto och en bonus.']) }),
   stand: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: T(['Customers buy this week\'s treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.', 'Kunderna köper veckans godsaker här för 150 %. Sälj {0} på en dag så får du en bock i Mål. {1} bockar ger {2} gem.'], STAND.perDag, STAND.bockar, STAND.gem) }); },
   kampanj: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: avdOppen(k.avd) ? T(['This week {0} sells for 150% and more customers want it.', 'Den här veckan säljs {0} för 150 % och fler kunder vill ha det.'], T(AVD[k.avd].namn)) : T(['This week is {0}, but you have no {1} yet. Build it to join in!', 'Den här veckan är det {0}, men du har ingen {1} än. Bygg den och var med!'], T(k.namn), T(AVD[k.avd].namn)) }); },
 };
+
+// ---------- s9: att ställa ut, flytta och ta bort saker i butiken ----------
+// G.bygg = { lage: 'stall', id, c, r, ok, kost, mynt } medan en sak ställs ut (eller flyttas: flytt = true), eller
+// { lage: 'flytta', vald } när spelaren väljer vad som ska flyttas. Simuleringen går som vanligt under tiden.
+function sakNamn(id) {
+  const t = sakTyp(id), a = sakArg(id);
+  if (t === 'avd') return T(AVD[a].namn);
+  if (t === 'kassa') return a === '3' ? T(KOP.extrakassa.namn) : T(['Till {0}', 'Kassa {0}'], +a + 1);
+  if (t === 'station') return T(['Basket stand', 'Korgstation']);
+  return T(['This week\'s stall', 'Veckans stånd']);
+}
+// vad saken kostar att ställa ut: 0 = den finns redan (förrådet eller en flytt), null = går inte att köpa än
+function sakKost(id) {
+  if (agerSak(id)) return 0;
+  const t = sakTyp(id), a = sakArg(id);
+  if (t === 'avd') return avdKost(a);
+  if (t === 'kassa') return +a === B().kassor && kanKopaKassa() ? kassaKost(+a) : null;
+  if (t === 'station') return stationKost();
+  return null;
+}
+function startStall(id) {
+  const kost = sakKost(id);
+  if (kost == null) return;
+  if (sakTyp(id) === 'avd' && !agerSak(id)) {
+    const d = sakArg(id);
+    if (B().niva < AVD[d].niva) { lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], AVD[d].niva), F.gul0); return; }
+    if (B().bygge) { lapp(T(['The builders are busy with another department.', 'Byggarna håller på med en annan avdelning.']), F.gul0); return; }
+  }
+  if (kost > S.mynt) { saknas(); return; }
+  const p = staller(id) || hittaPlats(id) || { c: ytaRekt().c0, r: ytaRekt().r0 };
+  if (!staller(id) && !hittaPlats(id)) lapp(T(['The shop is full. Expand it to make room!', 'Butiken är full. Bygg ut den så får det plats!']), F.gul0, { d: 4 });
+  if (oppen()) stang();
+  G.bygg = { lage: 'stall', id, c: p.c, r: p.r, kost, flytt: !!staller(id) };
+  G.bygg.ok = kanStalla(id, p.c, p.r);
+  ljud.spela('tap'); guideHandelse('stall_start_' + id);
+}
+function byggFlytta(x, y) {
+  const g = G.bygg; if (!g || g.lage !== 'stall') return;
+  const sk = SAKER[sakTyp(g.id)], R0 = ytaRekt(), p = rutaVid(x - (sk.w - 1) * 8, y + 6 - (sk.h - 1) * 8);
+  g.c = Math.max(R0.c0, Math.min(R0.c1 - sk.w + 1, p.c)); g.r = Math.max(R0.r0, Math.min(R0.r1 - sk.h + 1, p.r));
+  g.ok = kanStalla(g.id, g.c, g.r);
+  ljud.spela(g.ok === 'ok' ? 'tap' : 'varning', { vol: 0.4 });
+}
+const VARFOR = { utanfor: ['Outside the shop.', 'Utanför butiken.'], upptaget: ['Something is in the way.', 'Något står i vägen.'], vag: ['It would block the way for the customers.', 'Den stänger vägen för kunderna.'] };
+function byggBekrafta() {
+  const g = G.bygg; if (!g || g.lage !== 'stall') return;
+  g.ok = kanStalla(g.id, g.c, g.r);
+  if (g.ok !== 'ok') { ljud.spela('varning'); skakaTangent('bygg_ok'); lapp(T(VARFOR[g.ok]), F.gul0, { d: 3 }); return; }
+  const id = g.id, t = sakTyp(id), a = sakArg(id), ny = !agerSak(id);
+  if (ny) {
+    if (t === 'avd') { if (!kanBygga(a)) { saknas(); return; } byggAvd(a); st8('bygg_' + a); }
+    else if (t === 'kassa') { if (!byggKassa()) { saknas(); return; } st8('kassa_' + B().kassor); }
+    else if (t === 'station') { if (!kopStation()) { saknas(); return; } st8('station'); }
+  }
+  stallUt(id, g.c, g.r); ordna(); omdirigera();
+  G.bygg = null;
+  ljud.spela('bygg'); st8(ny ? 'stallt_' + t : 'flyttat_' + t);
+  G.damm = { t0: performance.now() / 1000, x: L.saker.find((o) => o.id === id)?.x ?? 0, y: L.saker.find((o) => o.id === id)?.bot ?? 0 };
+  if (ny && g.kost) flyttext(G.damm.x + 16, G.damm.y - 26, '-' + tal(g.kost), F.gul0);
+  if (t === 'avd' && ny && avdOppen(a)) klarAvd(a);
+  else if (t === 'avd' && ny) lapp(T(['The builders start on the {0}. Ready in {1}.', 'Byggarna börjar på {0}. Klar om {1}.'], T(AVD[a].namn).toLowerCase(), langTid(byggKvar())), F.gul0);
+  if (t === 'kassa' && ny && +a > 0 && +a < 3) lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], +a + 1), F.gul0);
+  if (t === 'station' && ny) lapp(T(['Customers take a basket and buy more!', 'Kunderna tar en korg och köper mer!']), F.gul0);
+  guideHandelse('stallt_' + id);
+  if (t === 'avd' && ny && byggKvar() > 3600 && !S.erbj.gemsack) { S.erbj.gemsack = true; spara(); setTimeout(() => erbjud('gemsack', T(['The builders need {0}. Gems finish it right away.', 'Byggarna behöver {0}. Med gem blir det klart direkt.'], langTid(byggKvar()))), 500); }
+}
+function byggTaBort(id) {
+  if (id === 'kassa:0') { lapp(T(['The shop needs its first till. You can move it.', 'Butiken behöver sin första kassa. Du kan flytta den.']), F.gul0); return; }
+  if (sakTyp(id) === 'avd' && B().bygge?.avd === sakArg(id)) { lapp(T(['The builders are working here. You can move it.', 'Byggarna jobbar här. Du kan flytta den.']), F.gul0); return; }
+  taBort(id); ordna(); omdirigera(); ljud.spela('stang'); st8('borttaget_' + sakTyp(id));
+  G.bygg.vald = null;
+  lapp(T(['{0} is in the store room. Place it again under Build.', '{0} står i förrådet. Ställ ut den igen under Bygg.'], sakNamn(id)), F.gul0, { d: 3.5 });
+}
+// listen längst ner i byggläget (i stället för mätaren och knappraden)
+function ritaByggList(t, y) {
+  const g = G.bygg, h = Y.h - y;
+  fyll(0, y, Y.b, h, F.mork); fyll(0, y, Y.b, 2, F.brun2);
+  const bw = Math.floor((Y.b - 12) / 3);
+  if (g.lage === 'flytta') {
+    const s = g.vald ? sakNamn(g.vald) : T(['Tap what you want to move.', 'Tryck på det du vill flytta.']);
+    skriv(kapa(s, Y.b - 12), Y.b / 2, y + 6, { mitt: true, f: F.blek });
+    if (g.vald) {
+      tangent('flytta_flytta', 4, y + 18, bw, 22, T(['Move', 'Flytta']), () => startStall(g.vald), { farg: 'gul' });
+      tangent('flytta_bort', 8 + bw, y + 18, bw, 22, T(['Remove', 'Ta bort']), () => byggTaBort(g.vald), { farg: 'rod' });
+    }
+    tangent('flytta_klar', Y.b - 4 - bw, y + 18, bw, 22, T(['Done', 'Klar']), () => { G.bygg = null; }, { farg: 'gron' });
+    return;
+  }
+  const kost = g.kost ? `${sakNamn(g.id)} · ${tal(g.kost)}` : `${sakNamn(g.id)} · ${T(['Free', 'Gratis'])}`;
+  skriv(kapa(kost, Y.b - 12), Y.b / 2, y + 5, { mitt: true, f: F.blek });
+  skriv(kapa(g.ok === 'ok' ? T(['Tap the floor to move it.', 'Tryck på golvet för att flytta.']) : T(VARFOR[g.ok]), Y.b - 12), Y.b / 2, y + 15, { mitt: true, f: g.ok === 'ok' ? F.gron0 : F.rod0 });
+  if (!guideAktiv()) tangent('bygg_avbryt', 4, y + 26, bw, 22, T(['Cancel', 'Avbryt']), () => { G.bygg = null; ljud.spela('stang'); }, { farg: 'gradde' });
+  tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' ? 'gron' : 'gradde', ikon: g.kost ? R.ikon('mynt') : null });
+}
+window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
 
 // ---------- erbjudanden (G2 Startkorgen och köpen där spelaren möter dem) ----------
 const START_H = 72;
@@ -212,6 +339,8 @@ async function kop(k, plats) {
 }
 function kopt(k) {
   ljud.spela('kassa');
+  // s9: självscanningen och kaffebaren (Butikschefspaketet) ställs ut direkt om det finns plats, annars i förrådet
+  for (const id of ['kassa:3', 'avd:kaffe']) if (agerSak(id) && !staller(id)) { const p = hittaPlats(id); if (p) { stallUt(id, p.c, p.r); ordna(); omdirigera(); } }
   if (D.namn === 'erbj' || D.namn === 'kop') stang();
   musikNu();
   visa('belon', { titel: T(['Thank you!', 'Tack!']), ikon: 'gem', text: T(['{0} is yours. Plumbrook thanks you!', '{0} är din. Plumbrook tackar!'], T(KOP[k].namn)) });
@@ -227,7 +356,6 @@ kvittoHandelser({
     if (namn === 'erbj') butikVisad('erbjudande_' + D.data?.k);
     if (namn === 'vanner') { hamtaVanner(); G.topp = null; rapportera(true); vanner.topp(idag()).then((t) => { G.topp = t || { topp: [] }; }).catch(() => { G.topp = { topp: [] }; }); }
     if (namn === 'fler') hamtaFler();
-    if (namn === 'bygg' && guideSteg() === 'brod' || namn === 'bygg' && guideSteg() === 'bygg') { const k = avdKost('brod'); if (S.mynt < k) { S.mynt = k; spara(); } }
   },
   stangd: (namn) => {
     if (namn === 'borta') { setTimeout(() => { if (!startkorgIgen()) erbjudanden(); }, 250); return; }
@@ -239,21 +367,24 @@ kvittoHandelser({
   bortaFyll: () => { st8('borta_fyll'); stang(); fyllAlla(); },
   snabb: () => { if (S.gem < GEM_SNABB) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SNABB; for (const d of oppnaAvd()) if (fyllHylla(d, true) > 0) flygLada(d); ljud.spela('fyll'); st8('gem_snabb'); spara(true); stang(); },
   skylt: () => { if (S.gem < GEM_SKYLT) { visa('kop', { ersatt: true, plats: 'lager' }); return; } S.gem -= GEM_SKYLT; S.skylt = Date.now() + SKYLT_SEK * 1000; spara(true); ljud.spela('hurra'); st8('gem_skylt'); stang(); lapp(T(['Sale sign is up: twice as many customers!', 'Reaskylten sitter uppe: dubbelt så många kunder!']), F.gul0); },
-  byggKassa: () => { if (byggKassa()) { ljud.spela('bygg'); st8('kassa_' + B().kassor); lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], B().kassor), F.gul0); } else saknas(); },
+  // s9: kassor, avdelningar och allt annat ställs ut i butiken (byggläget)
+  byggKassa: () => startStall('kassa:' + B().kassor),
+  stall: (id) => startStall(id),
+  flytta: () => { stang(); G.bygg = { lage: 'flytta', vald: null }; st8('flytta'); },
+  byggUt: () => {
+    if (!byggUt()) { const n = nastaYta(); if (n && B().niva < n.niva) lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], n.niva), F.gul0); else saknas(); return; }
+    stang(); ordna(); omdirigera(); ljud.spela('hurra'); st8('utbygg_' + B().yta);
+    const y = YTOR[B().yta]; lapp(T(['The shop is bigger: {0} × {1} squares!', 'Butiken är större: {0} × {1} rutor!'], y.k, y.r), F.gul0, { d: 3.5 });
+  },
   anstall: (n) => { if (anstall(n)) { ljud.spela('hurra'); st8('anstalld_' + n); lapp(T(['{0} is hired!', '{0} är anställd!'], FOLK[n].namn), F.gul0); } else saknas(); },
   trana: (n) => { if (trana(n)) { ljud.spela('niva'); st8('tranad_' + n); lapp(T(['{0} got faster!', '{0} blev snabbare!'], FOLK[n].namn), F.gul0); } else saknas(); },
-  bygg: (d) => {
-    if (!kanBygga(d)) { if (B().niva < AVD[d].niva) lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], AVD[d].niva), F.gul0); else if (B().bygge) lapp(T(['The builders are busy with another department.', 'Byggarna håller på med en annan avdelning.']), F.gul0); else saknas(); return; }
-    byggAvd(d); ljud.spela('bygg'); st8('bygg_' + d); guideHandelse('byggt');
-    if (avdOppen(d)) klarAvd(d); else stang();
-    if (byggKvar() > 3600 && !S.erbj.gemsack) { S.erbj.gemsack = true; spara(); setTimeout(() => erbjud('gemsack', T(['The builders need {0}. Gems finish it right away.', 'Byggarna behöver {0}. Med gem blir det klart direkt.'], langTid(byggKvar()))), 500); }
-  },
+  bygg: (d) => startStall('avd:' + d),
   byggNu: (gem) => { if (byggNu(gem)) { st8('gem_bygg'); stang(); } else visa('kop', { ersatt: true, plats: 'bygget' }); },
   forb: (k) => { if (kopForb(k)) { ljud.spela('bygg'); st8(`forb_${k}_${B().forb[k]}`); lapp(T(['{0} improved!', '{0} förbättrad!'], T(FORB[k].namn)), F.gul0); } else saknas(); },
-  bytButik: (i) => { if (bytButik(i)) { tomButik(); R.rensa(); stang(); musikNu(); lapp(T(BUTIKER[i].namn), F.gul0); } },
+  bytButik: (i) => { if (bytButik(i)) { tomButik(); R.rensa(); ordna(); G.bygg = null; stang(); musikNu(); lapp(T(BUTIKER[i].namn), F.gul0); } },
   nyButik: () => {
     if (!oppnaButik()) { saknas(); return; }
-    tomButik(); R.rensa(); stang(); musikNu(); ljud.spela('hurra'); st8('butik_' + S.butik);
+    tomButik(); R.rensa(); ordna(); G.bygg = null; stang(); musikNu(); ljud.spela('hurra'); st8('butik_' + S.butik);
     visa('belon', { titel: T(['Welcome to {0}!', 'Välkommen till {0}!'], T(BUTIKER[S.butik].del)), ikon: 'hem', text: T(['{0} opens its doors. Prices here are ×{1}, and your old shop keeps earning money for you.', '{0} öppnar sina dörrar. Priserna här är ×{1}, och din gamla butik fortsätter tjäna pengar åt dig.'], T(BUTIKER[S.butik].namn), BUTIKER[S.butik].f), sedan: () => happyMoment('butik', speldagar()) });
   },
   hamtaUppdrag: (i) => { const u = hamtaUppdrag(i); if (u) { ljud.spela('gava'); st8('uppdrag'); lapp(T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], STAM[u.stam].namn, u.gem), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, u.mynt); } },
@@ -304,7 +435,7 @@ kvittoHandelser({
   musik: () => ljud.vaxlaMusik(), ljudAv: () => ljud.vaxlaLjud(),
   notisPa: () => notisOn(), notiser: () => setNotis(!notisOn()),
   sprak: (k) => valjSprak(k),
-  guide: () => { st8('guide_omstart'); S.guide = 3; guideStart(3); },
+  guide: () => { st8('guide_omstart'); stang(); G.bygg = null; guideStart(1); },
   betyg: () => { st8('betyg_lank'); oppnaUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
   lank: (k) => oppnaUrl(WEB + (k === 'privacy' ? 'privacy.html' : 'support.html')),
   nollstall: async () => { const r = await vanner.nollstall(); lapp(r.ok ? T(['Friend code erased. You have a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); if (r.ok) G.vanLista = []; },
@@ -342,22 +473,31 @@ function avdOppnad(d) {
 const STARTKASSA = 150;
 guideHandelser({
   st8,
-  // m5 + a8: steg 5 (Mål) syns först när bageriet är klart och rutan «Bageri har öppnat!» är stängd; under bygget
-  // visas ingen nedtoning, så spelaren kan scanna och fylla på medan byggarna jobbar
-  redo: (steg) => (steg === 'brod' ? D.namn === 'bygg' : steg === 'mal' ? !oppen() && B().bygge?.avd !== 'brod' && !SIM.avtack : !oppen()),
-  // m1: första lappen syns direkt; steget väntar på kunden och går vidare först när spelaren trycker på kassan
-  vantar: (steg) => steg === 'kassa' && !kundVidKassa(0),
+  // s9: varje steg syns först när spelet är där steget handlar om (Bygg öppen, byggläget igång osv.)
+  redo: (steg) => {
+    if (steg === 'frukt' || steg === 'kassa') return D.namn === 'bygg';
+    if (steg === 'stallFrukt') return G.bygg?.id === 'avd:frukt';
+    if (steg === 'stallKassa') return G.bygg?.id === 'kassa:0';
+    return !oppen() && !G.bygg;
+  },
+  // första kunden: steget väntar på kunden och går vidare först när spelaren trycker på kassan
+  vantar: (steg) => steg === 'kassaTryck' && !kundVidKassa(0),
   start: (steg) => {
-    if (steg === 'kassa') {
+    // efter en omstart mitt i guiden: hoppa över det som redan står ute
+    if (['bygg', 'frukt', 'stallFrukt'].includes(steg) && staller('avd:frukt')) { setTimeout(() => guideHopp('bygg2'), 0); return; }
+    if (['bygg2', 'kassa', 'stallKassa'].includes(steg) && staller('kassa:0')) { setTimeout(() => guideHopp('hylla'), 0); return; }
+    if (steg === 'stallFrukt' && G.bygg?.id !== 'avd:frukt') startStall('avd:frukt');
+    if (steg === 'stallKassa' && G.bygg?.id !== 'kassa:0') startStall('kassa:0');
+    if (steg === 'start' || steg === 'bygg') SIM.paus = true;
+    if (steg === 'hylla') { SIM.paus = true; const h = B().avd.frukt; h.lager = 1; h.alder = 0; if (S.mynt < fyllKost('frukt')) S.mynt = fyllKost('frukt') + 20; spara(); }
+    if (steg === 'kassaTryck') {
       SIM.paus = true;
       const k = nyKund({ lista: ['frukt'], n: 1 }); k.talamod = 9999; k.fart = 2.4; SIM.guideKund = k;
     }
-    if (steg === 'hylla') { SIM.paus = true; const h = B().avd.frukt; h.lager = 1; h.alder = 0; if (S.mynt < fyllKost('frukt')) S.mynt = fyllKost('frukt') + 20; spara(); }
-    if (steg === 'bygg') { SIM.paus = false; SIM.ingaNya = false; const k = avdKost('brod'); if (S.mynt < k) S.mynt = k; spara(); }
-    // u2: bageriet åt upp alla mynt, så guidens sista steg ger en startkassa (en gång, inte när guiden körs om)
-    if (steg === 'mal' && !S.sett.startkassa) {
-      S.sett.startkassa = true; S.mynt += STARTKASSA; spara(true);
-      const y = Y.ovan + HUD_H + 40; flyttext(Y.b / 2, y, '+' + tal(STARTKASSA)); skickaMynt(Y.b / 2, y, STARTKASSA);
+    // u2: en startkassa när guiden är klar (en gång, inte när guiden körs om)
+    if (steg === 'klar') {
+      SIM.paus = false;
+      if (!S.sett.startkassa) { S.sett.startkassa = true; S.mynt += STARTKASSA; spara(true); const y = Y.ovan + HUD_H + 40; flyttext(Y.b / 2, y, '+' + tal(STARTKASSA)); skickaMynt(Y.b / 2, y, STARTKASSA); }
     }
   },
   klar: () => { SIM.paus = false; st8('intro_klar'); lapp(T(['Your shop is open. Good luck!', 'Din butik är öppen. Lycka till!']), F.gul0); },
@@ -554,11 +694,17 @@ function ritaMatare(t, y) {
   } else if (iKo && !kassorna()[0] && !guideAktiv()) {
     s = T(['Tap the till! {0} in line', 'Tryck på kassan! {0} i kö'], iKo); andel = 1; lamp = true; pu = R.ikon('kassa');
     fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => scenH.kassa(0);
+  } else if (iForradet().length && !guideAktiv()) {
+    // s9: något som spelaren äger står inte ute (efter «Hoppa över», en ny butik eller ett köp)
+    const id = iForradet()[0]; s = T(['Place: {0}', 'Ställ ut: {0}'], sakNamn(id)); andel = 1; lamp = true; fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => startStall(id);
   } else if (b.bygge) { s = T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar())); andel = 1 - byggKvar() / b.bygge.tid; gor = () => visa('bygget', { avd: b.bygge.avd }); }
   else if (d) {
     const st = STAM[AVD[d].stam]; pu = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps }));
     if (b.niva < AVD[d].niva) { s = T(['Next: {0} at level {1}', 'Nästa: {0} på nivå {1}'], T(AVD[d].namn), AVD[d].niva); andel = (b.niva - 1 + b.xp / xpNasta()) / Math.max(1, AVD[d].niva - 1); }
-    else { s = T(['Next: {0} · {1}', 'Nästa: {0} · {1}'], T(AVD[d].namn), tal(avdKost(d))); andel = S.mynt / avdKost(d); lamp = andel >= 1; }
+    else if (!hittaPlats('avd:' + d) && nastaYta()) {
+      // s9: nästa avdelning får inte plats: utbyggnaden är nästa mål
+      s = T(['The shop is full! Expand · {0}', 'Butiken är full! Bygg ut · {0}'], tal(ytaKost())); andel = S.mynt / ytaKost(); lamp = kanByggaUt(); gor = () => visa('utbygg');
+    } else { s = T(['Next: {0} · {1}', 'Nästa: {0} · {1}'], T(AVD[d].namn), tal(avdKost(d))); andel = S.mynt / avdKost(d); lamp = andel >= 1; }
   } else if (nastaButik()) { s = T(['Next shop: {0} · {1}', 'Nästa butik: {0} · {1}'], T(nastaButik().del), tal(nastaButik().kost)); andel = S.mynt / nastaButik().kost; lamp = kanNyButik(); gor = () => visa('bygg', { flik: 2 }); }
   else { s = T(['Every shop in town is yours!', 'Alla butiker i stan är dina!']); andel = 1; }
   let x = 4;
@@ -605,16 +751,23 @@ function ritaToast(nu) {
   if (rader === 1) skriv(tt.s, Y.b / 2, yy + 4, { mitt: true, f: tt.f });
   else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), Y.b / 2, yy + 4, { mitt: true, f: tt.f }); skriv(ord.slice(half).join(' '), Y.b / 2, yy + 14, { mitt: true, f: tt.f }); }
 }
+// s9: ett dammoln när något ställs ut
+function ritaDamm(t) {
+  const d = G.damm; if (!d) return;
+  const a = t - d.t0; if (a > 0.5) { G.damm = null; return; }
+  for (let i = 0; i < 10; i++) { const sida = i % 2 ? 1 : -1, v = 0.4 + ((i * 37) % 11) / 14, st = a < 0.2 ? 3 : a < 0.35 ? 2 : 1; fyll(d.x + 16 + sida * (6 + 22 * v * Math.sqrt(a / 0.5)) - 1, d.y - 3 - ((i * 53) % 7) - 8 * a * v, st, st, i % 3 ? '#e4dfd2' : '#c4c8d0'); }
+}
 function ritaAllt(t, nu) {
   const top = Y.ovan + HUD_H, navY = Y.h - Y.nedan - navH(), matY = navY - MAT_H, h = matY - top;
   if (!L.klar || L.top !== top || L.w !== Y.b || L.h !== h) planera(top, Y.b, h);
   fyll(0, 0, Y.b, Y.h, F.mork);
   ritaButik(t, scenH);
+  ritaBygg(G.bygg, t, scenH);
+  ritaDamm(t);
   G.flyt = G.flyt.filter((f) => { f.t += 1 / 60; skriv(f.s, f.x, Math.round(f.y - f.t * 14), { mitt: true, f: f.f, ram: F.kant }); return f.t < 1.3; });
   ritaPrat(t);
   ritaHud(t);
-  ritaMatare(t, matY);
-  ritaNav(t, navY);
+  if (G.bygg) ritaByggList(t, matY); else { ritaMatare(t, matY); ritaNav(t, navY); }
   if (G.lada) {
     const l = G.lada;
     if (!l.oppnad && t - l.t0 >= LADA_OPPNA) {

@@ -4,10 +4,10 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR } from './data.js';
 import { S, B, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
-  utseNu, utseAger, utseKost, stegSett } from './spar.js';
+  utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa } from './spar.js';
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
 import { portratt, utseende } from './folk.js';
@@ -189,6 +189,52 @@ function utseLista(r, y) {
   return y - y0;
 }
 
+// s9: Bygg → Ställ ut. Det som står i förrådet först (gratis), sedan nästa avdelning, kassor, korgstationen och
+// utbyggnaden. Ett tryck stänger kvittot och spelaren väljer rutan i butiken. → höjden
+const SAK_IKON = (id) => sakTyp(id) === 'avd' ? R.vara(sakArg(id), 1) : R.ikon({ kassa: 'kassa', station: 'korg', stand: 'stand' }[sakTyp(id)]);
+const SAK_NAMN = (id) => {
+  const t = sakTyp(id), a = sakArg(id);
+  if (t === 'avd') return T(AVD[a].namn);
+  if (t === 'kassa') return a === '3' ? T(KOP.extrakassa.namn) : T(['Till {0}', 'Kassa {0}'], +a + 1);
+  if (t === 'station') return T(['Basket stand', 'Korgstation']);
+  return T(['This week\'s stall', 'Veckans stånd']);
+};
+function stallLista(r, y) {
+  const y0 = y, b = B(), forrad = iForradet();
+  if (lay().length) { tangent('bygg_flytta', r.ix, y, r.iw, 20, T(['Move or remove', 'Flytta eller ta bort']), () => H.flytta(), { farg: 'gul', ikon: R.ikon('flytta') }); y += 25; }
+  if (forrad.length) {
+    skriv(T(['In the store room', 'I förrådet']), r.ix, y + 2, { f: F.rod2 }); y += 14;
+    for (const id of forrad) {
+      y += rad(r, y, { ikon: SAK_IKON(id), ikonY: 4, titel: SAK_NAMN(id), text: T(['Ready to place. Free.', 'Redo att ställa ut. Gratis.']), id: 'stall_' + id, knapp: T(['Place', 'Ställ ut']), farg: 'gul', gor: () => H.stall(id), lampa: true });
+    }
+  }
+  skriv(T(['Buy', 'Köp']), r.ix, y + 2, { f: F.rod2 }); y += 14;
+  // nästa avdelning (de byggs i ordning, en i taget)
+  const d = nastaAvd();
+  if (b.bygge) y += rad(r, y, { ikon: R.vara(b.bygge.avd, 1), ikonY: 4, titel: T(AVD[b.bygge.avd].namn), text: T(['Being built…', 'Byggs …']), id: 'bygg_' + b.bygge.avd, knapp: langTid(byggKvar()), farg: 'gul', gor: () => visa('bygget', { avd: b.bygge.avd, ersatt: true }) });
+  else if (d) {
+    const a = AVD[d], kan = b.niva >= a.niva;
+    y += rad(r, y, { ikon: R.vara(d, 1), ikonY: 4, titel: T(a.namn), text: kan ? T(['{0} per item', '{0} per vara'], tal(pris(d))) + (a.farsk ? ` · ${T(['fresh goods', 'färskvaror'])}` : '') : T(['Opens at level {0}', 'Öppnar på nivå {0}'], a.niva),
+      id: 'stall_avd:' + d, knapp: kan ? tal(avdKost(d)) : T(['Lv {0}', 'Nv {0}'], a.niva), kikon: kan ? R.ikon('mynt') : null, av: !kan, ocksaAv: true, gor: () => H.bygg(d), lampa: kan && S.mynt >= avdKost(d) });
+  }
+  // nästa kassa
+  if (b.kassor < 3) {
+    const i = b.kassor, kan = b.niva >= KASSOR[i].niva;
+    y += rad(r, y, { ikon: R.ikon('kassa'), titel: T(['Till {0}', 'Kassa {0}'], i + 1), text: kan ? T(['More tills, shorter queues.', 'Fler kassor, kortare köer.']) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], KASSOR[i].niva),
+      id: 'stall_kassa:' + i, knapp: kan ? tal(kassaKost(i)) : T(['Lv {0}', 'Nv {0}'], KASSOR[i].niva), kikon: kan ? R.ikon('mynt') : null, av: !kan || !kanKopaKassa(), ocksaAv: true, gor: () => H.stall('kassa:' + i) });
+  }
+  // korgstationen
+  if (!b.station) y += rad(r, y, { ikon: R.ikon('korg'), titel: T(['Basket stand', 'Korgstation']), text: T(['Customers take a basket and buy more.', 'Kunderna tar en korg och köper mer.']), id: 'stall_station', knapp: tal(stationKost()), kikon: R.ikon('mynt'), ocksaAv: true, gor: () => H.stall('station'), lampa: S.mynt >= stationKost() && b.niva >= 2 });
+  // utbyggnaden
+  const n = nastaYta();
+  if (n) {
+    const kan = b.niva >= n.niva;
+    y += rad(r, y, { ikon: R.ikon('utbygg'), titel: T(['Expand the shop', 'Bygg ut butiken']), text: kan ? T(['Bigger shop: {0} × {1} squares.', 'Större butik: {0} × {1} rutor.'], n.k, n.r) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], n.niva),
+      id: 'bygg_utbygg', knapp: kan ? tal(ytaKost()) : T(['Lv {0}', 'Nv {0}'], n.niva), kikon: kan ? R.ikon('mynt') : null, av: !kan, ocksaAv: true, gor: () => H.byggUt(), lampa: kan && S.mynt >= ytaKost() });
+  }
+  return y - y0;
+}
+
 // ---------- rutorna ----------
 const RUTOR = {
   lager(t) {
@@ -247,21 +293,10 @@ const RUTOR = {
     const r = ram(T(['Build', 'Bygg']), t);
     rullande(r, t, (y) => {
       const y0 = y, b = B();
-      y += flikar(r, y, [T(['Departments', 'Avdelningar']), T(['Shop', 'Butiken']), T(['Town', 'Stan']), T(['Decor', 'Utseende'])]);
+      y += flikar(r, y, [T(['Place', 'Ställ ut']), T(['Upgrades', 'Förbättra']), T(['Town', 'Stan']), T(['Decor', 'Utseende'])]);
       if (D.flik === 3) y += utseLista(r, y);
-      else if (D.flik === 0) {
-        const nasta = nastaAvd();
-        for (const d of AVD_ORDNING) {
-          const a = AVD[d], oppen = avdOppen(d), bygger = b.bygge?.avd === d, kan = b.niva >= a.niva;
-          let knapp = null, gor = null, av = false, txt = T(['{0} per item', '{0} per vara'], tal(pris(d))) + (a.farsk ? ` · ${T(['fresh goods', 'färskvaror'])}` : '');
-          if (oppen) { knapp = '✓'; av = true; }
-          else if (bygger) { knapp = langTid(byggKvar()); gor = () => visa('bygget', { avd: d, ersatt: true }); txt = T(['Being built…', 'Byggs …']); }
-          else if (d === nasta || (!b.bygge && kan)) { knapp = tal(avdKost(d)); gor = () => H.bygg(d); av = !kan || !!b.bygge || d !== nasta; if (!kan) txt = T(['Opens at level {0}', 'Öppnar på nivå {0}'], a.niva); }
-          else { knapp = T(['Lv {0}', 'Nv {0}'], a.niva); av = true; }
-          y += rad(r, y, { ikon: R.vara(d, 1), ikonY: 4, titel: T(a.namn), text: txt, id: 'bygg_' + d, knapp, kikon: !oppen && !bygger && kan ? R.ikon('mynt') : null, av, ocksaAv: true, farg: bygger ? 'gul' : 'gron', gor: gor || (() => {}),
-            lampa: d === nasta && kan && !b.bygge && S.mynt >= avdKost(d) });
-        }
-      } else if (D.flik === 1) {
+      else if (D.flik === 0) y += stallLista(r, y);
+      else if (D.flik === 1) {
         for (const k of FORB_ORDNING) {
           const f = FORB[k], kost = forbKost(k), nv = forb(k);
           y += rad(r, y, { ikon: R.ikon(f.ikon), titel: `${T(f.namn)} ${'●'.repeat(nv)}${'·'.repeat(f.kost.length - nv)}`, text: T(f.text), id: 'forb_' + k, knapp: kost == null ? 'Max' : tal(kost), kikon: kost == null ? null : R.ikon('mynt'), av: kost == null, ocksaAv: true, gor: () => H.forb(k), lampa: kost != null && S.mynt >= kost });
@@ -275,6 +310,19 @@ const RUTOR = {
         const k = kedjaPerMin();
         if (k) y += textblock(T(['Your other shops earn {0} coins a minute.', 'Dina andra butiker tjänar {0} mynt i minuten.'], tal(k)), r.ix, y + 2, r.iw, { f: F.gron3, lh: 10 }) + 4;
       }
+      return y - y0;
+    });
+  },
+  // s9: utbyggnaden (skylten «Bygg ut» vid butiken)
+  utbygg(t) {
+    const r = ram(T(['Expand the shop', 'Bygg ut butiken']), t);
+    rullande(r, t, (y) => {
+      const y0 = y, b = B(), n = nastaYta(), nu = YTOR[b.yta || 0];
+      y += textblock(T(['Your shop is {0} × {1} squares.', 'Butiken är {0} × {1} rutor.'], nu.k, nu.r), r.ix, y, r.iw, { f: F.text, lh: 10 }) + 4;
+      if (!n) { y += textblock(T(['The shop is as big as it gets!', 'Större än så här blir butiken inte!']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4; return y - y0; }
+      const kan = b.niva >= n.niva;
+      y += rad(r, y, { ikon: R.ikon('utbygg'), titel: T(['Expand to {0} × {1}', 'Bygg ut till {0} × {1}'], n.k, n.r), titelBred: true, text: kan ? T(['More room for shelves and tills. Everything stays where it is.', 'Mer plats för hyllor och kassor. Allt står kvar där det står.']) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], n.niva),
+        id: 'utbygg_kop', knapp: kan ? tal(ytaKost()) : T(['Lv {0}', 'Nv {0}'], n.niva), kikon: kan ? R.ikon('mynt') : null, av: !kan, ocksaAv: true, gor: () => H.byggUt() });
       return y - y0;
     });
   },

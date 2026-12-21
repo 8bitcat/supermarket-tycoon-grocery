@@ -1,0 +1,145 @@
+// s9: prov av byggläget i iPhone-storlek. Spelar guiden som en ny spelare (tom butik → disken → kassan → påfyllning →
+// första kunden), visar känslor och en kund som smiter, bygger ut och laddar en gammal sparfil.
+// node tools/bygg.mjs [bredd höjd] [språk]   Bilder: shots/bygg-*.png. Fel i konsolen skrivs ut sist.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const [W = '390', H = '844', LANG = 'sv'] = process.argv.slice(2);
+const PORT = 9561;
+const srv = await startServer(PORT);
+const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const fel = [];
+const VAL = process.env.VAL ? process.env.VAL.split(',') : null;
+const ska = (n) => !VAL || VAL.includes(n);
+
+async function sida(namn, spar) {
+  const p = await br.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2 });
+  p.on('pageerror', (e) => fel.push(namn + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
+  p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_') && !m.text().includes('503')) fel.push(namn + ': ' + m.text()); });
+  await p.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+  if (spar) await p.addInitScript((s) => { localStorage.setItem('grocery.spar', JSON.stringify(s)); }, spar);
+  await p.goto(`http://127.0.0.1:${PORT}/?${spar ? '' : 'ny&'}lang=${LANG}&notch&jul=0`);
+  try { await p.waitForFunction(() => !!window.__S && !!window.__yta?.('nav_bygg'), null, { timeout: 15000 }); }
+  catch { fel.push(namn + ': startade inte'); }
+  return p;
+}
+const vanta = (p, ms) => p.waitForTimeout(ms);
+async function tryck(p, id, tyst) {
+  const z = await p.evaluate((id) => { const z = window.__yta(id); if (!z) return null; const r = document.getElementById('spel').getBoundingClientRect(); return { x: r.left + (z.x + z.w / 2) / window.__Y.b * r.width, y: r.top + (z.y + z.h / 2) / window.__Y.h * r.height }; }, id);
+  if (!z) { if (!tyst) fel.push('saknar yta ' + id); return false; }
+  await p.mouse.click(z.x, z.y); await vanta(p, 350); return true;
+}
+// tryck på en ruta i rutnätet (spelets bildpunkter → skärmen)
+async function tryckRuta(p, c, r) {
+  const z = await p.evaluate(([c, r]) => { const L = window.__L, el = document.getElementById('spel').getBoundingClientRect(); const x = L.gx0 + c * 16 + 8, y = L.gy0 + r * 16 + 8; return { x: el.left + x / window.__Y.b * el.width, y: el.top + y / window.__Y.h * el.height }; }, [c, r]);
+  await p.mouse.click(z.x, z.y); await vanta(p, 300);
+}
+const bild = (p, namn) => p.screenshot({ path: `shots/bygg-${namn}.png` });
+const guide = (p) => p.evaluate(() => window.__guide());
+const idag = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+// ---------- 1. ny spelare genom guiden ----------
+if (ska('guide')) {
+  const p = await sida('guide');
+  for (let i = 0; i < 40 && !(await p.evaluate(() => !!window.__yta('guide_hoppa'))); i++) await vanta(p, 300);
+  await vanta(p, 400); await bild(p, '1-tom-butik');
+  console.log('steg', await guide(p));
+  await tryck(p, 'guide_nasta'); console.log('steg', await guide(p));
+  await bild(p, '2-guide-pekar');
+  await tryck(p, 'nav_bygg'); await vanta(p, 500); console.log('steg', await guide(p));
+  await bild(p, '3-bygg-kvitto');
+  await tryck(p, 'stall_avd:frukt'); console.log('steg', await guide(p), JSON.stringify(await p.evaluate(() => window.__bygg.G())));
+  await bild(p, '4-stall-disk');
+  await tryck(p, 'bygg_ok'); await vanta(p, 600); console.log('steg', await guide(p));
+  await bild(p, '5-disk-utstalld');
+  await tryck(p, 'nav_bygg'); await vanta(p, 500);
+  await tryck(p, 'stall_kassa:0'); console.log('steg', await guide(p), JSON.stringify(await p.evaluate(() => window.__bygg.G())));
+  await tryck(p, 'bygg_ok'); await vanta(p, 600); console.log('steg', await guide(p));
+  await bild(p, '6-kassa-utstalld');
+  await tryck(p, 'hylla_frukt'); await vanta(p, 400);
+  if (await p.evaluate(() => window.__D.namn === 'lager')) { await tryck(p, 'fyll_frukt', true); await vanta(p, 300); await p.evaluate(() => window.__stang()); }
+  console.log('steg', await guide(p));
+  for (let i = 0; i < 80 && !(await p.evaluate(() => !!window.__SIM.ko.find((k) => k?.[0]?.framme))); i++) await vanta(p, 300);
+  await bild(p, '7-forsta-kunden');
+  for (let i = 0; i < 14 && (await guide(p)) === 'kassaTryck'; i++) await tryck(p, 'kassa_0', true);
+  await vanta(p, 600); console.log('steg', await guide(p));
+  await tryck(p, 'guide_nasta', true); await vanta(p, 500);
+  console.log('efter guiden', JSON.stringify(await p.evaluate(() => ({ guide: window.__S.guide, mynt: window.__S.mynt, lay: window.__S.b[0].lay }))));
+  // spela en stund: kunderna kommer
+  for (let i = 0; i < 20; i++) { await vanta(p, 1000); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); }); }
+  await bild(p, '8-efter-guiden');
+  await p.close();
+}
+
+// ---------- 2. butik med fyra hyllor: känslor och en smitare ----------
+function spar({ avd = ['frukt', 'brod', 'mejeri', 'frys'], niva = 6, yta = 1, mynt = 9000, lay = null, steg, station = true, kassor = 1 } = {}) {
+  const b = {
+    avd: Object.fromEntries(avd.map((a, i) => [a, { lager: i === 1 ? 0 : 5, alder: 0 }])), bygge: null, xp: 20, niva, forb: {}, kassor, folk: {},
+    dag: { n: 6, salt: 0, kunder: 0, tappade: 0, tid: 40, varor: 0 }, intjant: 0, takt: 0, yta, station,
+  };
+  if (lay) b.lay = lay;
+  if (steg != null) b.steg = steg;
+  return {
+    v: 1, skapad: Date.now() - 5 * 864e5, sessioner: 12, dagar: [idag()], mynt, gem: 14, butik: 0, b: [b],
+    kop: { own: {}, tx: [] }, svit: { n: 3, sista: idag() }, gava: { sista: idag() }, mal: { dag: '', lista: [] },
+    vecka: { v: '', kunder: 0 }, kunderTot: 300, saltTot: 0, ljud: { musik: 0, ljud: 0 }, sett: { notisFragad: true, ab: true, fyllt: true, startkassa: true, bygg9: true },
+    erbj: { start: 1, startSedd: true, chef: true, dubbla: true, extrakassa: true, gemsack: true }, ab: 'a', nick: 'Lucky Grocer 42', borta: 0, skylt: 0, guide: -1, stamSett: {},
+  };
+}
+if (ska('kanslor')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
+  const p = await sida('kanslor', spar({ lay }));
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  for (let i = 0; i < 16; i++) { await vanta(p, 1000); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
+  await bild(p, '9-kanslor');
+  // en smitare: tvinga nästa kund att smita och ta bilden när han smyger
+  await p.evaluate(() => { const k = window.__SIM.kunder.find((k) => k.korg?.length && k.fas !== 'ut' && k.fas !== 'smyger'); if (k) { k.tjuv = true; } });
+  let sag = false;
+  for (let i = 0; i < 60; i++) {
+    await vanta(p, 250);
+    const s = await p.evaluate(() => window.__SIM.kunder.some((k) => k.fas === 'smyger'));
+    if (s) { await vanta(p, 500); await bild(p, '10-smitare'); sag = true; break; }
+  }
+  if (!sag) fel.push('kanslor: ingen kund smög');
+  else {
+    const id = await p.evaluate(() => window.__SIM.kunder.find((k) => k.fas === 'smyger')?.id);
+    const ok = await tryck(p, 'smit_' + id, true);
+    await vanta(p, 400);
+    console.log('fångad', ok, await p.evaluate(() => window.__SIM.kunder.filter((k) => k.fas === 'smyger').length));
+  }
+  await p.close();
+}
+
+// ---------- 3. utbyggnad ----------
+if (ska('utbygg')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }];
+  const p = await sida('utbygg', spar({ avd: ['frukt', 'brod'], yta: 0, niva: 4, lay, station: false }));
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  await vanta(p, 800); await bild(p, '11-fore-utbyggnad');
+  await tryck(p, 'utbygg'); await vanta(p, 400);
+  await bild(p, '12-utbygg-ruta');
+  await tryck(p, 'utbygg_kop'); await vanta(p, 3500);
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  for (let i = 0; i < 6; i++) { await vanta(p, 1000); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
+  console.log('yta efter', await p.evaluate(() => window.__S.b[0].yta));
+  await bild(p, '13-efter-utbyggnad');
+  // ställ ut mejeriet ur Bygg och flytta det
+  await p.evaluate(() => { window.__S.b[0].niva = 6; });
+  await tryck(p, 'nav_bygg'); await vanta(p, 500); await bild(p, '14-bygg-lista');
+  await p.close();
+}
+
+// ---------- 4. gamla sparfiler ----------
+if (ska('gammal')) {
+  for (const [namn, avd, kassor] of [['gammal-2', ['frukt', 'brod'], 1], ['gammal-6', ['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis'], 3], ['gammal-10', ['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis', 'blommor', 'kaffe', 'halsa', 'deli'], 3]]) {
+    const s = spar({ avd, niva: avd.length * 2 + 2, kassor, station: undefined });
+    delete s.b[0].yta; delete s.b[0].station; delete s.sett.bygg9; s.b[0].steg = avd.length >= 10 ? 3 : avd.length >= 6 ? 2 : 0;
+    const p = await sida(namn, s);
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+    for (let i = 0; i < 8; i++) { await vanta(p, 1000); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
+    console.log(namn, JSON.stringify(await p.evaluate(() => ({ yta: window.__S.b[0].yta, n: window.__S.b[0].lay?.length, forrad: window.__S.b[0].lay && Object.keys(window.__S.b[0].avd).length - window.__S.b[0].lay.filter((s) => s.id.startsWith('avd:')).length }))));
+    await bild(p, namn);
+    await p.close();
+  }
+}
+console.log(fel.join('\n') || 'inga fel');
+await br.close(); srv.close(); process.exit(0);

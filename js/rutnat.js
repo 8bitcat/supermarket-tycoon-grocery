@@ -1,0 +1,147 @@
+// Supermarket Tycoon – butikens rutnät (s9: spelaren bygger butiken själv). Vilka rutor som är golv, vad som står var,
+// var kunderna kan gå, om en sak får ställas på en ruta och kortaste vägen mellan två rutor. Räknar bara i rutor;
+// plan.js gör om till bildpunkter. Ritar ingenting.
+// En sak får inte stänga vägen: från dörren ska kunderna nå framsidan på varje hylla, banan vid varje kassa och
+// lagerdörren (Olle). Dörren (nere till höger) och rutan framför lagerdörren (uppe till höger) hålls alltid fria.
+import { SAKER, MAX_K, MAX_R, AVD_ORDNING, KASSOR } from './data.js';
+import { B, lay, sakTyp, ytaRekt, layVer, agerSak, staller } from './spar.js';
+
+export const N = MAX_K * MAX_R;
+const idx = (c, r) => r * MAX_K + c;
+// rutornas sorter: 0 utanför butiken, 1 golv, 2 upptagen (hylla, disk), 3 hålls fri (dörren, lagret), 4 kassabana (går att gå på)
+export const UTE = 0, GOLV = 1, UPPTAGEN = 2, FRI = 3, BANA = 4;
+export const dorrRuta = () => { const R = ytaRekt(); return { c: R.c1, r: R.r1 }; };
+export const lagerRuta = () => { const R = ytaRekt(); return { c: R.c1, r: R.r0 }; };
+export const iButiken = (c, r) => { const R = ytaRekt(); return c >= R.c0 && c <= R.c1 && r >= R.r0 && r <= R.r1; };
+export const gar = (v) => v === GOLV || v === FRI || v === BANA;
+
+// rutorna en sak tar: [{ c, r, bana }] (kassans vänstra kolumn är banan)
+export function fot(id, c, r) {
+  const s = SAKER[sakTyp(id)], ut = [];
+  for (let dy = 0; dy < s.h; dy++) for (let dx = 0; dx < s.w; dx++) ut.push({ c: c + dx, r: r + dy, bana: sakTyp(id) === 'kassa' && dx === 0 });
+  return ut;
+}
+// rutorna där kunderna plockar (raden under hyllan) och där de betalar (nedersta rutan i banan)
+export const framRutor = (id, c, r) => (SAKER[sakTyp(id)].fram ? Array.from({ length: SAKER[sakTyp(id)].w }, (_, i) => ({ c: c + i, r: r + 1 })) : []);
+export const betalRuta = (c, r) => ({ c, r: r + 1 });
+
+// kartan över butiken; utan = en sak som inte räknas (den som flyttas), med = { id, c, r } som räknas med (förhandsvisningen)
+export function karta(utan = null, med = null) {
+  const k = new Uint8Array(N), R = ytaRekt();
+  for (let r = R.r0; r <= R.r1; r++) for (let c = R.c0; c <= R.c1; c++) k[idx(c, r)] = GOLV;
+  const d = dorrRuta(), l = lagerRuta();
+  k[idx(d.c, d.r)] = FRI; k[idx(l.c, l.r)] = FRI;
+  const lista = lay().filter((s) => s.id !== utan && s.id !== med?.id);
+  if (med) lista.push(med);
+  for (const s of lista) for (const f of fot(s.id, s.c, s.r)) if (f.c >= 0 && f.c < MAX_K && f.r >= 0 && f.r < MAX_R && k[idx(f.c, f.r)]) k[idx(f.c, f.r)] = f.bana ? BANA : UPPTAGEN;
+  return k;
+}
+export const ruta = (k, c, r) => (c < 0 || c >= MAX_K || r < 0 || r >= MAX_R ? UTE : k[idx(c, r)]);
+// alla rutor som går att nå från dörren
+export function nabara(k) {
+  const sett = new Uint8Array(N), d = dorrRuta(), ko = [[d.c, d.r]];
+  sett[idx(d.c, d.r)] = 1;
+  while (ko.length) {
+    const [c, r] = ko.shift();
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nc = c + dc, nr = r + dr;
+      if (!gar(ruta(k, nc, nr)) || sett[idx(nc, nr)]) continue;
+      sett[idx(nc, nr)] = 1; ko.push([nc, nr]);
+    }
+  }
+  return sett;
+}
+// når kunderna allt som de behöver nå med den här kartan?
+function allaNas(k, lista) {
+  const n = nabara(k), ok = (p) => p.c >= 0 && p.c < MAX_K && p.r >= 0 && p.r < MAX_R && gar(ruta(k, p.c, p.r)) && n[idx(p.c, p.r)];
+  if (!ok(lagerRuta())) return false;
+  for (const s of lista) {
+    const fr = framRutor(s.id, s.c, s.r);
+    if (fr.length && !fr.some(ok)) return false;
+    if (sakTyp(s.id) === 'kassa' && !ok(betalRuta(s.c, s.r))) return false;
+  }
+  return true;
+}
+// får saken stå där? → 'ok', 'utanfor' (utanför butiken), 'upptaget' (något står där, dörren eller lagret) eller 'vag'
+// (den skulle stänga vägen till något)
+export function kanStalla(id, c, r) {
+  const k = karta(id);
+  for (const f of fot(id, c, r)) {
+    if (!iButiken(f.c, f.r)) return 'utanfor';
+    if (ruta(k, f.c, f.r) !== GOLV) return 'upptaget';
+  }
+  const med = { id, c, r }, k2 = karta(id, med), lista = lay().filter((s) => s.id !== id).concat([med]);
+  return allaNas(k2, lista) ? 'ok' : 'vag';
+}
+// första lediga platsen för en sak (hyllorna helst på varannan rad uppifrån, kassorna längst ner till vänster)
+export function hittaPlats(id) {
+  const R = ytaRekt(), s = SAKER[sakTyp(id)], kassa = sakTyp(id) === 'kassa';
+  const rader = [];
+  for (let r = R.r0; r <= R.r1 - s.h + 1; r++) rader.push(r);
+  if (kassa) rader.reverse();
+  else rader.sort((a, b) => ((a - R.r0) % 2) - ((b - R.r0) % 2) || a - b);
+  for (const r of rader) for (let c = R.c0; c <= R.c1 - s.w + 1; c++) if (kanStalla(id, c, r) === 'ok') return { c, r };
+  return null;
+}
+
+// ---------- vägarna ----------
+// kortaste vägen från ruta a till ruta b på gångbara rutor (a och b räknas alltid som gångbara) → [{ c, r }] utan a
+let minne = { ver: -1, k: null };
+export function gangKarta() {
+  if (minne.ver !== layVer + ytaRekt().k * 1000 + ytaRekt().r * 100000) minne = { ver: layVer + ytaRekt().k * 1000 + ytaRekt().r * 100000, k: karta() };
+  return minne.k;
+}
+export function vagRutor(a, b) {
+  const k = gangKarta(), start = idx(a.c, a.r), mal = idx(b.c, b.r);
+  if (start === mal) return [];
+  const fran = new Int16Array(N).fill(-1), ko = [start];
+  fran[start] = start;
+  while (ko.length) {
+    const i = ko.shift();
+    if (i === mal) break;
+    const c = i % MAX_K, r = Math.floor(i / MAX_K);
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nc = c + dc, nr = r + dr;
+      if (nc < 0 || nc >= MAX_K || nr < 0 || nr >= MAX_R) continue;
+      const j = idx(nc, nr);
+      if (fran[j] >= 0 || (j !== mal && !gar(k[j]))) continue;
+      fran[j] = i; ko.push(j);
+    }
+  }
+  if (fran[mal] < 0) return null;
+  const ut = [];
+  for (let i = mal; i !== start; i = fran[i]) ut.push({ c: i % MAX_K, r: Math.floor(i / MAX_K) });
+  return ut.reverse();
+}
+
+// ---------- gamla sparfiler: butiken ställs upp automatiskt ----------
+// Storleken blir den minsta där allt får plats, och minst den som motsvarar det utseende spelaren redan har sett
+// (steg 1 → storlek 1, steg 2 → 2, steg 3 → 4). Kassorna ställs längst ner till vänster, avdelningarna i ordning på
+// varannan rad uppifrån, sedan korgstationen och ståndet. Det som inte får plats hamnar i förrådet.
+export function stallUppGammal(b, i) {
+  if (Array.isArray(b.lay)) return false;
+  const n = AVD_ORDNING.filter((d) => b.avd[d]).length + (b.bygge ? 1 : 0);
+  const minsta = b.steg == null ? 0 : [0, 1, 2, 4][b.steg] || 0;
+  b.station = true;                                       // de gamla butikerna hade alltid korgar
+  const ids = [];
+  for (let k = 0; k < Math.min(b.kassor || 1, KASSOR.length); k++) ids.push('kassa:' + k);
+  for (const d of AVD_ORDNING) if (b.avd[d] || b.bygge?.avd === d) ids.push('avd:' + d);
+  ids.push('station');
+  if (b.avd.brod) ids.push('stand');
+  return { ids, minsta: Math.max(minsta, n > 8 ? 3 : n > 5 ? 2 : n > 3 ? 1 : 0), i };
+}
+// körs med butiken vald (B() = b): prövar storlek för storlek tills allt står ute
+export function ordnaGammal(plan, extra = []) {
+  const b = B(), ids = plan.ids.concat(extra.filter((x) => !plan.ids.includes(x)));
+  for (let y = plan.minsta; y <= 4; y++) {
+    b.yta = y; b.lay = [];
+    let ok = true;
+    for (const id of ids) { const p = hittaPlats(id); if (p) b.lay.push({ id, c: p.c, r: p.r }); else { ok = false; break; } }
+    if (ok) return true;
+  }
+  // allt fick inte plats ens i den största butiken: det som står ute får stå, resten ligger i förrådet
+  b.yta = 4; b.lay = [];
+  for (const id of ids) { const p = hittaPlats(id); if (p) b.lay.push({ id, c: p.c, r: p.r }); }
+  return false;
+}
+export { agerSak, staller };

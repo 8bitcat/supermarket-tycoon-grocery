@@ -40,7 +40,29 @@ export const FORB = {
   musik:  { namn: ['Shop Radio', 'Butiksradio'], text: ['Customers wait 25% longer', 'Kunderna väntar 25 % längre'], kost: [700, 9000, 90000], ikon: 'radio' },
   pris:   { namn: ['Price Labels', 'Prislappar'], text: ['+10% on every sale', '+10 % på allt som säljs'], kost: [2000, 15000, 100000, 700000, 5000000], ikon: 'rea' },
 };
-export const FORB_ORDNING = ['skylt', 'hylla', 'vagn', 'musik', 'kyl', 'pris'];
+export const FORB_ORDNING = ['skylt', 'hylla', 'vagn', 'larm', 'musik', 'kyl', 'pris'];
+// s9: larmbågen vid dörren tar kunder som försöker smita (nivå 1 hälften, nivå 2 alla)
+FORB.larm = { namn: ['Shop Alarm', 'Larmbåge'], text: ['The alarm stops customers who sneak out', 'Larmet stoppar kunder som smiter'], kost: [1200, 9000], ikon: 'larm' };
+
+// ---------- s9: spelaren bygger butiken själv ----------
+// Butiken är ett rutnät (RUTA bildpunkter per ruta). Den största butiken är MAX_K × MAX_R rutor; en mindre butik ligger
+// längst ner i mitten av det rutnätet, så att det som står ute behåller sina rutor när butiken byggs ut.
+// YTOR: butikens storlek i steg (kolumner × rader), priset (× butikens f), nivån som krävs och utseendet (0 Hildas
+// slitna hörnbutik … 3 stormarknaden). Den första butiken rymmer ungefär fyra hyllor och kassan.
+export const RUTA = 16, MAX_K = 11, MAX_R = 10;
+export const YTOR = [
+  { k: 7, r: 4, kost: 0, niva: 1, steg: 0 },
+  { k: 8, r: 5, kost: 700, niva: 3, steg: 1 },
+  { k: 9, r: 6, kost: 7000, niva: 6, steg: 2 },
+  { k: 10, r: 8, kost: 60000, niva: 9, steg: 2 },
+  { k: 11, r: 10, kost: 600000, niva: 13, steg: 3 },
+];
+// det som ställs ut: bredd × höjd i rutor. Hyllorna och diskarna har en framsida (raden under) där kunderna plockar.
+// Kassan är två rutor bred: banan till vänster (där kön står och kunden betalar) och disken till höger.
+export const SAKER = { avd: { w: 2, h: 1, fram: true }, kassa: { w: 2, h: 2 }, station: { w: 2, h: 1 }, stand: { w: 2, h: 1, fram: true } };
+export const STATION_KOST = 60;      // korgstationen vid entrén: med korgar köper kunderna en vara till
+// kunder som försöker smita: andelen av kunderna (aldrig första dagen eller under guiden) och hur långsamt de smyger
+export const SMIT = { andel: 0.06, fart: 0.62 };
 
 // ---------- kassorna och personalen ----------
 // kassa 0 sköter spelaren själv (eller Mira), kassa 1–2 öppnar när någon är anställd, kassa 3 är självscanningen (köp)

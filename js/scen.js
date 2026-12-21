@@ -4,12 +4,13 @@
 import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
-import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra, stegSett, forb, ager } from './spar.js';
-import { L, planera, VAGG_H, DORR_H } from './plan.js';
+import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra, stegSett, forb, ager,
+  korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt } from './spar.js';
+import { L, planera, ordna, ordnad, rx, ry, VAGG_H, DORR_H, GLIPA, SIDA } from './plan.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning } from './butik.js';
 import * as R from './ritverk.js';
 import { figur, utseende, luva, luvaY } from './folk.js';
-import { bakgrund } from './miljo.js';
+import { bakgrund, utsida } from './miljo.js';
 
 export { L, planera };
 // ---------- butikens steg och bakgrunden ----------
@@ -18,17 +19,13 @@ export { L, planera };
 export const LYFT_SEK = 1.7;
 const bgMinne = new Map();
 function bg(steg) {
-  const n = Math.min(4, kassorna().length), nyckel = [steg, S.butik, L.w, L.h, L.top, utseNu('golv'), utseNu('vagg'), n].join();
+  const nyckel = [steg, S.butik, L.sx, L.sw, L.wy, L.dorrY, utseNu('golv'), utseNu('vagg')].join();
   let b = bgMinne.get(nyckel);
   if (b) return b;
   if (bgMinne.size > 5) bgMinne.clear();
-  const top = L.top, gangar = [];
-  for (let r = 0; r < 4; r++) gangar.push([4, L.radY0 + r * L.rad + R.HYLLA_H + 8 - top, L.w - 4, L.radY0 + r * L.rad + R.HYLLA_H + 8 - top, 8]);
-  for (const x of L.korr) gangar.push([x, VAGG_H + 4, x, L.dorrY - top, 7]);
-  gangar.push([L.in.x, L.dorrY - top, L.in.x, L.kassaY - top, 10]);
-  for (let i = 0; i < n; i++) gangar.push([L.kassor[i].banaX, L.kassaY - 30 - top, L.kassor[i].banaX, L.dorrY - top, 6]);
-  b = bakgrund({ w: L.w, h: L.h, steg, butik: S.butik, golv: utseNu('golv'), vagg: utseNu('vagg'), gangar, ekTill: L.radY0 - top + R.HYLLA_H + 11,
-    kassor: L.kassor.slice(0, n).map((k) => ({ banaX: k.banaX, betalY: k.betalY - top, koY: k.koY - top })), inX: L.in.x, dorrY: L.dorrY - top });
+  const dy = L.dorrY - L.wy;
+  b = bakgrund({ w: L.sw, h: dy + DORR_H, steg, butik: S.butik, golv: utseNu('golv'), vagg: utseNu('vagg'), gangar: [[L.in.x - L.sx, dy, L.in.x - L.sx, dy - 30, 10]], ekTill: L.radY0 - L.wy + R.HYLLA_H,
+    kassor: [], inX: L.in.x - L.sx, dorrY: dy, ox: L.sx - L.gx0, oy: L.wy - L.gy0 });
   bgMinne.set(nyckel, b);
   return b;
 }
@@ -48,70 +45,78 @@ function kassorska(namn) { return kassorFigurer[namn] || (kassorFigurer[namn] = 
 // klockan på väggen: 08:00 → 20:00 under dagen
 export function klockslag() { const m = Math.floor(8 * 60 + (SIM.tid / DAG_SEK) * 12 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 
+// s9: väggarnas färg vid sidorna (samma ton som bakväggens panel)
+const SIDFARG = [['#3e2e28', '#5a463a', '#241a18'], ['#e8e0c8', '#cfc6ae', '#8a8478'], ['#d8dce2', '#9aa0aa', '#3e444c'], ['#eef4ec', '#b8c0bc', '#3e444c']];
+// lapparna (antal på hyllorna, ståndet) ritas efter alla figurer, så att de alltid syns (s9: hyllorna är små)
+let lappar = [];
 export function ritaButik(t, H) {
   const b = B();
+  if (!ordnad()) ordna();
+  lappar = [];
+  // utanför butiken: Hildas oinredda förråd och gatan
+  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top), 0, L.top);
+  ritaUtbyggnad(t, H);
   // bakgrunden: en färdig bild, eller två under lyftet med randen emellan
+  const bh = L.dorrY + DORR_H - L.wy;
   if (SIM.lyft) {
     const e = Math.min(1, (t - SIM.lyft.t0) / LYFT_SEK);
-    lyftY = Math.round(L.top + e * e * (3 - 2 * e) * (L.h + 4));
-    const ny = bg(SIM.lyft.till), gml = bg(SIM.lyft.fran), hy = Math.max(0, Math.min(L.h, lyftY - L.top));
-    if (hy > 0) c.drawImage(ny, 0, 0, L.w, hy, 0, L.top, L.w, hy);
-    if (hy < L.h) c.drawImage(gml, 0, hy, L.w, L.h - hy, 0, L.top + hy, L.w, L.h - hy);
-  } else { lyftY = null; c.drawImage(bg(stegSett()), 0, L.top); }
+    lyftY = Math.round(L.wy + e * e * (3 - 2 * e) * (bh + 4));
+    const ny = bg(SIM.lyft.till), gml = bg(SIM.lyft.fran), hy = Math.max(0, Math.min(bh, lyftY - L.wy));
+    if (hy > 0) c.drawImage(ny, 0, 0, L.sw, hy, L.sx, L.wy, L.sw, hy);
+    if (hy < bh) c.drawImage(gml, 0, hy, L.sw, bh - hy, L.sx, L.wy + hy, L.sw, bh - hy);
+  } else { lyftY = null; c.drawImage(bg(stegSett()), L.sx, L.wy); }
+  // sidoväggarna
+  const sf = SIDFARG[stegVid(L.fy)];
+  for (const x of [L.sx, L.sx + L.sw - SIDA]) { fyll(x, L.wy, SIDA, L.dorrY - L.wy + DORR_H, sf[1]); fyll(x + (x === L.sx ? SIDA - 1 : 0), L.fy, 1, L.dorrY - L.fy, sf[2]); fyll(x + (x === L.sx ? 0 : SIDA - 1), L.wy, 1, L.dorrY - L.wy + DORR_H, '#221a26'); }
+  fyll(L.sx, L.wy - 1, L.sw, 1, '#221a26');
   ritaVagg(t, H);
   const lista = [];
-  // hyllorna och platserna
-  const nasta = nastaAvd();
-  for (const d of AVD_ORDNING) {
-    const p = L.plats[d];
-    if (SIM.avtack?.d === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaAvtack(d, p, t, H) });
-    else if (avdOppen(d)) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaHylla(d, p, t, H) });
-    else if (b.bygge?.avd === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaBygge(d, p, t, H) });
-    else if (d === nasta) lista.push({ y: p.y, f: () => ritaLast(d, p, t, H) });
-    else lista.push({ y: p.y + R.HYLLA_H - 4, f: () => rita(R.dammigt(p.w, AVD_ORDNING.indexOf(d), stegVid(p.y + 20)), p.x, p.y + 8) });
+  // det som står ute (s9)
+  for (const o of L.saker) {
+    const typ = o.id.split(':')[0], arg = o.id.split(':')[1];
+    if (typ === 'avd') {
+      const d = arg, p = o;
+      if (SIM.avtack?.d === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaAvtack(d, p, t, H) });
+      else if (avdOppen(d)) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaHylla(d, p, t, H) });
+      else if (b.bygge?.avd === d) lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaBygge(d, p, t, H) });
+    } else if (typ === 'stand') {
+      if (standOppen()) { const p = o; lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaStand(p, t, H) }); lappar.push(() => ritaStandLapp(p)); }
+      else lista.push({ y: o.bot - 2, f: () => { rita(R.stand(kampanj().avd), o.x - 1, o.bot - R.STAND_H - 2); genom(0.45, () => fyll(o.x, o.bot - R.STAND_H, o.w, R.STAND_H, '#221a26')); } });
+    } else if (typ === 'station') {
+      const sv = forb('vagn') > 0, sw = R.stationW(sv), sx = o.x + Math.round((o.w - sw) / 2), sy = o.bot - R.STATION_H + 1;
+      lista.push({ y: o.bot - 3, f: () => { rita(R.station(sv, ager('startkorg')), sx, sy); yta('station', sx, sy, sw, R.STATION_H, () => H.station?.(), { marg: 1 }); } });
+    }
   }
-  // s1: veckans stånd
-  if (standOppen()) { const p = L.plats.stand; lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaStand(p, t, H) }); lista.push({ y: p.y - 7, f: () => ritaStandLapp(p) }); }
   // kassorna
   const vem = kassorna();
   L.kassor.forEach((k, i) => {
-    if (i < vem.length) {
-      const sjalv = vem[i] === 'själv', oppen = i === 0 || !!vem[i];
-      lista.push({ y: k.y + k.h - 2, f: () => ritaKassa(i, k, oppen, sjalv, vem[i], t, H) });
-      if (vem[i] && !sjalv) lista.push({ y: k.betalY + 1, f: () => { const u = kassorska(vem[i]), st = Math.floor(t * 2) % 2 && SIM.ko[i][0]?.framme ? 2 : 0; markskugga(k.x + k.w + 6, k.betalY + 1, 4); rita(figur(u, 2, st), k.x + k.w - 2, k.betalY - 23); ritaLuva(u, 2, st, k.x + k.w - 2, k.betalY - 23); } });
-    } else if (i === vem.length && i < 3) {
-      // nästa kassa: en egen låsknapp på 22 × 22 bildpunkter (44 pt) mitt i den tomma banan, som inte når in i kassan bredvid
-      lista.push({ y: k.y, f: () => {
-        rita(R.tomBana(), k.x, k.y);
-        const bx = k.x - 9, by = k.y + Math.round((k.h - LAS_K) / 2);
-        skriv('+' + (B().kassor + 1), bx + LAS_K / 2, k.y - 8, { mitt: true, f: F.blek, ram: F.kant });
-        tangent('ny_kassa', bx, by, LAS_K, LAS_K, '', () => H.nyKassa(), { farg: 'gradde', ikon: R.ikon('las') });
-      } });
-    }
+    if (!k || vem[i] === false) return;
+    const sjalv = vem[i] === 'själv', oppen = i === 0 || !!vem[i];
+    lista.push({ y: k.ry - 20, f: () => ritaBana(k) });
+    lista.push({ y: k.y + k.h - 2, f: () => ritaKassa(i, k, oppen, sjalv, vem[i], t, H) });
+    if (vem[i] && !sjalv) lista.push({ y: k.betalY + 1, f: () => { const u = kassorska(vem[i]), st = Math.floor(t * 2) % 2 && SIM.ko[i][0]?.framme ? 2 : 0; markskugga(k.x + k.w + 6, k.betalY + 1, 4); rita(figur(u, 2, st), k.x + k.w - 2, k.betalY - 23); ritaLuva(u, 2, st, k.x + k.w - 2, k.betalY - 23); } });
   });
   // folk
-  for (const k of SIM.kunder) lista.push({ y: k.y, f: () => ritaKund(k, t) });
-  // korg- och vagnstationen vid entrén (till vänster om dörren, mellan kassorna och leveranslådan)
-  {
-    const sv = forb('vagn') > 0, sw = R.stationW(sv), sx = L.w - 31 - sw, sy = L.dorrY - R.STATION_H + 1;
-    lista.push({ y: L.dorrY - 3, f: () => { rita(R.station(sv, ager('startkorg')), sx, sy); yta('station', sx, sy, sw, R.STATION_H, () => H.station?.(), { marg: 1 }); } });
-  }
+  for (const k of SIM.kunder) lista.push({ y: k.y, f: () => ritaKund(k, t, H) });
   for (const f of SIM.folk) lista.push({ y: f.y, f: () => { const st = f.fas === 'vila' ? 0 : Math.floor(f.t) % 4, x = Math.round(f.x - 8), y = Math.round(f.y - 23); markskugga(f.x, f.y, 5); rita(figur(f.u, f.rikt, st), x, y); ritaLuva(f.u, f.rikt, st, x, y); } });
   lista.sort((a, b2) => a.y - b2.y);
   for (const o of lista) o.f();
+  for (const f of lappar) f();
   // lådorna som flyger från lagret
   for (const o of SIM.flyg) {
     const a = o.t / o.dur, x = o.x0 + (o.x1 - o.x0) * a, y = o.y0 + (o.y1 - o.y0) * a - Math.sin(a * Math.PI) * 18;
     rita(R.lada(), Math.round(x - 5), Math.round(y - 4));
   }
   ritaFasad(t, H);
+  // smitarna syns och går att trycka på ovanpå allt (utropstecknet)
+  for (const k of SIM.kunder) if (k.fas === 'smyger') ritaSmit(k, t, H);
   // Hildas lysrör: när det blinkar till blir hela butiken lite mörkare
-  if (stegVid(L.top + 2) === 0 && !flimmer(t)) genom(0.13, () => fyll(0, L.top, L.w, L.h, '#140c1e'));
+  if (stegVid(L.wy + 2) === 0 && !flimmer(t)) genom(0.13, () => fyll(L.sx, L.wy, L.sw, bh, '#140c1e'));
   // lyftet: en glittrande rand där den nya butiken rullas fram, med damm som virvlar under
-  if (SIM.lyft && lyftY != null && lyftY < L.bot) {
-    fyll(0, lyftY - 1, L.w, 1, '#ffffff'); fyll(0, lyftY, L.w, 1, '#fff2a0'); genom(0.5, () => fyll(0, lyftY + 1, L.w, 2, '#f8d838'));
+  if (SIM.lyft && lyftY != null && lyftY < L.dorrY + DORR_H) {
+    fyll(L.sx, lyftY - 1, L.sw, 1, '#ffffff'); fyll(L.sx, lyftY, L.sw, 1, '#fff2a0'); genom(0.5, () => fyll(L.sx, lyftY + 1, L.sw, 2, '#f8d838'));
     for (let i = 0; i < 16; i++) {
-      const x = (i * 37 + Math.floor(t * 30) * 13) % L.w, dy = (i * 7 + Math.floor(t * 20)) % 9;
+      const x = L.sx + (i * 37 + Math.floor(t * 30) * 13) % L.sw, dy = (i * 7 + Math.floor(t * 20)) % 9;
       if (i % 2) { fyll(x - 1, lyftY - 3 - dy, 3, 1, '#ffffff'); fyll(x, lyftY - 4 - dy, 1, 3, '#ffffff'); } else fyll(x, lyftY + 3 + dy, 2, 2, i % 4 ? '#e4dfd2' : '#c4c8d0');
     }
   }
@@ -120,6 +125,31 @@ export function ritaButik(t, H) {
   if (kv > 0) genom(kv, () => fyll(0, L.top, L.w, L.h, F.kvall));
   ritaRusning(t);
 }
+// s9: kassans bana: en gummimatta i två rutor där kön står och kunden betalar
+function ritaBana(k) {
+  const x = k.banaX - 6, y = k.ry + 2, h = k.rh - 4;
+  fyll(x, y, 12, h, '#221a26'); fyll(x + 1, y + 1, 10, h - 2, '#3a3e46');
+  for (let yy = y + 2; yy < y + h - 2; yy += 3) fyll(x + 2, yy, 8, 1, '#30343c');
+  fyll(x + 1, y + 1, 10, 1, '#5a5e68');
+}
+// s9: Hildas förråd utanför butiken: den streckade rutan visar nästa utbyggnad och skylten öppnar den
+function ritaUtbyggnad(t, H) {
+  const n = nastaYta(); if (!n) return;
+  const Rn = ytaRekt(ytaNr() + 1), x0 = rx(Rn.c0) - SIDA, x1 = rx(Rn.c1 + 1) + SIDA, y0 = ry(Rn.r0) - GLIPA - VAGG_H, y1 = L.dorrY;
+  const p = Math.floor(t * 2) % 2 ? '#f8d838' : '#221a26';
+  for (let x = x0; x < x1; x += 4) { fyll(x, y0, 2, 1, p); fyll(x + 2, y0, 2, 1, p === '#221a26' ? '#f8d838' : '#221a26'); }
+  for (let y = y0; y < y1; y += 4) for (const xx of [x0, x1 - 1]) { fyll(xx, y, 1, 2, p); fyll(xx, y + 2, 1, 2, p === '#221a26' ? '#f8d838' : '#221a26'); }
+  // skylten i förrådet ovanför butiken (eller bredvid om det inte finns plats ovanför)
+  const kan = B().niva >= n.niva, s1 = T(['Expand', 'Bygg ut']), s2 = kan ? tal(ytaKost()) : T(['Level {0}', 'Nivå {0}'], n.niva);
+  const ik = R.ikon(kan ? 'mynt' : 'las'), w = Math.max(bredden(s1), bredden(s2) + ik.width + 3) + 10, hh = 24;
+  let sx = Math.round(L.sx + L.sw / 2 - w / 2), sy = Math.round((Math.max(L.top, y0) + L.wy) / 2 - hh / 2);
+  if (L.wy - Math.max(L.top, y0) < hh + 4) { sy = L.wy + 4; sx = L.sx - w - 3 >= 2 ? L.sx - w - 3 : L.sx + L.sw + 3; if (sx + w > L.w - 2) return; }
+  fyll(sx + 2, sy + 2, w, hh, 'rgba(20,10,8,0.5)'); fyll(sx, sy, w, hh, '#221a26'); fyll(sx + 1, sy + 1, w - 2, hh - 2, '#c4925a'); fyll(sx + 1, sy + 1, w - 2, 1, '#e2b880');
+  skriv(s1, sx + w / 2, sy + 3, { mitt: true, f: F.text });
+  const bx = sx + Math.round((w - bredden(s2) - ik.width - 3) / 2); rita(ik, bx, sy + 12); skriv(s2, bx + ik.width + 3, sy + 14, { f: kan && S.mynt >= ytaKost() ? F.text : F.text2 });
+  if (kanByggaUt()) lampa(sx + w - 2, sy);
+  yta('utbygg', sx, sy, w, hh, () => H.utbygg?.());
+}
 // s3: bandet «Rusning!» hänger på väggens nederkant under klockan från 17:00 till 18:00, ovanför översta hyllraden
 // (som börjar 6 bildpunkter under väggen) och till vänster om kampanjskylten. Det fälls ner när rusningen börjar och
 // gungar en bildpunkt uppåt i takt med klockan. Rött band med ljus överkant, mörk underkant och kluvna ändar.
@@ -127,8 +157,8 @@ function ritaRusning(t) {
   if (!rusning()) { SIM.rusT = null; return; }
   if (SIM.rusT == null) SIM.rusT = t;
   const a = Math.min(1, (t - SIM.rusT) / 0.3), s = T(['Rush hour!', 'Rusning!']), w = bredden(s) + 14, h = 11;
-  const cx = L.klocka.x + 7, x = Math.max(8, Math.min(Math.round(L.w / 2 - w / 2), cx + 10 - w));
-  const y = Math.round(L.top + VAGG_H - 6 - (1 - a) * 14) - (Math.floor(t * 2) % 2);
+  const cx = L.klocka.x + 7, x = Math.max(L.sx + 8, Math.min(Math.round(L.sx + L.sw / 2 - w / 2), cx + 10 - w));
+  const y = Math.round(L.wy + VAGG_H - 6 - (1 - a) * 14) - (Math.floor(t * 2) % 2);
   // ändarna: lite lägre än bandet, med ett hack
   for (const ex of [x - 6, x + w - 2]) {
     fyll(ex, y + 3, 8, 8, F.kant); fyll(ex + 1, y + 4, 6, 6, F.rod2); fyll(ex + 1, y + 4, 6, 1, F.rod);
@@ -141,19 +171,19 @@ function ritaRusning(t) {
 export function kvall() { const tim = 8 + (SIM.tid / DAG_SEK) * 12; return tim < 18 ? 0 : (Math.min(4, Math.floor((tim - 18) * 2) + 1) / 4) * 0.22; }
 
 function ritaVagg(t, H) {
-  const w = L.w, top = L.top;
+  const top = L.wy;
   const steg = stegVid(top + 15);
-  rita(R.fonster(!dagOppen() ? 2 : kvall() > 0 ? 1 : 0, julPynt(), steg), L.fonster.x, L.fonster.y);
-  // Hildas enda lysrör hänger mellan fönstret och klockan och flimrar
-  if (steg === 0) { const lx = L.fonster.x + 28, lw = Math.max(10, Math.min(18, L.klocka.x - 3 - lx)); rita(R.lysror(flimmer(t), lw), lx, top); }
+  if (L.fonster) rita(R.fonster(!dagOppen() ? 2 : kvall() > 0 ? 1 : 0, julPynt(), steg), L.fonster.x, L.fonster.y);
+  // Hildas enda lysrör hänger mellan fönstret (eller anslagstavlan) och klockan och flimrar
+  if (steg === 0) { const lx = L.fonster ? L.fonster.x + 28 : L.anslag.x + L.anslag.w + 3, lw = Math.max(8, Math.min(18, L.klocka.x - 3 - lx)); if (lw >= 8) rita(R.lysror(flimmer(t), lw), lx, top); }
   // s8: snöflingor som faller i fönstret
-  if (julPynt()) for (let i = 0; i < 5; i++) { const fx = L.fonster.x + 3 + ((i * 7 + Math.floor(t * 0.7 + i) * 5) % 20), fy = L.fonster.y + 2 + Math.floor((t * 6 + i * 3.1) % 11); if (fx !== L.fonster.x + 12 && fx !== L.fonster.x + 13) prick1(fx, fy, F.blek); }
+  if (julPynt() && L.fonster) for (let i = 0; i < 5; i++) { const fx = L.fonster.x + 3 + ((i * 7 + Math.floor(t * 0.7 + i) * 5) % 20), fy = L.fonster.y + 2 + Math.floor((t * 6 + i * 3.1) % 11); if (fx !== L.fonster.x + 12 && fx !== L.fonster.x + 13) prick1(fx, fy, F.blek); }
   // anslagstavlan: kompisar och topplistan
   rita(R.anslagstavla(steg), L.anslag.x, L.anslag.y);
   yta('anslag', L.anslag.x - 2, L.anslag.y - 2, L.anslag.w + 4, L.anslag.h + 6, () => H.vanner());
   // s7: veckans pokal bland kompisarna står på en liten hylla mellan anslagstavlan och fönstret hela veckan
   if (S.veckoPris?.plats && S.veckoPris.v === veckaForra()) {
-    const px = L.anslag.x + L.anslag.w, py = L.top + 9;
+    const px = L.anslag.x + L.anslag.w, py = L.wy + 9;
     rita(R.pokal(S.veckoPris.plats, true), px, py);
     yta('pokal', px - 1, py - 2, 10, 16, () => H.pokal?.());
   }
@@ -193,10 +223,10 @@ function ritaVagg(t, H) {
 // står på en eller två rader om det får plats, annars avdelningens vara och «×1,5» (hela namnet visas vid tryck), och
 // ryms inte ens det hängs ingen skylt. Inget kapas med «…».
 export function vaggRutor(kamp = kampanj(), dagN = B().dag.n) {
-  const top = L.top, k = L.klocka, cx = k.x + 7, ld = L.lagerDorr;
+  const top = L.wy, k = L.klocka, cx = k.x + 7, ld = L.lagerDorr, vh = L.sx + L.sw - SIDA;
   const ds = T(['Day {0}', 'Dag {0}'], dagN), dw = bredden(ds);
   const dag = { s: ds, x: cx - Math.round(dw / 2), y: k.y + 15, w: dw, h: 9 };
-  const ls = T(['STOCK', 'LAGER']), lw = bredden(ls), lx = Math.max(ld.x - 8, Math.min(L.w - lw - 2, ld.x + 13 - Math.round(lw / 2)));
+  const ls = T(['STOCK', 'LAGER']), lw = bredden(ls), lx = Math.max(ld.x - 8, Math.min(vh - lw - 1, ld.x + 13 - Math.round(lw / 2)));
   const lager = { s: ls, x: lx, y: ld.y + 3, w: lw, h: 9 };
   // skylten får börja vid klockans högerkant om den är kort nog att hänga ovanför dagens nummer, annars till höger om det
   const ks = T(kamp.namn), slut = Math.min(ld.x, lager.x) - 3;
@@ -242,11 +272,12 @@ function ritaHylla(d, p, t, H, o = {}) {
   const tom = antal === 0, lagt = antal <= Math.floor(cap / 3);
   let s = `${antal}/${cap}`, farg = 'vit';
   if (gml) { s = T(['Old!', 'Gammalt!']); farg = 'rod'; } else if (tom) { s = T(['Empty!', 'Tom!']); farg = Math.floor(t * 3) % 2 ? 'rod' : 'gul'; } else if (lagt) farg = 'gul';
-  const lw = bredden(s) + 7, lx = p.x + p.w - lw - 1, ly = p.y + R.HYLLA_H - 8;
-  p.lappX = lx;   // kunderna ställer sig till vänster om lappen (plan.js vidHyllan)
+  // s9: lappen sitter över hyllans övre högra hörn och ritas efter figurerna, så att den syns även när kunder står framför
+  const lw = bredden(s) + 7, lx = p.x + p.w - lw + 2, ly = p.y - 6;
+  p.lapp = { x: lx, y: ly, w: lw, h: 10 };
   // under avtäckningen sitter lappen uppe först när varorna börjar ställas fram (annars blinkar «Tom!»)
-  if (o.antal !== 0) { etikett(lx, ly, lw, farg); skriv(s, lx + 4, ly + 1, { f: farg === 'rod' ? '#ffffff' : farg === 'gul' ? '#a81a22' : '#2a2e36' }); }
-  yta('hylla_' + d, p.x, p.y, p.w, R.HYLLA_H + 2, () => H.hylla(d), { ljud: null });
+  if (o.antal !== 0) lappar.push(() => { etikett(lx, ly, lw, farg); skriv(s, lx + 4, ly + 1, { f: farg === 'rod' ? '#ffffff' : farg === 'gul' ? '#a81a22' : '#2a2e36' }); });
+  yta('hylla_' + d, p.x, p.y - 6, p.w, R.HYLLA_H + 8, () => H.hylla(d), { ljud: null });
 }
 // a5: avtäckningen när en avdelning blir klar (1,25 s, main.js visar rutan efteråt). Avspärrningen skakar, faller ner
 // genom golvet och visar den nya hyllan; damm blåser ut åt sidorna, glitter blinkar och varorna ställs fram en i taget.
@@ -302,27 +333,9 @@ function ritaStandLapp(p) {
 }
 function ritaBygge(d, p, t, H) {
   rita(R.byggplats(p.w), p.x, p.y);
-  const kvar = byggKvar(), s = langTid(kvar), w = bredden(s) + 14;
-  etikett(Math.round(p.x + (p.w - w) / 2) + 2, p.y + 6, w - 4, 'gul');
-  skriv(s, Math.round(p.x + (p.w - w) / 2) + 7, p.y + 7, { f: '#2a2e36' });
-  skriv(kapa(T(AVD[d].namn), p.w - 4), p.x + p.w / 2, p.y - 9, { mitt: true, f: F.blek, ram: F.kant });
+  const kvar = byggKvar(), s = langTid(kvar), w = bredden(s) + 10, lx = Math.round(p.x + (p.w - w) / 2);
+  lappar.push(() => { etikett(lx, p.y - 6, w, 'gul'); skriv(s, lx + 5, p.y - 5, { f: '#2a2e36' }); rita(R.vara(d, 0), p.x + Math.round(p.w / 2) - 3, p.y + 6); });
   yta('bygget', p.x, p.y - 8, p.w, R.HYLLA_H + 8, () => H.bygget(d));
-}
-function ritaLast(d, p, t, H) {
-  // streckad ruta där nästa avdelning ska stå
-  const puls = Math.floor(t * 2) % 2;
-  genom(0.22, () => fyll(p.x + 1, p.y + 3, p.w - 2, R.HYLLA_H - 5, '#140c1e'));
-  const sf = puls ? '#f8d838' : '#ffffff';
-  for (let x = 0; x < p.w; x += 4) { for (const yy of [p.y + 2, p.y + R.HYLLA_H - 2]) { fyll(p.x + x, yy, 2, 1, sf); fyll(p.x + x + 2, yy, 2, 1, '#221a26'); } }
-  for (let y = 3; y < R.HYLLA_H - 2; y += 4) { for (const xx of [p.x, p.x + p.w - 1]) { fyll(xx, p.y + y, 1, 2, sf); fyll(xx, p.y + y + 2, 1, 2, '#221a26'); } }
-  const nv = B().niva >= AVD[d].niva;
-  const s1 = T(AVD[d].namn), s2 = nv ? tal(avdKost(d)) : T(['Level {0}', 'Nivå {0}'], AVD[d].niva);
-  skriv(kapa(s1, p.w - 6), p.x + p.w / 2, p.y + 6, { mitt: true, f: F.blek, ram: F.kant });
-  const ik = R.ikon(nv ? 'mynt' : 'las'), w = bredden(s2) + ik.width + 3;
-  rita(ik, p.x + (p.w - w) / 2, p.y + 15);
-  skriv(s2, p.x + (p.w - w) / 2 + ik.width + 3, p.y + 17, { f: nv && S.mynt >= avdKost(d) ? F.gul0 : F.blek, ram: F.kant });
-  if (nv && S.mynt >= avdKost(d) && !B().bygge) lampa(p.x + p.w - 3, p.y + 3);
-  yta('tomt_' + d, p.x, p.y, p.w, R.HYLLA_H, () => H.byggPlats(d));
 }
 function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
   markskugga(k.x + k.w / 2, k.y + k.h - 1, 8);
@@ -360,12 +373,15 @@ function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
   yta('kassa_' + i, k.x - 12, k.y - 20, KASSA_YTA, k.h + 24, () => H.kassa(i), { ljud: null, marg: 1, lys });
 }
 const KASSA_YTA = 30, LAS_K = 22;
-function ritaKund(k, t) {
+function ritaKund(k, t, H) {
   const st = k.fas === 'plocka' || (k.fas === 'ko' && !k.vag.length) ? 0 : Math.floor(k.t) % 4;
   markskugga(k.x, k.y, 4);
-  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 8), y = Math.round(k.y - 23);
+  // s9: den som smyger går hukad (en bildpunkt lägre) och vickar
+  const smyg = k.fas === 'smyger' ? 1 + (Math.floor(k.t * 0.5) % 2) : 0;
+  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 8 + (smyg ? (Math.floor(k.t) % 2 ? 1 : -1) : 0)), y = Math.round(k.y - 23) + smyg;
   // kundvagnen (uppgraderingen Kundvagnar) körs framför kunden; annars bär hon en korg. Varorna syns i båda.
-  const farger = k.korg.map((v) => R.AVD_FARG[v.d]), vagn = forb('vagn') > 0, guld = ager('startkorg');
+  // s9: utan korgstation bär kunden varan i handen
+  const farger = k.korg.map((v) => R.AVD_FARG[v.d]), harKorg = korgar(), vagn = harKorg && forb('vagn') > 0, guld = ager('startkorg');
   const vr = k.fas === 'ko' && !k.vag.length ? 0 : k.rikt;   // i kön står vagnen framför kunden, mot kassan
   if (vagn && vr === 1) rita(R.vagn(false, farger, guld), x, y - 1);
   rita(b, x, y);
@@ -373,7 +389,8 @@ function ritaKund(k, t) {
   if (vagn) {
     if (vr === 0) rita(R.vagn(false, farger, guld), x, y + 15);
     else if (vr >= 2) rita(R.vagn(true, farger, guld, vr === 3), x + (vr === 2 ? -9 : 7), y + 9);
-  } else rita(R.korg(farger), x + [-4, 9, 2, 3][k.rikt], y + (k.u.barn ? 16 : 14) + (st % 2));
+  } else if (harKorg) rita(R.korg(farger), x + [-4, 9, 2, 3][k.rikt], y + (k.u.barn ? 16 : 14) + (st % 2));
+  else if (k.korg.length) rita(R.vara(k.korg[0].d, 0), x + [-2, 10, 1, 9][k.rikt], y + (k.u.barn ? 14 : 12) + (st % 2));
   if (k.stam >= 0) rita(R.karta('stamstj', ['..y..', '.yYy.', 'yyyyy', '.y.y.']), x + 5, y + (k.u.barn ? 0 : -5) - (jul ? 4 : 0));
   if (k.bubbla) bubbla(k, x + 8, y, t);
   // m8: svettdroppar när tålamodet nästan är slut, så att man ser vem som är på väg att gå
@@ -388,7 +405,14 @@ function ritaLuva(u, rikt, steg, x, y) {
   rita(luva(rikt === 3), x + (rikt === 3 ? 0 : 2), y + luvaY(u, steg));
   return true;
 }
-const BUBBLA = { tom: ['..rrr..', '..rrr..', '..rrr..', '...r...', '.......', '...r...'], fy: ['.g...g.', '..g.g..', '.......', '.ggggg.', 'g.....g'], arg: ['r.r.r.r', '.rrrrr.', 'rr.r.rr', '.rrrrr.', 'r.r.r.r'], hjarta: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] };
+// s9: smitaren har ett blinkande utropstecken och går att trycka på (stor tryckyta, ritas ovanpå allt)
+function ritaSmit(k, t, H) {
+  const x = Math.round(k.x), y = Math.round(k.y - 23);
+  if (Math.floor(t * 4) % 2 === 0) { const ik = R.karta('utrop', ['rr', 'rr', 'rr', 'rr', '..', 'rr']); rita(ik, x - 2, y - 11); }
+  yta('smit_' + k.id, x - 12, y - 12, 24, 40, () => H.fanga?.(k), { marg: 2, ljud: null });
+}
+const BUBBLA = { glad: ['.yyyyy.', 'yykykyy', 'yyyyyyy', 'ykyyyky', 'yykkkyy', '.yyyyy.'], sur: ['.ooooo.', 'okoooko', 'ooooooo', 'oookooo', 'ookokoo', '.ooooo.'],
+  skams: ['.yyyyy.', 'ykyyyky', 'yyyyyyy', 'pPyyyPp', 'yykkkyy', '.yyyyy.'], tom: ['..rrr..', '..rrr..', '..rrr..', '...r...', '.......', '...r...'], fy: ['.g...g.', '..g.g..', '.......', '.ggggg.', 'g.....g'], arg: ['r.r.r.r', '.rrrrr.', 'rr.r.rr', '.rrrrr.', 'r.r.r.r'], hjarta: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] };
 function bubbla(k, x, y, t) {
   if (k.bubbla.typ === 'prat') return;   // skvallret ritas av main (texten ovanpå allt)
   const ik = R.karta('bub_' + k.bubbla.typ, BUBBLA[k.bubbla.typ]), w = ik.width + 4, h = ik.height + 4, bx = Math.round(x - w / 2), by = Math.round(y - h - 3 - Math.min(3, k.bubbla.t * 10));
@@ -398,12 +422,11 @@ function bubbla(k, x, y, t) {
 function ritaFasad(t, H) {
   const y = L.dorrY, steg = stegVid(y + 10);
   // s8: snö utanför skyltfönstret: en driva längst ner i varje glasruta och flingor som faller
-  if (julPynt()) for (let x = steg >= 2 ? 2 : 3, n = 0, sw = steg >= 2 ? 22 : 18; x < L.w - 2; x += steg >= 2 ? 24 : 22, n++) {
+  if (julPynt()) for (let x = L.sx + (steg >= 2 ? 2 : 3), n = 0, sw = steg >= 2 ? 22 : 18; x < L.sx + L.sw - sw - 2; x += steg >= 2 ? 24 : 22, n++) {
     fyll(x, y + 15, sw, 2, '#ffffff'); fyll(x + 3 + (n * 5) % 9, y + 14, 6, 1, '#ffffff'); fyll(x, y + 16, sw, 1, '#c4c8d0');
     for (let i = 0; i < 3; i++) prick1(x + 2 + ((n * 7 + i * 6 + Math.floor(t * 0.5 + i) * 3) % 16), y + 5 + Math.floor((t * 5 + i * 3.7 + n) % 9), '#ffffff');
   }
-  // dörröppningar vid kassabanorna (ut) och skjutdörren till höger (in)
-  for (let i = 0; i < Math.min(L.kassor.length, Math.max(1, B().kassor + 1)); i++) { const k = L.kassor[i]; rita(R.oppning(12, steg), k.banaX - 6, y + 2); rita(R.matta(12, steg, S.butik), k.banaX - 6, y + 13); }
+  // skjutdörren nere till höger (in och ut, s9)
   // efter stängning är dörren låst: den öppnas bara för den som går ut
   const nara = SIM.kunder.some((k) => Math.abs(k.y - L.in.y) < 22 && Math.abs(k.x - L.in.x) < 16 && (dagOppen() || k.fas === 'ut'));
   SIM.dorr = Math.max(0, Math.min(1, (SIM.dorr || 0) + (nara ? 0.12 : -0.08)));
@@ -412,7 +435,8 @@ function ritaFasad(t, H) {
   c.save(); c.beginPath(); c.rect(dx - 8, y, 36, 22); c.clip();
   rita(R.dorrblad(steg), dx - op, y + 3); rita(R.dorrblad(steg), dx + 10 + op, y + 3);
   c.restore();
-  skriv(T(['IN', 'IN']), dx + 10, y - 9, { mitt: true, f: F.blek, ram: F.kant });
+  // s9: larmbågen (uppgraderingen Larmbåge) står på var sin sida om dörren och blinkar rött när den stoppar någon
+  if (forb('larm')) for (const lx of [dx - 3, dx + 21]) { const blink = t - (SIM.larmT ?? -9) < 1.2 && Math.floor(t * 8) % 2; fyll(lx, y - 8, 3, 12, '#221a26'); fyll(lx + 1, y - 7, 1, 10, blink ? '#ff5a4a' : forb('larm') > 1 ? '#5ad07a' : '#bcc4cc'); }
   // a2: skylten «Stängt» hänger på dörren från 20:00. Den faller ner i två snören och gungar en stund.
   if (!dagOppen()) {
     const s = T(['CLOSED', 'STÄNGT']), sw = bredden(s) + 8, a = Math.min(1, (t - (SIM.stangtVid || t)) / 0.3);
@@ -436,20 +460,16 @@ function ritaFasad(t, H) {
 // översta hyllorna: ovanför huvudet så nära kunden som möjligt, annars under fötterna. Två rader (23 bildpunkter) ryms
 // alltid mellan två hyllraders lappar. Kunden står still medan hon pratar (butik.js), så platsen räknas ut en gång.
 function pratPlats(k, w, h) {
+  // s9: lapparna på hyllorna, ståndet och kassorna får inte täckas
   const forbjudet = [];
-  for (const d of AVD_ORDNING) {
-    const p = L.plats[d];
-    if (avdOppen(d) && p.lappX != null) forbjudet.push({ x: p.lappX - 1, y: p.y + R.HYLLA_H - 7, w: p.x + p.w - p.lappX, h: 10 });
-    if (p.y === L.radY0) forbjudet.push({ x: p.x, y: p.y, w: p.w, h: R.HYLLA_H });
-  }
-  // s2: ståndets lapp och kassornas lappar («Tryck!» och antalet i kö) får inte heller täckas
-  if (standOppen()) { const s = L.plats.stand; forbjudet.push({ x: s.x - 2, y: s.y - 12, w: s.w + 4, h: 11 }); }
-  kassorna().forEach((v, i) => { const kk = L.kassor[i]; forbjudet.push({ x: kk.x - 12, y: kk.y - 20, w: 36, h: 28 }); });
+  for (const p of Object.values(L.plats)) if (p.lapp) forbjudet.push(p.lapp);
+  if (L.plats.stand) { const s = L.plats.stand; forbjudet.push({ x: s.x - 2, y: s.y - 12, w: s.w + 4, h: 11 }); }
+  L.kassor.forEach((kk) => { if (kk) forbjudet.push({ x: kk.x - 12, y: kk.y - 20, w: 36, h: 28 }); });
   const tacker = (x, y) => forbjudet.reduce((s, r) => s + Math.max(0, Math.min(x + w, r.x + r.w) - Math.max(x, r.x)) * Math.max(0, Math.min(y + h, r.y + r.h) - Math.max(y, r.y)), 0);
-  const kx = Math.round(k.x), x0 = Math.max(4, kx - w + 6), x1 = Math.max(x0, Math.min(L.w - w - 4, kx - 6));
+  const kx = Math.round(k.x), x0 = Math.max(2, kx - w + 6), x1 = Math.max(x0, Math.min(L.w - w - 2, kx - 6));
   let bast = null;
   for (const [y, ovan] of [[Math.round(k.y - 24 - h), 1], [Math.round(k.y + 3), 0]]) {
-    if (y < L.top + 2 || y + h > L.dorrY) continue;
+    if (y < L.top + 2 || y + h > L.dorrY + 10) continue;
     for (let x = x0; x <= x1; x += 2) {
       const poang = tacker(x, y) * 1000 + Math.abs(x + w / 2 - kx) + (ovan ? 0 : 60);
       if (!bast || poang < bast.poang) bast = { x, y, ovan, poang };
@@ -486,3 +506,47 @@ function radbrytPrat(s, max) {
   return ut;
 }
 export { DORR_H, VAGG_H };
+
+// ---------- s9: att ställa ut och flytta saker ----------
+// G = { id, c, r, ok, lage: 'stall' | 'flytta', vald } (main.js). Rutnätet syns, saken visas där den skulle stå (grön
+// ruta = går, röd = går inte) och rutorna där kunderna ska stå har små pilar. Ett tryck eller drag på golvet flyttar saken.
+export function sakBild(id, steg = stegSett()) {
+  const [typ, arg] = id.split(':');
+  if (typ === 'avd') return R.hylla(AVD[arg].typ, 32, steg);
+  if (typ === 'kassa') return R.kassaBana(true, arg === '3', utseNu('kassa'), steg, S.butik);
+  if (typ === 'station') return R.station(forb('vagn') > 0, ager('startkorg'));
+  return R.stand(kampanj().avd);
+}
+export function ritaBygg(G, t, H) {
+  if (!G) return;
+  const Rr = L.R;
+  // rutnätet
+  genom(0.22, () => {
+    for (let c = Rr.c0; c <= Rr.c1 + 1; c++) fyll(rx(c), ry(Rr.r0), 1, Rr.r * 16, '#ffffff');
+    for (let r = Rr.r0; r <= Rr.r1 + 1; r++) fyll(rx(Rr.c0), ry(r), Rr.k * 16, 1, '#ffffff');
+  });
+  // dörren och lagret hålls fria
+  for (const p of [L.dorr, L.lagerR]) genom(0.3, () => fyll(rx(p.c) + 1, ry(p.r) + 1, 15, 15, '#f8d838'));
+  if (G.lage === 'flytta') {
+    for (const o of L.saker) {
+      const vald = G.vald === o.id, f = vald ? (Math.floor(t * 4) % 2 ? '#f8d838' : '#ffffff') : '#f8d838';
+      ram(rx(o.c), ry(o.r), (o.w > 16 ? 2 : 1) * 16, o.rh, f, vald ? 1 : 0.6);
+      yta('valj_' + o.id, rx(o.c), o.bot - Math.max(o.rh, 24), 32, Math.max(o.rh, 24), () => H.valj?.(o.id), { marg: 0 });
+    }
+    return;
+  }
+  // golvet tar emot tryck och drag
+  yta('bygg_golv', rx(Rr.c0), ry(Rr.r0) - 10, Rr.k * 16, Rr.r * 16 + 10, () => {}, { ljud: null, marg: 0, slapp: (x, y) => H.byggFlytta?.(x, y) });
+  const [typ] = G.id.split(':'), sk = { avd: [2, 1], kassa: [2, 2], station: [2, 1], stand: [2, 1] }[typ], x = rx(G.c), y = ry(G.r), w = sk[0] * 16, h = sk[1] * 16;
+  const farg = G.ok === 'ok' ? '#5ad07a' : '#f0504a';
+  genom(0.35, () => fyll(x, y, w, h, farg));
+  const b = sakBild(G.id), bx = typ === 'kassa' ? x + 16 : x + Math.round((w - b.width) / 2), by = y + h - b.height + (typ === 'station' ? 1 : typ === 'stand' ? -1 : 0);
+  genom(G.ok === 'ok' ? 0.9 : 0.6, () => rita(b, bx, by));
+  ram(x, y, w, h, farg, 1);
+  // framsidan: pilar upp mot hyllan där kunderna ska stå, och kassans bana
+  if (typ === 'avd' || typ === 'stand') for (let i = 0; i < 2; i++) { const px = x + i * 16 + 6, py = y + 16 + 4 + (Math.floor(t * 3) % 2); fyll(px + 1, py, 2, 1, farg); fyll(px, py + 1, 4, 1, farg); fyll(px + 1, py + 2, 2, 4, farg); }
+  if (typ === 'kassa') genom(0.5, () => fyll(x + 2, y + 2, 12, 28, '#3a3e46'));
+}
+function ram(x, y, w, h, f, a = 1) {
+  genom(a, () => { fyll(x, y, w, 1, f); fyll(x, y + h - 1, w, 1, f); fyll(x, y, 1, h, f); fyll(x + w - 1, y, 1, h, f); });
+}

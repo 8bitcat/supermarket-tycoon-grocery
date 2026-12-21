@@ -50,6 +50,7 @@ const VAROR = {
     ['..h..', '.rRr.', 'rRrrr', 'rrrrd', '.rdd.'],
     ['....y', '...yj', '.yyj.', 'yYyj.', '.jj..'],
     ['..g..', '.oOo.', 'oOooo', 'ooooj', '.ojj.'],
+    ['.GgG.', 'GgHgG', 'gHgGg', 'hgGgh', '.hhh.'],
   ],
   brod: [
     ['.lll.', 'lbbbl', 'bbbbn', 'nnnnn'],
@@ -97,16 +98,31 @@ const VAROR = {
     ['..yyy', '.yYyj', 'yYyjj', 'yyjjj', 'jjjj.'],
   ],
 };
-export const vara = (d, v) => karta(`v${d}${v % 3}`, VAROR[d][v % 3]);
-export const varaRa = (d, v) => kartaRa(`v${d}${v % 3}`, VAROR[d][v % 3]);
+export const vara = (d, v) => karta(`v${d}${v % VAROR[d].length}`, VAROR[d][v % VAROR[d].length]);
+export const varaRa = (d, v) => kartaRa(`v${d}${v % VAROR[d].length}`, VAROR[d][v % VAROR[d].length]);
 // avdelningens färg (skyltbandet på hyllan, varorna i korgen och vagnen)
 export const AVD_FARG = { frukt: 0xd8323a, brod: 0xc89a5a, mejeri: 0xf4f1ea, frys: 0x4ab8d8, kott: 0xc85a50, godis: 0xe87aa8, blommor: 0x8e5bd1, kaffe: 0x8e603a, halsa: 0x46a35a, deli: 0xf8d838 };
 const TYP_FARG = { lador: GREEN, brodhylla: 0xb8562e, kyl: 0x1f5ab0, frysbox: 0x2a8ad0, disk: RED, burkar: 0xc84a8a, hinkar: 0x8e5bd1, bar: 0x6e4628, hylla: 0x2f8f6f, deli: 0xd89a1a };
 
 // ---------- hyllorna ----------
-// hylla(typ, w, steg) ger hyllans bild (w × 30). Varorna står på två plan: foten på rad YB1 och YB2.
-export const HYLLA_H = 30;
+// hylla(typ, w, steg) ger hyllans bild (w × HYLLA_H). Varorna står på två plan: foten på rad YB1 och YB2.
+// s9: hyllorna är mindre sedan spelaren ställer ut dem själv i rutnätet (två rutor breda, 24 höga). De ritas på 30 rader
+// som förut och krymps sedan genom att rader med bara luft tas bort (ovanför varorna, över nedre planet och i sockeln),
+// så att stilen och varorna är desamma. KRYMP_BORT = raderna som tas bort ur 30-radersbilden.
+const H30 = 30, KRYMP_BORT = [4, 5, 14, 24, 25, 29];
+export const HYLLA_H = H30 - KRYMP_BORT.length;
 const YB1 = 11, YB2 = 20;
+const nyY = (y) => y - KRYMP_BORT.filter((k) => k < y).length;
+function krymp(b) {
+  const ut = Object.assign(document.createElement('canvas'), { width: b.width, height: HYLLA_H }), g = ut.getContext('2d');
+  for (let y = 0, ny = 0; y < H30; y++) { if (KRYMP_BORT.includes(y)) continue; g.drawImage(b, 0, y, b.width, 1, 0, ny++, b.width, 1); }
+  return ut;
+}
+function cacheK(nyckel, w, f) {
+  let b = minne.get(nyckel);
+  if (!b) { b = krymp(bild(w, H30, f)); minne.set(nyckel, b); }
+  return b;
+}
 const traPlan = (P, w, y, W) => { P.hl(1, y, w - 2, W[4]); P.hl(1, y + 1, w - 2, W[1]); P.hl(3, y + 2, w - 6, 0x1a1422, 0.3); };
 function traStomme(P, w, W) {
   // ryggen: stående brädor i skugga
@@ -268,7 +284,7 @@ function hinkar(P, w, steg) {
   P.hl(1, 26, w - 2, ny ? 0x1a1e24 : W[0]);
 }
 export function hylla(typ, w, steg = 3) {
-  return cache(`h:${typ}:${w}:${steg}`, w, HYLLA_H, (P) => {
+  return cacheK(`h:${typ}:${w}:${steg}`, w, (P) => {
     const col = TYP_FARG[typ], W = steg === 0 ? SLITEN : OAK, ny = steg >= 2;
     if (typ === 'frysbox') frysbox(P, w, steg);
     else if (typ === 'kyl') kylskap(P, w, steg);
@@ -316,7 +332,7 @@ export function hylla(typ, w, steg = 3) {
 }
 // var varorna står på en hylla i den ordning de fylls: [x, fotens rad, antal i bredd (1 eller 2)]
 export function platser(typ, w, antal) {
-  const ut = [], fot = typ === 'frysbox' ? [13, 19] : [YB1, YB2], per = Math.ceil(antal / 2);
+  const ut = [], fot = (typ === 'frysbox' ? [13, 19] : [YB1, YB2]).map(nyY), per = Math.ceil(antal / 2);
   const bredd = w - 8 - (typ === 'bar' ? 12 : 0), steg = bredd / per, kop = steg >= 11 ? 2 : 1;
   for (let r = 1; r >= 0; r--) for (let i = 0; i < per && ut.length < antal; i++) ut.push([Math.round(4 + i * steg + Math.max(0, (steg - (kop === 2 ? 11 : 6)) / 2)), fot[r], kop]);
   return ut;
@@ -324,7 +340,7 @@ export function platser(typ, w, antal) {
 // glaset framför kylen, disken och frysboxen (ritas ovanpå varorna)
 export function glas(typ, w, steg = 3) {
   if (!['kyl', 'disk', 'deli', 'frysbox'].includes(typ)) return null;
-  return cache(`g:${typ}:${w}:${steg}`, w, HYLLA_H, (P) => {
+  return cacheK(`g:${typ}:${w}:${steg}`, w, (P) => {
     const a = steg === 0 ? 0.1 : 0.22;
     if (typ === 'kyl') {
       const n = steg >= 2 ? 3 : 2;
@@ -342,7 +358,7 @@ export function glas(typ, w, steg = 3) {
 }
 // gamla varor: små flugor och en brun ton
 export const fluga = () => karta('fluga', ['k.k', '.k.']);
-export const gammalTon = (w) => cache(`gt:${w}`, w, 22, (P) => { for (let y = 5; y < 21; y++) for (let x = 2; x < w - 2; x++) P.px(x, y, 0x4a3a12, 0.3); });
+export const gammalTon = (w) => cacheK(`gt:${w}`, w, (P) => { for (let y = 5; y < 21; y++) for (let x = 2; x < w - 2; x++) P.px(x, y, 0x4a3a12, 0.3); });
 
 // ---------- väggens saker ----------
 // fönstret i väggen (himmel och en bit av gatan). fas 0 = dag, 1 = kväll (solnedgång efter 18), 2 = stängt (natt)
@@ -534,7 +550,7 @@ export function tomBana() {
 
 // ---------- bygget, lådorna, lastbilen ----------
 export function byggplats(w) {
-  return cache(`bygg:${w}`, w, HYLLA_H, (P) => {
+  return cacheK(`bygg:${w}`, w, (P) => {
     // ställning i stål, lådor, en kon och en gulsvart avspärrning
     for (const x of [3, w - 5]) { P.vl(x, 4, 19, STEEL[3]); P.vl(x + 1, 4, 19, STEEL[1]); }
     P.hl(3, 4, w - 6, STEEL[4]); P.hl(3, 5, w - 6, STEEL[1]); P.hl(3, 13, w - 6, STEEL[2]);
@@ -746,6 +762,9 @@ const IKON = {
   bok: ['rrrrrr..', 'rwwwwr..', 'rwkkwr..', 'rwwwwr..', 'rwkkwr..', 'rrrrrr..'],
   tidning: ['wwwwwww.', 'wkkkkwW.', 'wwwwwwW.', 'wkk.wwW.', 'wkk.wwW.', 'wwwwwwW.', 'wkkkkwW.', 'WWWWWWW.'],
   stand: ['RRwwRRww', 'rrwwrrww', '.r.w.r.w', '.t....t.', '.tyrgot.', 'llllllll', 'rrrrrrrr', '.k....k.'],
+  larm: ['k.....k.', 'Sr...rS.', 'S.....S.', 'S.....S.', 'S.....S.', 'S.....S.', 'k.....k.'],
+  utbygg: ['yyy..yyy', 'yy....yy', 'y.y..y.y', '........', '........', 'y.y..y.y', 'yy....yy', 'yyy..yyy'],
+  flytta: ['...y....', '..yyy...', '...y....', 'y..y..y.', 'yyyyyyy.', 'y..y..y.', '...y....', '..yyy...'],
   korg: ['..SSSS..', '.S....S.', 'RRRRRRRR', 'rdrrdrrd', 'rrdrrdrr', '.rrrrrr.', '.dddddd.'],
 };
 export function ikon(namn) { return karta('i:' + namn, (IKON[namn] || IKON.hjalp).map((r) => r.replace(/ /g, '.'))); }

@@ -246,7 +246,9 @@ export function bakgrund(o) {
   const ek = steg === 3 && !o.golv ? o.ekTill : 0;
   for (let y = VH; y < o.dorrY; y++) for (let x = 0; x < w; x++) {
     const s = slit(x, y);
-    P.px(x, y, o.golv ? koptGolv(o.golv, x, y - VH, s) : y < ek ? plank(x, y, OAK, 11, s) : steg >= 2 ? vinyl(x, y, s, acc, steg === 3) : linoleum(x, y - VH, s, steg));
+    // s9: o.ox/o.oy flyttar golvets mönster så att plattorna följer butikens rutnät
+    const gx = x + (o.ox || 0), gy = y + (o.oy || 0);
+    P.px(x, y, o.golv ? koptGolv(o.golv, gx, gy, s) : y < ek ? plank(gx, gy, OAK, 11, s) : steg >= 2 ? vinyl(gx, gy, s, acc, steg === 3) : linoleum(gx, gy, s, steg));
   }
   if (ek) for (let x = 0; x < w; x++) { P.px(x, ek, STEEL[4]); P.px(x, ek + 1, STEEL[2]); }     // övergångslist i aluminium
   // skosulornas streck (alla golv utom Hildas, som redan är slitet)
@@ -327,5 +329,32 @@ export function utsePrev(del, id, steg, butik) {
     g.fillStyle = s.text; g.fillRect(6, 8, w - 12, 1); g.fillRect(6, 9, 4, 1);
   }
   prevMinne.set(nyckel, b);
+  return b;
+}
+
+// ---------- s9: det som ligger utanför butiken ----------
+// Butiken är bara en del av huset: resten är Hildas gamla förråd som ännu inte är renoverat (mörka, dammiga golvbrädor
+// i halvmörker), och under fasaden ligger gatan med kullersten. Cachas per storlek.
+const uteMinne = new Map();
+export function utsida(w, h, gataY) {
+  const nyckel = `${w}:${h}:${gataY}`;
+  let b = uteMinne.get(nyckel);
+  if (b) return b;
+  if (uteMinne.size > 4) uteMinne.clear();
+  const P = new Pix(w, h), MORK = [0x1a1218, 0x2a1e20, 0x3a2a26, 0x4a382e, 0x5a463a];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (y >= gataY) {
+      // kullersten: rundade stenar i grått med mörka fogar
+      const ry = Math.floor((y - gataY) / 5), off = (ry & 1) * 3, lx = (x + off) % 6, ly = (y - gataY) % 5;
+      let c = mul(0x6a6670, 0.85 + hash(Math.floor((x + off) / 6), ry, 21) * 0.3);
+      if (lx === 5 || ly === 4) c = 0x2e2a30; else if (ly === 0 || lx === 0) c = mix(c, 0xb8b4bc, 0.3);
+      P.px(x, y, c);
+      continue;
+    }
+    let c = plank(x, y, MORK, 31, 0);
+    if (vnoise(x, y, 13, 33) > 0.7) c = mix(c, 0x8a7a66, 0.18);                    // damm
+    P.px(x, y, c);
+  }
+  b = P.flush(); uteMinne.set(nyckel, b);
   return b;
 }

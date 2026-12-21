@@ -1,11 +1,13 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE } from './data.js';
+  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST } from './data.js';
 
 const NYCKEL = 'grocery.spar';
+// s9: en ny butik är tom. Frukt-och-grönt-disken och första kassan finns i förrådet och ställs ut av spelaren
+// (lay = det som står ute: { id, c, r } i rutnätet, yta = butikens storlek i YTOR, station = korgstationen är köpt)
 const nyButik = () => ({
-  avd: { frukt: { lager: HYLLA_BAS, alder: 0 } }, bygge: null, xp: 0, niva: 1, forb: {}, kassor: 1, folk: {},
+  avd: { frukt: { lager: HYLLA_BAS, alder: 0 } }, bygge: null, xp: 0, niva: 1, forb: {}, kassor: 1, folk: {}, lay: [], yta: 0, station: false,
   dag: { n: 1, salt: 0, kunder: 0, tappade: 0, tid: 0, varor: 0 }, intjant: 0, takt: 0,
 });
 function ny() {
@@ -77,13 +79,15 @@ export function geProdukt(k) {
 // ---------- butiken som spelas just nu ----------
 export const B = () => S.b[S.butik];
 export const butikF = () => BUTIKER[S.butik].f;
-export const avdOppen = (d) => !!B().avd[d];
-export const oppnaAvd = () => AVD_ORDNING.filter((d) => B().avd[d]);
+// en avdelning är öppen när den är byggd och står ute i butiken (s9); B().avd[d] betyder att spelaren äger den
+export const avdOppen = (d) => !!B().avd[d] && !!staller('avd:' + d);
+export const oppnaAvd = () => AVD_ORDNING.filter((d) => avdOppen(d));
+export const agerAvd = (d) => !!B().avd[d];
 export const avdKost = (d) => Math.round(AVD[d].kost * butikF());
 // nästa avdelning i ordning som inte är byggd (eller håller på att byggas)
 export const nastaAvd = () => AVD_ORDNING.find((d) => !B().avd[d]) || null;
 export function kanBygga(d) {
-  if (!d || B().avd[d] || B().bygge) return false;
+  if (!d || B().avd[d] || B().bygge || d !== nastaAvd()) return false;
   return B().niva >= AVD[d].niva && S.mynt >= avdKost(d);
 }
 export function byggAvd(d) {
@@ -116,7 +120,7 @@ export function kampanj(t = Date.now()) {
 }
 // ---------- s1: veckans stånd och samlarkortet i Mål ----------
 // ståndet står i butiken när bageriet finns (guiden är klar) och kampanjens avdelning är byggd
-export const standOppen = () => avdOppen('brod') && avdOppen(kampanj().avd);
+export const standOppen = () => avdOppen('brod') && avdOppen(kampanj().avd) && !!staller('stand');
 // kortet gäller en vecka (måndag–söndag) och börjar om när veckan byter
 export function standLage() {
   const v = veckaNu();
@@ -161,19 +165,17 @@ export function utseKop(del, id) {
 export function utseVal(del, id) { if (!utseAger(del, id)) return false; utse().val[del] = id || null; spara(true); return true; }
 
 // ---------- butikens steg (grafiken): 0 Hildas slitna hörnbutik, 1 uppfräschad, 2 riktig butik, 3 stormarknaden ----------
-// Steget följer antalet avdelningar i butiken: 3 (mejeriet) → 1, 5 (charkdisken) → 2, 8 (kaffebaren) → 3. De nya
-// butikerna i andra stadsdelar börjar uppfräschade. B().steg = det steg spelaren har sett avtäckas (main.js firar
-// när stegNu() går förbi det); en gammal sparfil utan fältet hamnar direkt på steget som motsvarar framstegen.
-export const STEG_AVD = [0, 3, 5, 8];
-export function stegFor(b, i) { const n = AVD_ORDNING.filter((d) => b.avd[d]).length; return Math.max(i > 0 ? 1 : 0, n >= STEG_AVD[3] ? 3 : n >= STEG_AVD[2] ? 2 : n >= STEG_AVD[1] ? 1 : 0); }
+// Steget följer butikens storlek (s9, YTOR). De nya butikerna i andra stadsdelar börjar uppfräschade. B().steg = det steg
+// spelaren har sett avtäckas (main.js firar när stegNu() går förbi det); en gammal sparfil utan fältet hamnar direkt på
+// steget som motsvarar framstegen.
+// s9: steget följer butikens storlek (YTOR[].steg): varje utbyggnad gör butiken finare
+export function stegFor(b, i) { return Math.max(i > 0 ? 1 : 0, YTOR[b.yta || 0].steg); }
 export const stegNu = () => stegFor(B(), S.butik);
 const STEG_TVING = /[?&]steg=([0-3])/.exec(location.search)?.[1];
 export function stegSett() { const b = B(); if (b.steg == null || b.steg > stegNu()) b.steg = stegNu(); return STEG_TVING != null ? +STEG_TVING : b.steg; }
 // ett steg som inte är firat än: { fran, till } (null när butiken redan visar rätt steg eller steget är tvingat i ett prov)
 export function stegNytt() { const b = B(); if (STEG_TVING != null) return null; const fran = stegSett(); return stegNu() > fran ? { fran, till: stegNu() } : null; }
 export function stegKlart() { B().steg = stegNu(); spara(true); }
-// så många avdelningar som krävs för nästa steg (null = stormarknaden är nådd)
-export const stegNasta = () => (stegNu() >= 3 ? null : STEG_AVD[stegNu() + 1]);
 
 export const forb = (k) => B().forb[k] || 0;
 export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1));
@@ -203,6 +205,7 @@ export function kopForb(k) { const kk = forbKost(k); if (kk == null || S.mynt < 
 
 // ---------- kassor och personal ----------
 export const kassaKost = (i) => Math.round(KASSOR[i].kost * butikF());
+export const kanKopaKassa = () => { const i = B().kassor; return i < KASSOR.length && B().niva >= KASSOR[i].niva; };
 export function byggKassa() { const i = B().kassor; if (i >= KASSOR.length || S.mynt < kassaKost(i) || B().niva < KASSOR[i].niva) return false; S.mynt -= kassaKost(i); B().kassor++; spara(true); return true; }
 export const harFolk = (n) => (B().folk[n] || 0) > 0;
 export const folkNiva = (n) => B().folk[n] || 0;
@@ -211,11 +214,15 @@ export function kanAnstalla(n) { const f = FOLK[n]; if (harFolk(n) || B().niva <
 export function anstall(n) { if (!kanAnstalla(n)) return false; S.mynt -= folkKost(n); B().folk[n] = 1; spara(true); return true; }
 export const tranaKost = (n) => { const v = TRANA[folkNiva(n) - 1]; return v == null ? null : Math.round(v * butikF()); };
 export function trana(n) { const k = tranaKost(n); if (k == null || S.mynt < k) return false; S.mynt -= k; B().folk[n]++; spara(true); return true; }
-// vem sköter kassa i: namnet, 'själv' (självscanningen) eller null
+// vem sköter kassa i (0–2 vanliga, 3 självscanningen): namnet, 'själv', null (ingen kassör) eller false (kassan finns inte
+// eller står inte ute i butiken, s9). Listan har alltid fyra platser, så att varje kassa behåller sin kö och sin plats.
 export function kassorna() {
   const ut = [];
-  for (let i = 0; i < B().kassor; i++) ut.push(Object.keys(FOLK).find((n) => FOLK[n].kassa === i && harFolk(n)) || null);
-  if (ager('extrakassa')) ut.push('själv');
+  for (let i = 0; i < 4; i++) {
+    const har = i < 3 ? i < B().kassor : ager('extrakassa');
+    if (!har || !staller('kassa:' + i)) { ut.push(false); continue; }
+    ut.push(i === 3 ? 'själv' : Object.keys(FOLK).find((n) => FOLK[n].kassa === i && harFolk(n)) || null);
+  }
   return ut;
 }
 
@@ -233,8 +240,8 @@ export function geXp(n) {
 // ---------- flera butiker ----------
 export const nastaButik = () => BUTIKER[S.b.length] || null;
 export const kanNyButik = () => { const n = nastaButik(); return !!n && AVD_ORDNING.every((d) => B().avd[d]) && S.butik === S.b.length - 1 && S.mynt >= n.kost; };
-export function oppnaButik() { const n = nastaButik(); if (!kanNyButik()) return false; S.mynt -= n.kost; S.b.push(nyButik()); S.butik = S.b.length - 1; spara(true); return true; }
-export function bytButik(i) { if (i < 0 || i >= S.b.length || i === S.butik) return false; S.butik = i; spara(true); return true; }
+export function oppnaButik() { const n = nastaButik(); if (!kanNyButik()) return false; S.mynt -= n.kost; S.b.push(nyButik()); S.butik = S.b.length - 1; layAndrad(); return true; }
+export function bytButik(i) { if (i < 0 || i >= S.b.length || i === S.butik) return false; S.butik = i; layAndrad(); return true; }
 // de andra butikerna tjänar pengar hela tiden (kedjan)
 export function kedjaPerMin() {
   let s = 0;
@@ -307,3 +314,44 @@ export function bortaRakna(nu = Date.now()) {
   spara(true);
   return { sek, summa, kedja, varor, kassor, olle: harFolk('olle') };
 }
+
+// ---------- s9: det som står ute i butiken (rutnätet räknas i rutnat.js, bildpunkterna i plan.js) ----------
+// B().lay = [{ id, c, r }]: 'avd:<avdelning>', 'kassa:<0–3>' (3 = självscanningen), 'station' (korgarna) och 'stand'
+// (veckans stånd). c, r = övre vänstra rutan i det största rutnätet (MAX_K × MAX_R).
+export let layVer = 1;                                     // ökar när något ställs ut, flyttas eller tas bort
+export const layAndrad = () => { layVer++; spara(true); };
+export const lay = () => { const b = B(); if (!Array.isArray(b.lay)) b.lay = []; return b.lay; };
+export const staller = (id) => lay().find((s) => s.id === id) || null;
+export const sakTyp = (id) => id.split(':')[0];
+export const sakArg = (id) => id.split(':')[1];
+// äger spelaren saken (köpt, byggd eller under bygge)
+export function agerSak(id) {
+  const t = sakTyp(id), a = sakArg(id);
+  if (t === 'avd') return !!B().avd[a] || B().bygge?.avd === a;
+  if (t === 'kassa') return +a < 3 ? +a < B().kassor : ager('extrakassa');
+  if (t === 'station') return !!B().station;
+  if (t === 'stand') return !!B().avd.brod;
+  return false;
+}
+// det som spelaren äger men som inte står ute (förrådet): ställs ut gratis från Bygg
+export function iForradet() {
+  const ut = [];
+  for (const d of AVD_ORDNING) if (B().avd[d] && !staller('avd:' + d)) ut.push('avd:' + d);
+  for (let i = 0; i < 4; i++) if (agerSak('kassa:' + i) && !staller('kassa:' + i)) ut.push('kassa:' + i);
+  if (agerSak('station') && !staller('station')) ut.push('station');
+  if (agerSak('stand') && !staller('stand')) ut.push('stand');
+  return ut;
+}
+export function stallUt(id, c, r) { const s = staller(id); if (s) { s.c = c; s.r = r; } else lay().push({ id, c, r }); layAndrad(); }
+export function taBort(id) { const b = B(); b.lay = lay().filter((s) => s.id !== id); layAndrad(); }
+export const stationKost = () => Math.round(STATION_KOST * butikF());
+export function kopStation() { if (B().station || S.mynt < stationKost()) return false; S.mynt -= stationKost(); B().station = true; spara(true); return true; }
+// korgar: kunderna bär korg när stationen står ute, och kör vagn med uppgraderingen Kundvagnar
+export const korgar = () => !!staller('station');
+// butikens storlek och utbyggnaden
+export const ytaNr = () => B().yta || 0;
+export function ytaRekt(i = ytaNr()) { const y = YTOR[i], c0 = Math.floor((MAX_K - y.k) / 2); return { c0, c1: c0 + y.k - 1, r0: MAX_R - y.r, r1: MAX_R - 1, k: y.k, r: y.r }; }
+export const nastaYta = () => YTOR[ytaNr() + 1] || null;
+export const ytaKost = () => { const n = nastaYta(); return n ? Math.round(n.kost * butikF()) : null; };
+export const kanByggaUt = () => { const n = nastaYta(); return !!n && B().niva >= n.niva && S.mynt >= ytaKost(); };
+export function byggUt() { if (!kanByggaUt()) return false; S.mynt -= ytaKost(); B().yta = ytaNr() + 1; layAndrad(); return true; }

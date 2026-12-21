@@ -6,15 +6,22 @@ import { T } from './oversatt.js';
 import { S, spara } from './spar.js';
 import { karta } from './ritverk.js';
 
-// varje steg: mål = tryckytans id (prefix), text, och vad som för guiden vidare (händelse) eller «Nästa»
+// varje steg: mål = tryckytans id (prefix), text, och vad som för guiden vidare (händelse) eller «Nästa» (nasta).
+// s9: spelaren bygger butiken själv: disken för frukt och grönt, kassan, påfyllningen och första kunden.
+// ocksa = fler ytor som går att trycka på (golvet när något ställs ut), fri = ingen nedtoning, topp = lappen överst.
 const STEG = [
-  // vanta = texten medan steget väntar på något i butiken (kunden går till kassan); guiden syns direkt från start
-  { id: 'kassa', mal: 'kassa_0', text: ['A customer is waiting at the till! Tap the till to scan her shopping.', 'En kund väntar i kassan! Tryck på kassan för att scanna varorna.'], vidare: 'betalt',
-    vanta: ['Your first customer is on the way to the till!', 'Din första kund är på väg till kassan!'] },
-  { id: 'hylla', mal: 'hylla_frukt', text: ['The fruit shelf is almost empty. Tap it to refill it from the stockroom.', 'Frukthyllan är nästan tom. Tryck på den för att fylla på från lagret.'], vidare: 'fyllt' },
-  { id: 'bygg', mal: 'nav_bygg', text: ['Bertil wants fresh bread. Tap Build.', 'Bertil vill ha nybakat bröd. Tryck på Bygg.'], vidare: 'ruta_bygg' },
-  { id: 'brod', mal: 'bygg_brod', text: ['Build the bakery. More departments bring more customers.', 'Bygg bageriet. Fler avdelningar ger fler kunder.'], vidare: 'byggt' },
-  { id: 'mal', mal: 'nav_mal', text: ['The regulars give you jobs every day. Tap Goals.', 'Stamkunderna ger dig uppdrag varje dag. Tryck på Mål.'], vidare: 'ruta_mal' },
+  { id: 'start', nasta: true, text: ['Welcome to Hilda\'s old corner shop! It is empty: you build everything yourself. Let\'s start with fruit and veg.', 'Välkommen till Hildas gamla hörnbutik! Den är tom: du bygger upp allt själv. Vi börjar med frukt och grönt.'] },
+  { id: 'bygg', mal: 'nav_bygg', text: ['Tap Build.', 'Tryck på Bygg.'], vidare: 'ruta_bygg' },
+  { id: 'frukt', mal: 'stall_avd:frukt', text: ['Choose the fruit and veg counter.', 'Välj disken för frukt och grönt.'], vidare: 'stall_start_avd:frukt' },
+  { id: 'stallFrukt', mal: 'bygg_ok', ocksa: ['bygg_golv'], fri: true, topp: true, text: ['Tap the floor where the counter should stand. Green means it fits. Then tap Place.', 'Tryck på golvet där disken ska stå. Grönt betyder att den får plats. Tryck sedan på Ställ ut.'], vidare: 'stallt_avd:frukt' },
+  { id: 'bygg2', mal: 'nav_bygg', text: ['Customers need somewhere to pay. Tap Build again.', 'Kunderna måste kunna betala. Tryck på Bygg igen.'], vidare: 'ruta_bygg' },
+  { id: 'kassa', mal: 'stall_kassa:0', text: ['Choose the till.', 'Välj kassan.'], vidare: 'stall_start_kassa:0' },
+  { id: 'stallKassa', mal: 'bygg_ok', ocksa: ['bygg_golv'], fri: true, topp: true, text: ['Put the till near the door. Customers queue in the lane on its left. Then tap Place.', 'Ställ kassan nära dörren. Kunderna köar i banan till vänster om den. Tryck sedan på Ställ ut.'], vidare: 'stallt_kassa:0' },
+  { id: 'hylla', mal: 'hylla_frukt', text: ['The counter is almost empty. Tap it to fill it with fruit.', 'Disken är nästan tom. Tryck på den och fyll på med frukt.'], vidare: 'fyllt' },
+  // vanta = texten medan steget väntar på att kunden går till kassan
+  { id: 'kassaTryck', mal: 'kassa_0', text: ['A customer is waiting at the till! Tap the till to scan her shopping.', 'En kund väntar i kassan! Tryck på kassan för att scanna varorna.'], vidare: 'betalt',
+    vanta: ['Your first customer is on the way!', 'Din första kund är på väg!'] },
+  { id: 'klar', nasta: true, text: ['Well done! Under Build you place more shelves, baskets and tills. When the shop gets crowded, expand it.', 'Snyggt! Under Bygg ställer du ut fler hyllor, korgar och kassor. När det blir trångt bygger du ut butiken.'] },
 ];
 let H = {};
 export const guideHandelser = (h) => { H = h; };
@@ -28,6 +35,8 @@ function vidare() {
   spara(true); H.start?.(STEG[S.guide - 1].id);
 }
 export function guideHandelse(namn) { if (guideAktiv() && STEG[S.guide - 1].vidare === namn) vidare(); }
+// hoppa till ett steg (när det som steget ber om redan är gjort, t.ex. efter en omstart mitt i guiden)
+export function guideHopp(id) { const i = STEG.findIndex((x) => x.id === id); if (i < 0 || !guideAktiv()) return; S.guide = i + 1; spara(true); H.start?.(id); }
 export function hoppaOver() { S.guide = -1; spara(true); H.st8?.('guide_hoppad'); H.hoppad?.(); }
 
 const HAND = ['...ff.....', '...fFf....', '...fFf....', '...fFfff..', '.fffFfFfff', 'fFfFFFFFFf', 'fFFFFFFFFf', '.fFFFFFFf.', '..fFFFFf..', '...ffff...'];
@@ -35,7 +44,7 @@ export function ritaGuide(t) {
   if (!guideAktiv()) return;
   const s = STEG[S.guide - 1];
   if (H.redo && !H.redo(s.id)) return;
-  const mal = nyaYtorMed(s.mal).at(-1);
+  const mal = s.mal ? nyaYtorMed(s.mal).at(-1) : null;
   // medan steget väntar: ingen nedtoning (spelaren ser kunden gå), bara en ram runt målet, lappen och «Hoppa över»
   const vantar = !!(s.vanta && H.vantar?.(s.id));
   // tona ner allt utom målet
@@ -46,7 +55,7 @@ export function ritaGuide(t) {
     if (mal.lys) { x0 = Math.min(x0, mal.lys.x); y0 = Math.min(y0, mal.lys.y); x1 = Math.max(x1, mal.lys.x + mal.lys.w); y1 = Math.max(y1, mal.lys.y + mal.lys.h); }
     m = { x: Math.round(x0) - 2, y: Math.round(y0) - 2, w: Math.round(x1 - x0) + 4, h: Math.round(y1 - y0) + 4 };
   }
-  if (!vantar) genom(0.55, () => {
+  if (!vantar && !s.fri) genom(0.55, () => {
     if (!m) { fyll(0, 0, Y.b, Y.h, '#140c0a'); return; }
     fyll(0, 0, Y.b, m.y, '#140c0a'); fyll(0, m.y + m.h, Y.b, Y.h - m.y - m.h, '#140c0a');
     fyll(0, m.y, m.x, m.h, '#140c0a'); fyll(m.x + m.w, m.y, Y.b - m.x - m.w, m.h, '#140c0a');
@@ -59,7 +68,8 @@ export function ritaGuide(t) {
   }
   // lappen med texten ovanför eller under målet, och «Hoppa över» direkt under lappen (inte uppe på gem och menyn)
   const w = Math.min(Y.b - 16, 200), rader = radbryt(T(vantar ? s.vanta : s.text), w - 30), h = rader.length * 10 + 10, blockH = h + 4 + HOPPA_H;
-  let ly = m ? (m.y > Y.h / 2 ? m.y - blockH - 12 : m.y + m.h + 18) : Y.h / 2 - blockH / 2;
+  const nastaH = s.nasta ? 24 : 0;
+  let ly = s.topp ? Y.ovan + 28 : m ? (m.y > Y.h / 2 ? m.y - blockH - 12 : m.y + m.h + 18) : Y.h / 2 - blockH / 2 - nastaH;
   ly = Math.max(Y.ovan + 26, Math.min(Y.h - Y.nedan - blockH - 6, ly));
   const lx = Math.round((Y.b - w) / 2);
   fyll(lx + 2, ly + 2, w, h, 'rgba(20,10,8,0.5)'); fyll(lx, ly, w, h, F.blek);
@@ -68,7 +78,10 @@ export function ritaGuide(t) {
   rader.forEach((r, i) => skriv(r, lx + 6, ly + 4 + i * 10, { f: F.text }));
   // bara målet går att trycka på, och «Hoppa över»
   const lista = mal && !vantar ? [mal] : [];
+  for (const o of s.ocksa || []) lista.unshift(...nyaYtorMed(o));
   endast(lista, null);
+  // förklarande steg: «Nästa» under lappen
+  if (s.nasta) { const ns = T(['Next', 'Nästa']), nw = Math.max(70, bredden(ns) + 20); tangent('guide_nasta', Math.round((Y.b - nw) / 2), ly + h + 6 + HOPPA_H + 4, nw, 20, ns, () => vidare(), { farg: 'gul' }); }
   const hs = T(['Skip', 'Hoppa över']), hw = Math.max(62, bredden(hs) + 16);
   tangent('guide_hoppa', lx + w - hw, ly + h + 4, hw, HOPPA_H, hs, () => hoppaOver(), { farg: 'gradde' });
 }
