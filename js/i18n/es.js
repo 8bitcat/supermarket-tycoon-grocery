@@ -476,5 +476,6 @@ export default {
   "The shop is full! Expand · {0}": "¡La tienda está llena! Ampliar · {0}",
   "Expand": "Ampliar",
   "Room to grow": "Aquí puede crecer la tienda",
-  "Good spot! Now tap Place.": "¡Buen sitio! Ahora toca Colocar."
+  "Good spot! Now tap Place.": "¡Buen sitio! Ahora toca Colocar.",
+  "Sale": "Oferta"
 };

@@ -476,5 +476,6 @@ export default {
   "The shop is full! Expand · {0}": "Kedai penuh! Besarkan · {0}",
   "Expand": "Besarkan",
   "Room to grow": "Kedai boleh berkembang di sini",
-  "Good spot! Now tap Place.": "Tempat yang bagus! Sekarang ketik Letak."
+  "Good spot! Now tap Place.": "Tempat yang bagus! Sekarang ketik Letak.",
+  "Sale": "Promosi"
 };

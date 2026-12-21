@@ -476,5 +476,6 @@ export default {
   "The shop is full! Expand · {0}": "Dükkan dolu! Büyüt · {0}",
   "Expand": "Büyüt",
   "Room to grow": "Dükkan burada büyüyebilir",
-  "Good spot! Now tap Place.": "Güzel yer! Şimdi Yerleştir'e dokun."
+  "Good spot! Now tap Place.": "Güzel yer! Şimdi Yerleştir'e dokun.",
+  "Sale": "Kampanya"
 };

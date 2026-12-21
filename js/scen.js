@@ -224,28 +224,39 @@ function ritaVagg(t, H) {
   for (let i = 1; i <= 3; i++) prick1(cx + Math.round(Math.sin((tim / 12) * 6.283) * i), cy - Math.round(Math.cos((tim / 12) * 6.283) * i), '#221a26');
   for (let i = 1; i <= 4; i++) prick1(cx + Math.round(Math.sin((mi / 60) * 6.283) * i), cy - Math.round(Math.cos((mi / 60) * 6.283) * i), F.rod2);
   yta('klocka', k.x - 4, k.y - 2, k.w + 8, k.h + 6, () => H.klocka());
-  // dagens nummer under klockan
-  const vr = vaggRutor();
-  skriv(vr.dag.s, cx, vr.dag.y, { mitt: true, f: F.blek, ram: F.kant });
-  // kampanjskylten hänger i taket mellan klockan och lagret (vaggRutor räknar ut den så att den aldrig täcker
-  // dagens nummer eller lagerdörrens text)
-  const ks = vr.skylt, kamp = kampanj(), kOppen = avdOppen(kamp.avd);
-  if (ks) {
-    const { x: kx, w: kw, h: kh, rader, ik, ggr } = ks;
-    // s4: skyltens stil (röd, trä eller grönt och guld); grå när kampanjens avdelning inte finns
-    const st = R.SKYLT_STIL[utseNu('skylt')] || R.SKYLT_STIL.null, bas = kOppen ? st.bas : F.gra2, txt = kOppen ? st.text : F.blek;
-    fyll(kx + 4, top + 1, 1, 4, F.gra2); fyll(kx + kw - 5, top + 1, 1, 4, F.gra2);
-    fyll(kx, top + 5, kw, kh, F.kant); fyll(kx + 1, top + 6, kw - 2, kh - 2, kOppen && st.ram ? st.ram : bas);
-    const r1 = kOppen && st.ram ? 1 : 0;
-    fyll(kx + 1 + r1, top + 6 + r1, kw - 2 - 2 * r1, kh - 2 - 2 * r1, bas); fyll(kx + 1 + r1, top + 6 + r1, kw - 2 - 2 * r1, 1, kOppen ? st.ljus : F.gra);
-    if (rader) rader.forEach((r, i) => skriv(r, kx + kw / 2, top + 7 + i * 9, { mitt: true, f: txt }));
-    else { rita(ik, kx + 5, top + 5 + Math.round((kh - ik.height) / 2)); if (ggr) skriv(ggr, kx + 7 + ik.width, top + 5 + Math.round((kh - 7) / 2), { f: txt }); }
-    yta('kampanj', kx, top + 3, kw, kh + 3, () => H.kampanj());
-  }
+  // dagens nummer på en egen mörk bricka under klockan (r2-u5: hyllornas lappar flyttar sig undan den)
+  const vr = vaggRutor(), dg = vr.dag;
+  fyll(dg.x - 3, dg.y - 2, dg.w + 6, dg.h + 2, F.kant); fyll(dg.x - 2, dg.y - 1, dg.w + 4, dg.h, F.mork2); fyll(dg.x - 2, dg.y - 1, dg.w + 4, 1, F.gra3);
+  skriv(dg.s, cx, dg.y, { mitt: true, f: F.blek });
+  // r2-u5: kampanjen är en röd affisch i skyltfönstret nere vid gatan (på bakväggen fanns bara plats för en liten
+  // ikon i den lilla butiken, och på finska ingen skylt alls)
+  ritaKampanjAffisch(H);
   // lagerdörren: lagret och påfyllningen
   const ld = L.lagerDorr; rita(R.lagerdorr(steg), ld.x, ld.y);
   skriv(vr.lager.s, vr.lager.x, vr.lager.y, { f: F.blek, ram: F.kant });
   yta('lager', ld.x - 2, ld.y, ld.w + 4, ld.h + 4, () => H.lager());
+}
+// r2-u5: kampanjaffischen i skyltfönstret till vänster om leveranslådan: varan och kampanjens namn, annars «Kampanj ×1,5»,
+// annars «Kampanj». Minst 24 bildpunkter bred (48 punkter), grå när kampanjens avdelning inte finns i butiken.
+function ritaKampanjAffisch(H) {
+  const kamp = kampanj(), oppen = avdOppen(kamp.avd), st = R.SKYLT_STIL[utseNu('skylt')] || R.SKYLT_STIL.null;
+  const x = L.sx + SIDA + 3, y = L.dorrY + 4, max = L.gava.x - 4 - x, ik = R.vara(kamp.avd, 0);
+  const ggr = '×' + String(KAMPANJ_F).replace('.', ['en', 'id', 'ms'].includes(SPRAK) ? '.' : ',');
+  const ord = T(['Sale', 'Kampanj']);
+  let s = null;
+  for (const f of [T(kamp.namn), `${ord} ${ggr}`, ord, ggr]) if (ik.width + bredden(f) + 10 <= max) { s = f; break; }
+  const w = Math.max(24, ik.width + (s ? bredden(s) + 10 : 8)), h = 14;
+  if (w > max + 6) return;
+  const bas = oppen ? st.bas : F.gra2, ljus = oppen ? st.ljus : F.gra, txt = oppen ? st.text : F.blek;
+  fyll(x + 1, y + 1, w, h, 'rgba(20,10,8,0.4)'); fyll(x, y, w, h, F.kant);
+  fyll(x + 1, y + 1, w - 2, h - 2, oppen && st.ram ? st.ram : bas);
+  const r1 = oppen && st.ram ? 1 : 0;
+  fyll(x + 1 + r1, y + 1 + r1, w - 2 - 2 * r1, h - 2 - 2 * r1, bas); fyll(x + 1 + r1, y + 1 + r1, w - 2 - 2 * r1, 1, ljus);
+  fyll(x + 3, y - 1, 2, 2, '#c8ccd2'); fyll(x + w - 5, y - 1, 2, 2, '#c8ccd2');                  // tejpbitar
+  const ix = s ? x + 4 : x + Math.round((w - ik.width) / 2);
+  rita(ik, ix, y + Math.round((h - ik.height) / 2));
+  if (s) skriv(s, ix + ik.width + 3, y + 4, { f: txt });
+  yta('kampanj', x - 2, y - 3, w + 4, h + 6, () => H.kampanj());
 }
 // Väggens texter och kampanjskylt som rutor (x, y, w, h i bildpunkter), så att de kan ritas utan att överlappa och
 // provas på alla språk (tools/vagg.mjs). Lagerdörrens text står mitt över dörren men skjuts in så att den inte går
@@ -303,7 +314,10 @@ function ritaHylla(d, p, t, H, o = {}) {
   let s = `${antal}/${cap}`, farg = 'vit';
   if (gml) { s = T(['Old!', 'Gammalt!']); farg = 'rod'; } else if (tom) { s = T(['Empty!', 'Tom!']); farg = Math.floor(t * 3) % 2 ? 'rod' : 'gul'; } else if (lagt) farg = 'gul';
   // s9: lappen sitter över hyllans övre högra hörn och ritas efter figurerna, så att den syns även när kunder står framför
-  const lw = bredden(s) + 7, lx = p.x + p.w - lw + 2, ly = p.y - 6;
+  let lw = bredden(s) + 7, lx = p.x + p.w - lw + 2, ly = p.y - 6;
+  // r2-u5: lappen täcker aldrig dagens bricka under klockan; då sitter den i vänstra hörnet, eller nere på hyllan
+  const dg = vaggRutor().dag, krock = (x) => x < dg.x + dg.w + 3 && x + lw > dg.x - 3 && ly < dg.y + dg.h + 1 && ly + 10 > dg.y - 2;
+  if (krock(lx)) { lx = p.x - 2; if (krock(lx)) { lx = p.x + p.w - lw + 2; ly = p.y + 2; } }
   p.lapp = { x: lx, y: ly, w: lw, h: 10 };
   // under avtäckningen sitter lappen uppe först när varorna börjar ställas fram (annars blinkar «Tom!»)
   if (o.antal !== 0) lappar.push(() => { etikett(lx, ly, lw, farg); skriv(s, lx + 4, ly + 1, { f: farg === 'rod' ? '#ffffff' : farg === 'gul' ? '#a81a22' : '#2a2e36' }); });
