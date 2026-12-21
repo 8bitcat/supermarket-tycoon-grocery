@@ -41,6 +41,13 @@ export function guideHopp(id) { const i = STEG.findIndex((x) => x.id === id); if
 export function hoppaOver() { S.guide = -1; spara(true); H.st8?.('guide_hoppad'); H.hoppad?.(); }
 
 const HAND = ['...ff.....', '...fFf....', '...fFf....', '...fFfff..', '.fffFfFfff', 'fFfFFFFFFf', 'fFFFFFFFFf', '.fFFFFFFf.', '..fFFFFf..', '...ffff...'];
+// r2-m2: efter guiden, första dagen: handen guppar vid det spelaren ska trycka på, utan nedtoning och lapp
+export function ritaTipsHand(t, id) {
+  const z = nyaYtorMed(id).at(-1); if (!z) return false;
+  const hy = Math.round(Math.abs(Math.sin(t * 5)) * 4);
+  rita(karta('hand', HAND), z.x + Math.round(z.w / 2) - 4, z.y + z.h - 4 + hy);
+  return true;
+}
 export function ritaGuide(t) {
   if (!guideAktiv()) return;
   const s = STEG[S.guide - 1];

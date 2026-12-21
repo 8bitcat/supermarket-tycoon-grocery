@@ -97,6 +97,25 @@ function spar({ avd = ['frukt', 'brod', 'mejeri', 'frys'], niva = 6, yta = 1, my
     erbj: { start: 1, startSedd: true, chef: true, dubbla: true, extrakassa: true, gemsack: true }, ab: 'a', nick: 'Lucky Grocer 42', borta: 0, skylt: 0, guide: -1, stamSett: {},
   };
 }
+// r2-m2: första dagen efter guiden pekar handen på den tomma disken och sedan på kassan när tre står i kö
+if (ska('tips')) {
+  for (const dag of [1, 2]) {
+    const s = spar({ avd: ['frukt'], niva: 1, yta: 0, lay: [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }], station: false });
+    s.b[0].avd.frukt.lager = 0; s.b[0].dag.n = dag; s.b[0].dag.tid = 0;
+    const p = await sida('tips' + dag, s);
+    await p.evaluate(() => { window.__h = []; const o = window.stats8?.h; window.stats8 = { ...(window.stats8 || {}), h: (x) => { window.__h.push(x); o?.(x); } }; if (window.__G) window.__G.tipsSett = null; for (let i = 0; i < 5; i++) window.__stang(); });
+    await vanta(p, 800); if (dag === 1) await bild(p, '8b-tips-disk');
+    const disk = await p.evaluate(() => window.__h.includes('tips_disk'));
+    await p.evaluate(() => { window.__S.b[0].avd.frukt.lager = 8; });
+    for (let i = 0; i < 40 && (await p.evaluate(() => window.__SIM.ko[0].length)) < 3; i++) { await vanta(p, 500); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
+    await vanta(p, 400); if (dag === 1) await bild(p, '8c-tips-kassa');
+    const kassa = await p.evaluate(() => window.__h.includes('tips_kassa')), ko = await p.evaluate(() => window.__SIM.ko[0].length);
+    console.log('tips dag', dag, { disk, kassa, ko });
+    if (dag === 1 && (!disk || !kassa)) fel.push('tips: handen visades inte dag 1');
+    if (dag === 2 && (disk || kassa)) fel.push('tips: handen visades dag 2');
+    await p.close();
+  }
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

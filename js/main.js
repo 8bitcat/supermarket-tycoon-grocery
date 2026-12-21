@@ -17,7 +17,7 @@ import { ordna, rutaVid } from './plan.js';
 import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal } from './rutnat.js';
 import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K } from './data.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
-import { ritaGuide, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
+import { ritaGuide, ritaTipsHand, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
 import * as R from './ritverk.js';
 import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA, storText, konfetti } from './fest.js';
 import { startPacka, ritaPacka, packaAktiv, packaHandelser } from './packa.js';
@@ -797,7 +797,17 @@ function ritaAllt(t, nu) {
   // p2: lappen ritas ovanpå rutorna, så att «Inte tillräckligt med mynt än» och köpet på den syns även när spelaren
   // trycker i Bygg eller Folk (förut låg lappen bakom rutan)
   ritaToast(nu);
+  ritaTips(t);
   ritaGuide(t);
+}
+// r2-m2: första dagen efter guiden pekar handen på kassan när tre eller fler väntar och ingen kassör finns, annars
+// på en tom disk. Bara i den första butiken och bara när inget annat visas.
+function ritaTips(t) {
+  if (S.guide !== -1 || S.butik !== 0 || B().dag.n !== 1 || oppen() || G.bygg || G.lada || G.fest || packaAktiv() || !dagOppen()) return;
+  const vad = SIM.ko[0].length >= 3 && !kassorna()[0] ? 'kassa_0' : (oppnaAvd().find((d) => B().avd[d].lager === 0) ?? null);
+  if (!vad) return;
+  const id = vad === 'kassa_0' ? vad : 'hylla_' + vad;
+  if (ritaTipsHand(t, id) && G.tipsSett !== id) { G.tipsSett = id; st8('tips_' + (vad === 'kassa_0' ? 'kassa' : 'disk')); }
 }
 
 // ---------- fingret och appens livscykel ----------
