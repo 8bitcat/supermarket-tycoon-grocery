@@ -469,7 +469,7 @@ export default {
   "Remove": "Weghalen",
   "Done": "Klaar",
   "Free": "Gratis",
-  "Tap the floor to move it.": "Tik op de vloer om het te verplaatsen.",
+  "Tap the floor to move it.": "Tik op de vloer om te verplaatsen.",
   "Cancel": "Annuleren",
   "The shop is bigger: {0} × {1} squares!": "De winkel is groter: {0} × {1} vakjes!",
   "Place: {0}": "Plaatsen: {0}",

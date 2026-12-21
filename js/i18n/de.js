@@ -469,7 +469,7 @@ export default {
   "Remove": "Entfernen",
   "Done": "Fertig",
   "Free": "Gratis",
-  "Tap the floor to move it.": "Tippe auf den Boden, um es zu verschieben.",
+  "Tap the floor to move it.": "Zum Verschieben auf den Boden tippen.",
   "Cancel": "Abbrechen",
   "The shop is bigger: {0} × {1} squares!": "Der Laden ist größer: {0} × {1} Felder!",
   "Place: {0}": "Aufstellen: {0}",

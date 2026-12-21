@@ -73,14 +73,16 @@ export function kanStalla(id, c, r) {
   const med = { id, c, r }, k2 = karta(id, med), lista = lay().filter((s) => s.id !== id).concat([med]);
   return allaNas(k2, lista) ? 'ok' : 'vag';
 }
-// första lediga platsen för en sak (hyllorna helst på varannan rad uppifrån, kassorna längst ner till vänster)
+// första lediga platsen för en sak (hyllorna helst på varannan rad uppifrån, kassorna längst ner närmast dörren,
+// som guiden säger: dörren är nere till höger, så kassorna fylls på från höger till vänster)
 export function hittaPlats(id) {
   const R = ytaRekt(), s = SAKER[sakTyp(id)], kassa = sakTyp(id) === 'kassa';
-  const rader = [];
+  const rader = [], kol = [];
   for (let r = R.r0; r <= R.r1 - s.h + 1; r++) rader.push(r);
-  if (kassa) rader.reverse();
+  for (let c = R.c0; c <= R.c1 - s.w + 1; c++) kol.push(c);
+  if (kassa) { rader.reverse(); kol.reverse(); }
   else rader.sort((a, b) => ((a - R.r0) % 2) - ((b - R.r0) % 2) || a - b);
-  for (const r of rader) for (let c = R.c0; c <= R.c1 - s.w + 1; c++) if (kanStalla(id, c, r) === 'ok') return { c, r };
+  for (const r of rader) for (const c of kol) if (kanStalla(id, c, r) === 'ok') return { c, r };
   return null;
 }
 
@@ -116,7 +118,7 @@ export function vagRutor(a, b) {
 
 // ---------- gamla sparfiler: butiken ställs upp automatiskt ----------
 // Storleken blir den minsta där allt får plats, och minst den som motsvarar det utseende spelaren redan har sett
-// (steg 1 → storlek 1, steg 2 → 2, steg 3 → 4). Kassorna ställs längst ner till vänster, avdelningarna i ordning på
+// (steg 1 → storlek 1, steg 2 → 2, steg 3 → 4). Kassorna ställs längst ner närmast dörren, avdelningarna i ordning på
 // varannan rad uppifrån, sedan korgstationen och ståndet. Det som inte får plats hamnar i förrådet.
 export function stallUppGammal(b, i) {
   if (Array.isArray(b.lay)) return false;

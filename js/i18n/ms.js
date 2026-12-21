@@ -469,7 +469,7 @@ export default {
   "Remove": "Buang",
   "Done": "Siap",
   "Free": "Percuma",
-  "Tap the floor to move it.": "Ketik lantai untuk mengalihkannya.",
+  "Tap the floor to move it.": "Ketik lantai untuk alih.",
   "Cancel": "Batal",
   "The shop is bigger: {0} × {1} squares!": "Kedai lebih besar: {0} × {1} petak!",
   "Place: {0}": "Letak: {0}",
