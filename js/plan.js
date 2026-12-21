@@ -11,12 +11,14 @@ export const L = { klar: false };
 export const VAGG_H = 30, DORR_H = 22, KASSA_LW = 16, KASSA_LH = 34, GLIPA = 8, SIDA = 4, STAND_W = 28;
 // figurerna är 16 bildpunkter breda och ritas från x − 8: närmare kanten än så går ingen
 export const KANT = 9;
+export const PARK_H = 40;
 export function planera(top, w, h) {
   Object.assign(L, { klar: true, top, w, h, bot: top + h });
   L.gx0 = Math.floor((w - MAX_K * RUTA) / 2);
-  // rutnätet står på fasaden längst ner; under fasaden syns lite gata om det finns plats
-  const behov = VAGG_H + GLIPA + MAX_R * RUTA + DORR_H;
-  L.gata = Math.max(0, Math.min(12, h - behov));
+  // rutnätet står längst ner med parkeringen under (21 dec): upp till PARK_H bildpunkter, men så att namnskylten
+  // ovanför den fullt utbyggda butiken fortfarande ryms; minst 12 (trottoaren) om det finns plats
+  const behov = VAGG_H + GLIPA + MAX_R * RUTA + DORR_H, ledig = h - behov;
+  L.gata = Math.max(0, Math.min(12, ledig), Math.min(PARK_H, ledig - 22));
   L.dorrY = L.bot - L.gata - DORR_H;
   L.gy0 = L.dorrY - MAX_R * RUTA;
   L.ver = -1;

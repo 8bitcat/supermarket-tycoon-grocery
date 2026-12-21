@@ -5,7 +5,7 @@
 // Steg 2 riktig butik: grå vinylplattor, vitt kakel, tak med lysrör, aluminiumfasad med glas.
 // Steg 3 stormarknaden: flingig vinyl med accentplattor, ekgolv under första hyllraden, kakel, sprinklerrör,
 // ventilationstrumma, ljuskäglor, gummimattor och kölinjer vid kassorna.
-import { Pix, mul, mix, hash, bayer, vnoise, ramp, qd, clamp, STEEL, OAK, GREEN_HI } from './pix.js';
+import { Pix, mul, mix, hash, bayer, vnoise, ramp, qd, clamp, rng, STEEL, OAK, GREEN_HI } from './pix.js';
 import { accent, SLITEN, kassaBana, SKYLT_STIL } from './ritverk.js';
 
 // ---------- golven ----------
@@ -350,79 +350,121 @@ export function utsePrev(del, id, steg, butik) {
   return b;
 }
 
-// ---------- s9 / r2-u2: det som ligger utanför butiken ----------
-// Butiken är bara en del av huset. Runt och ovanför den syns husets tegelfasad med fönster (r2-u2: förut mörka
-// golvbrädor, som gjorde att den lilla butiken såg ut att sväva i en tom tredjedel av skärmen), och under ligger gatan
-// med kullersten. Fasaden följer butikens steg: steg 0 sotigt tegel med ett par igenspikade fönster, steg 1 rent tegel,
-// steg 2–3 varmare tegel med blomlådor. Fönstren sitter i ett fast rutnät räknat från gatan, så att de står still när
-// butiken byggs ut. Ljuset kommer uppifrån vänster. Cachas per storlek och steg.
-const TEGEL = [
-  [0x2e1a1a, 0x4e2c26, 0x6a3c30, 0x82503c, 0x9a6448],     // steg 0: sotigt
-  [0x3a1c1c, 0x62302a, 0x8a4434, 0xa65a42, 0xc0765a],     // steg 1: rent
-  [0x3e1e1c, 0x6c362a, 0x985036, 0xb66848, 0xd08660],     // steg 2–3: varmt
+// ---------- s9 / r2-u2 / 21 dec: det som ligger utanför butiken ----------
+// Butiken står för sig själv på en gräsplätt, med trottoar och parkering framför (Carl 21 dec: «parkeringsplats
+// framför och gräs runt själva butiken, inte ett hus som bakgrund»; förut husets tegelfasad). Gräset och parkeringen
+// följer butikens steg: steg 0 torrt gräs med jordfläckar och en sprucken parkering med blekta linjer och en gammal
+// bil, steg 1 grönt gräs och nymålade linjer, steg 2–3 frodigt gräs med blommor och fler bilar. Övergångsstället
+// ligger mitt för dörren (dx), där kunderna går ut. Ljuset kommer uppifrån vänster. Cachas per storlek, steg och dörr.
+const GRAS = [
+  [0x46542a, 0x66763a, 0x86924a, 0xa4aa5a],     // steg 0: torrt
+  [0x2c6434, 0x44843c, 0x64a44a, 0x86c05a],     // steg 1: grönt
+  [0x286a36, 0x429440, 0x66b44e, 0x8ed062],     // steg 2–3: frodigt
 ];
-const FOG = [0x241a1e, 0x5a4a44, 0x6e5e56];
-const FONSTER_W = 14, FONSTER_H = 18, FONSTER_DX = 30, FONSTER_DY = 38;
+const JORD = [0x4e3a2a, 0x6a4e34, 0x86663e];
+const BLOMMOR = [0xf8d838, 0xfff8ec, 0xf47a9e, 0xe0303a, 0x9a8ae8];
+const BILAR = [[0x8a1c24, 0xc8323a, 0xec6a5e], [0x1e3c7a, 0x2e64b4, 0x5a94dc], [0xa8780e, 0xe0b028, 0xf8d860],
+  [0x1e5a34, 0x2e8a4a, 0x5ab868], [0x8a8478, 0xd8d0c0, 0xfff8ec], [0x4a2a5a, 0x744a8a, 0x9a72b4]];
+const RUTA_P = 20, STALL_H = 22, ZEBRA_W = 14, KANT_H = 7;
 const uteMinne = new Map();
-export function utsida(w, h, gataY, steg = 0) {
-  const nyckel = `${w}:${h}:${gataY}:${steg}`;
+export function utsida(w, h, gataY, steg = 0, dx = -1) {
+  const nyckel = `${w}:${h}:${gataY}:${steg}:${dx}`;
   let b = uteMinne.get(nyckel);
   if (b) return b;
   if (uteMinne.size > 6) uteMinne.clear();
-  const P = new Pix(w, h), pal = TEGEL[Math.min(2, steg)], fog = FOG[Math.min(2, steg)];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (y >= gataY) {
-      // kullersten: rundade stenar i grått med mörka fogar
-      const ry = Math.floor((y - gataY) / 5), off = (ry & 1) * 3, lx = (x + off) % 6, ly = (y - gataY) % 5;
-      let c = mul(0x6a6670, 0.85 + hash(Math.floor((x + off) / 6), ry, 21) * 0.3);
-      if (lx === 5 || ly === 4) c = 0x2e2a30; else if (ly === 0 || lx === 0) c = mix(c, 0xb8b4bc, 0.3);
-      P.px(x, y, c);
-      continue;
-    }
-    // tegel: 8 × 4 bildpunkter i förband, fog nere och till höger, ljus överkant
-    const yy = gataY - 1 - y, rad = Math.floor(yy / 4), off = (rad & 1) * 4, bx = (x + off) % 8, ly = 3 - (yy % 4);
-    const sten = Math.floor((x + off) / 8), v = hash(sten, rad, 41);
-    let c;
-    if (ly === 3 || bx === 7) c = fog;
-    else {
-      const i = v < 0.18 ? 1 : v > 0.86 ? 3 : 2;
-      c = pal[ly === 0 || bx === 0 ? Math.min(4, i + 1) : i];
-      if (steg === 0 && vnoise(x, y, 11, 43) > 0.62) c = mix(c, 0x1a1012, 0.35);                  // sot
-    }
-    if (yy < 3) c = mix(c, 0x1a1012, 0.4 - yy * 0.12);                                              // skugga mot gatan
+  const P = new Pix(w, h), s = Math.min(2, steg), g = GRAS[s];
+  // gräset: platta fläckar i tre toner och små tuvor, i steg 0 jordfläckar, från steg 1 blommor
+  for (let y = 0; y < Math.min(h, gataY); y++) for (let x = 0; x < w; x++) {
+    const n = vnoise(x, y, 22, 61);
+    let c = n > 0.66 ? mix(g[1], g[2], 0.55) : n < 0.26 ? mix(g[0], g[1], 0.45) : g[1];
+    if (y >= gataY - 2) c = mix(c, 0x1a1012, 0.18);                                                    // skugga mot trottoaren
     P.px(x, y, c);
   }
-  // fönstren: rader uppåt från gatan, kolumner från vänster
-  for (let rad = 0; ; rad++) {
-    const fy = gataY - 14 - FONSTER_H - rad * FONSTER_DY;
-    if (fy < 2) break;
-    for (let kol = 0; kol * FONSTER_DX + 8 + FONSTER_W <= w; kol++) fonster(P, kol * FONSTER_DX + 8, fy, steg, hash(kol, rad, 47));
+  // steg 0: runda jordfläckar där gräset är nött, med ljus överkant
+  if (s === 0) for (let i = 0; i < Math.ceil(w * gataY / 1400); i++) {
+    const cx = Math.floor(hash(i, 1, 77) * w), cy = Math.floor(hash(i, 2, 77) * (gataY - 8)), rx = 4 + Math.floor(hash(i, 3, 77) * 6), ry = 2 + Math.floor(hash(i, 4, 77) * 3);
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+      const d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+      if (d <= 1) P.px(cx + x, cy + y, d > 0.6 && y < 0 ? JORD[0] : JORD[1]);
+    }
+  }
+  for (let cy = 0; cy * 5 < gataY - 3; cy++) for (let cx = 0; cx * 6 < w; cx++) {
+    const v = hash(cx, cy, 63), x = cx * 6 + Math.floor(hash(cx, cy, 64) * 4), y = cy * 5 + 3 + Math.floor(hash(cx, cy, 65) * 2);
+    if (y >= gataY - 2 || v < 0.45) continue;
+    const pa = P.get(x + 1, y);
+    if (JORD.includes(pa)) { if (v > 0.9) { P.px(x, y, JORD[2]); P.px(x + 1, y, JORD[0]); } continue; }    // småsten i jorden
+    if (v > 0.97 - s * 0.03 && s > 0 || (s === 0 && v > 0.985)) {
+      // en blomma: färgad prick med ljus mitt och en mörk stjälk
+      const bc = s === 0 ? BLOMMOR[0] : BLOMMOR[Math.floor(hash(cx, cy, 66) * BLOMMOR.length)];
+      P.px(x + 1, y - 2, bc); P.px(x, y - 1, bc); P.px(x + 2, y - 1, bc); P.px(x + 1, y - 1, s === 0 ? 0xfff2a0 : 0xf8d838); P.px(x + 1, y, g[0]);
+      continue;
+    }
+    // tuva: två mörka strån och en ljus topp
+    P.px(x, y, g[0]); P.px(x + 2, y, g[0]); P.px(x + 1, y, g[0]); P.px(x, y - 1, g[3]); P.px(x + 2, y - 1, g[2]);
+  }
+  if (gataY >= h) { b = P.flush(); uteMinne.set(nyckel, b); return b; }
+  // trottoaren: plattor 8 bildpunkter breda med ljus överkant, och kantstenen
+  const ty = gataY, kant = Math.min(KANT_H, h - ty);
+  for (let y = ty; y < ty + kant; y++) for (let x = 0; x < w; x++) {
+    const ly = y - ty, lx = x % 8;
+    let c = s === 0 ? 0x8a8690 : 0xa8a4ac;
+    if (ly === 0) c = s === 0 ? 0xa8a4ac : 0xc8c4cc;
+    else if (ly >= KANT_H - 2) c = ly === KANT_H - 1 ? 0x2e2a30 : 0x6a6670;
+    else if (lx === 7) c = 0x6a6670;
+    else if (s === 0 && hash(x, y, 71) > 0.92) c = 0x6a6670;                                            // sprickor
+    P.px(x, y, c);
+  }
+  // asfalten: platt, med glesa ljusa korn; i steg 0 lagade fläckar och sprickor med ogräs
+  const ay = ty + KANT_H, asf = s === 0 ? 0x4a4850 : 0x3e3e48;
+  for (let y = ay; y < h; y++) for (let x = 0; x < w; x++) {
+    let c = asf;
+    if (hash(x, y, 73) > 0.96) c = 0x56565e;
+    if (s === 0 && vnoise(x, y, 12, 79) > 0.7) c = 0x3a3840;
+    P.px(x, y, c);
+  }
+  if (s === 0) for (let i = 0; i < 4; i++) {
+    // en spricka som slingrar sig nedåt, med ogräs i början
+    let x = Math.floor(hash(i, 1, 81) * w), y = ay + 2 + Math.floor(hash(i, 2, 81) * Math.max(1, h - ay - 8));
+    P.px(x, y - 1, GRAS[0][2]); P.px(x + 1, y - 1, GRAS[0][1]);
+    for (let j = 0; j < 7 && y < h; j++) { P.px(x, y, 0x26242a); x += hash(i, j, 83) > 0.5 ? 1 : -1; y++; }
+  }
+  const linje = s === 0 ? 0x9a968c : 0xfff8ec;
+  // övergångsstället mitt för dörren: vita ränder tvärs över asfalten
+  const zx = dx >= 0 ? Math.round(dx - ZEBRA_W / 2) : -999;
+  if (zx > -999) for (let y = ay + 1; y < h; y += 4) P.rect(zx, y, ZEBRA_W, 2, linje, s === 0 ? 0.7 : 1);
+  // parkeringsrutorna och bilarna, om det finns plats; till vänster och höger om övergångsstället
+  const py = ay + 2;
+  if (h - py >= STALL_H) {
+    const rutor = [];
+    const fran = zx > -999 ? zx - 2 : Math.floor(w / 2);
+    for (let x = fran - RUTA_P; x > -RUTA_P + 6; x -= RUTA_P) rutor.push(x);
+    for (let x = (zx > -999 ? zx + ZEBRA_W + 2 : fran); x < w - 6; x += RUTA_P) rutor.push(x);
+    // fler bilar ju finare butiken är: i steg 0 en eller två, i steg 2–3 drygt hälften av rutorna. Fast slumpföljd per
+    // steg och bredd, så att bilarna står still mellan bildrutorna och när butiken byggs ut.
+    const r = rng(w * 31 + s * 7 + 5), antal = Math.max(1, Math.round(rutor.length * [0.2, 0.4, 0.6][s]));
+    const valda = new Set(rutor.map((_, i) => [i, r()]).sort((a, b) => a[1] - b[1]).slice(0, antal).map(([i]) => i));
+    rutor.forEach((x, i) => {
+      P.vl(x, py, STALL_H - 2, linje); P.vl(x + RUTA_P, py, STALL_H - 2, linje);
+      if (valda.has(i)) bil(P, x + 2, py + 5, BILAR[Math.floor(r() * BILAR.length)], s === 0);
+    });
+    // körfältet nedanför: streckad mittlinje
+    const my = py + STALL_H + 4;
+    if (my < h - 1) for (let x = 0; x < w; x += 8) if (x + 4 < zx || x > zx + ZEBRA_W) P.hl(x, my, 4, linje, 0.8);
   }
   b = P.flush(); uteMinne.set(nyckel, b);
   return b;
 }
-// ett fönster med krämvit karm, spröjs, mörkblått glas med en ljusstrimma uppe till vänster och en fönsterbänk
-function fonster(P, x, y, steg, v) {
-  const W = FONSTER_W, H = FONSTER_H, KARM = [0xa89a86, 0xd8ccb8, 0xf2e8d6];
-  P.rect(x - 1, y - 1, W + 2, H + 2, 0x221a26);
-  P.rect(x, y, W, H, KARM[1]); P.hl(x, y, W, KARM[2]); P.vl(x, y, H, KARM[2]);
-  const gx = x + 2, gy = y + 2, gw = W - 4, gh = H - 4;
-  P.rect(gx, gy, gw, gh, steg === 0 ? 0x26283a : 0x2e3c5e);
-  P.rect(gx, gy + gh - 4, gw, 4, steg === 0 ? 0x1e2030 : 0x26304c);                               // mörkare nertill
-  for (let i = 0; i < 4; i++) P.px(gx + 1 + i, gy + 4 - i, 0x6a86b0, 0.8);                          // ljusstrimma
-  P.vl(x + (W >> 1), gy, gh, KARM[0]); P.hl(gx, y + (H >> 1), gw, KARM[0]);                          // spröjs
-  // fönsterbänken
-  P.rect(x - 2, y + H + 1, W + 4, 2, 0x221a26); P.hl(x - 1, y + H + 1, W + 2, KARM[2]);
-  if (steg === 0 && v > 0.8) {
-    // igenspikat: tre brädor på snedden
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) P.hl(x - 1, y + 3 + i * 5 + j, W + 2, [0x6a4424, 0x9a6a3a, 0x4a2e18][j]);
-    P.px(x + 1, y + 4, 0x221a26); P.px(x + W - 2, y + 9, 0x221a26); P.px(x + 2, y + 14, 0x221a26);  // spikar
-  } else if (steg >= 2 && v > 0.45) {
-    // blomlåda under fönstret
-    P.rect(x - 1, y + H + 3, W + 2, 4, 0x221a26); P.rect(x, y + H + 3, W, 3, 0x6a4424); P.hl(x, y + H + 3, W, 0x9a6a3a);
-    for (let i = 0; i < W; i += 2) { P.px(x + i, y + H + 1, i % 4 ? 0x5ad07a : 0x229a4a); P.px(x + i + 1, y + H + 2, 0x229a4a); if (i % 6 === 2) P.px(x + i, y + H, i % 12 === 2 ? 0xe0303a : 0xf8d838); }
-  } else if (v < 0.25) {
-    // varm lampa inne i ett av fönstren
-    P.rect(gx + 1, gy + 1, gw - 2, gh - 6, steg === 0 ? 0x5a4a30 : 0x8a7040); P.vl(x + (W >> 1), gy, gh, KARM[0]); P.hl(gx, y + (H >> 1), gw, KARM[0]);
-  }
+// en parkerad bil bakifrån: tak med bakruta, kaross med baklyktor och nummerplåt, stötfångare, hjul och skugga
+function bil(P, x, y, c, gammal) {
+  const [m, f, l] = c, K = 0x221a26;
+  P.rect(x - 1, y + 13, 18, 2, 0x1a1012, 0.35);                                                          // skugga
+  P.rect(x + 1, y + 11, 4, 3, 0x1c1a20); P.rect(x + 11, y + 11, 4, 3, 0x1c1a20);                         // hjul
+  P.rect(x + 2, y - 1, 12, 7, K); P.rect(x - 1, y + 4, 18, 9, K);                                       // kontur
+  P.rect(x + 3, y, 10, 6, f); P.hl(x + 3, y, 10, l);                                                     // taket
+  P.rect(x + 4, y + 1, 8, 4, 0x2e3c5e); P.px(x + 4, y + 1, 0x6a86b0); P.px(x + 5, y + 1, 0x6a86b0); P.px(x + 4, y + 2, 0x6a86b0);
+  P.rect(x, y + 5, 16, 7, f); P.hl(x, y + 5, 16, l); P.vl(x, y + 6, 5, l); P.hl(x, y + 10, 16, m);        // karossen
+  P.rect(x + 1, y + 7, 2, 2, 0xe0303a); P.rect(x + 13, y + 7, 2, 2, 0xe0303a); P.px(x + 1, y + 7, 0xf47a6e); P.px(x + 13, y + 7, 0xf47a6e);
+  P.rect(x + 6, y + 8, 4, 2, 0xfff2c0);                                                                  // nummerplåten
+  P.hl(x, y + 11, 16, 0x3a3640);                                                                         // stötfångaren
+  if (gammal) { P.px(x + 3, y + 9, 0x6a4424); P.px(x + 4, y + 9, 0x6a4424); P.px(x + 11, y + 6, m); }    // rost och en buckla
 }

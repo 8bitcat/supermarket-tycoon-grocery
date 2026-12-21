@@ -54,8 +54,9 @@ export function ritaButik(t, H) {
   const b = B();
   if (!ordnad()) ordna();
   lappar = [];
-  // utanför butiken: Hildas oinredda förråd och gatan
-  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett()), 0, L.top);
+  // utanför butiken: gräset runt om och parkeringen framför (21 dec), och butikens skugga på gräset till höger
+  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett(), L.in.x), 0, L.top);
+  fyll(L.sx + L.sw, L.wy + 3, 3, L.dorrY + DORR_H - L.wy - 3, 'rgba(16,24,8,0.3)');
   if (!utb) ritaUtbyggnad(t, H); else namnSkylt(L.wy - 6, H);   // r2-a1: skylten för nästa utbyggnad kommer när den här är klar
   // bakgrunden: en färdig bild, eller två under lyftet med randen emellan
   const bh = L.dorrY + DORR_H - L.wy;
@@ -208,7 +209,7 @@ export function ritaUtbyggAnim(t) {
   const { a, e0, e, x0, x1, wy, bot } = u;
   if (e0 >= 1 && a > UTB_VAGG + 0.25) return;
   // 2) fasaden utanför väggarna som inte har nått ut än
-  const ut = utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett());
+  const ut = utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett(), L.in.x);
   const klipp = (x, y, w, h) => { if (w > 0 && h > 0) c.drawImage(ut, x, y - L.top, w, h, x, y, w, h); };
   if (e < 1) {
     klipp(L.sx, L.wy, x0 - L.sx, bot - L.wy); klipp(x1, L.wy, L.sx + L.sw - x1, bot - L.wy); klipp(x0, L.wy, x1 - x0, wy - L.wy);
