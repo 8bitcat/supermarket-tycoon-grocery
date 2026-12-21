@@ -173,6 +173,7 @@ export function klipp(fran, y0, y1) {
   nya = kvar;
 }
 export const nyaYtorMed = (pre) => nya.filter((z) => z.id.startsWith(pre) && z.gor);
+export const nyaYtor = () => nya;   // r2-u3: guiden lägger lappen där den täcker minst
 // guiden: täck allt och släpp bara igenom de utvalda ytorna
 export function endast(lista, annars) { nya.push({ id: '_spärr', x: -50, y: -50, w: 5000, h: 5000, gor: annars, marg: 0, ljud: null }); for (const z of lista || []) nya.push(z); }
 export const ytaMed = (id) => ytor.find((z) => z.id === id) || (id.endsWith('*') ? ytor.find((z) => z.id.startsWith(id.slice(0, -1))) : null) || null;

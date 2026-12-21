@@ -1,7 +1,7 @@
 // Supermarket Tycoon – guiden första gången (grundregel 1c: spelaren gör, guiden väntar på det riktiga trycket).
 // Skärmen tonas ner utom det som ska tryckas på, en hand pekar och en lapp ur kassarullen säger vad man gör.
 // «Hoppa över» finns alltid, och guiden kan startas igen från menyn.
-import { F, Y, c, fyll, rita, genom, skriv, bredden, textblock, radbryt, tangent, nyaYtorMed, endast, yta } from './yta.js';
+import { F, Y, c, fyll, rita, genom, skriv, bredden, textblock, radbryt, tangent, nyaYtorMed, nyaYtor, endast, yta } from './yta.js';
 import { T } from './oversatt.js';
 import { S, spara } from './spar.js';
 import { karta } from './ritverk.js';
@@ -67,14 +67,32 @@ export function ritaGuide(t) {
     if (!vantar) rita(hand, m.x + Math.round(m.w / 2) - 4, m.y + m.h - 4 + hy);
   }
   // lappen med texten ovanför eller under målet, och «Hoppa över» direkt under lappen (inte uppe på gem och menyn)
-  const w = Math.min(Y.b - 16, 200), rader = radbryt(T(vantar ? s.vanta : s.text), w - 30), h = rader.length * 10 + 10, blockH = h + 4 + HOPPA_H;
-  const nastaH = s.nasta ? 24 : 0;
-  let ly = s.topp ? Y.ovan + 28 : m ? (m.y > Y.h / 2 ? m.y - blockH - 12 : m.y + m.h + 18) : Y.h / 2 - blockH / 2 - nastaH;
-  ly = Math.max(Y.ovan + 26, Math.min(Y.h - Y.nedan - blockH - 6, ly));
-  const lx = Math.round((Y.b - w) / 2);
+  // r2-u3: texten får hela bredden (räknaren sitter i en egen lapp på kanten), och lappen läggs där den täcker minst av
+  // det som går att trycka på (aldrig målet): ovanför eller under målet, högst upp under siffrorna eller längst ner
+  const w = Math.min(Y.b - 16, 200), rader = radbryt(T(vantar ? s.vanta : s.text), w - 12), h = rader.length * 10 + 10, nastaH = s.nasta ? 24 : 0, blockH = h + 4 + HOPPA_H + nastaH;
+  const lx = Math.round((Y.b - w) / 2), ovanst = Y.ovan + 34, nederst = Y.h - Y.nedan - blockH - 6;
+  const forslag = [];
+  if (s.topp) forslag.push(ovanst);
+  if (m) { const ovanfor = m.y - blockH - 12, under = m.y + m.h + 18; forslag.push(...(m.y > Y.h / 2 ? [ovanfor, under] : [under, ovanfor])); }
+  forslag.push(ovanst, nederst, Y.h / 2 - blockH / 2, Y.ovan + 12);
+  // siffrorna överst och flikarna nertill går inte att trycka på under guiden (bara målet), så lappen får täcka dem
+  const hinder = nyaYtor().filter((z) => z.gor && (z === mal || !/^(guide_|_spärr|hud_|nav_|mynt|gem|meny)/.test(z.id)) && z.w * z.h < Y.b * Y.h * 0.3);
+  const tacker = (y) => {
+    let p = 0;
+    for (const z of hinder) {
+      const ox = Math.max(0, Math.min(lx + w, z.x + z.w) - Math.max(lx, z.x)), oy = Math.max(0, Math.min(y + blockH, z.y + z.h) - Math.max(y - 10, z.y));
+      p += ox * oy * (mal && z === mal ? 1000 : 1);
+    }
+    return p;
+  };
+  let ly = null, bast = Infinity;
+  for (const f of forslag) { const y = Math.round(Math.max(Y.ovan + 12, Math.min(nederst, f))), p = tacker(y); if (p < bast) { bast = p; ly = y; } }
   fyll(lx + 2, ly + 2, w, h, 'rgba(20,10,8,0.5)'); fyll(lx, ly, w, h, F.blek);
   for (let i = 0; i < w; i += 4) { fyll(lx + i, ly - 1, 2, 1, F.blek); fyll(lx + i + 2, ly + h, 2, 1, F.blek); }
-  skriv(`${S.guide}/${STEG.length}`, lx + w - 6, ly + 3, { hoger: true, f: F.text2 });
+  // räknaren i en egen liten lapp som sticker upp över lappens högra hörn
+  const rs = `${S.guide}/${STEG.length}`, rw = bredden(rs) + 8, rx0 = lx + w - rw - 4;
+  fyll(rx0 + 1, ly - 9, rw, 9, 'rgba(20,10,8,0.5)'); fyll(rx0, ly - 10, rw, 10, F.kant); fyll(rx0 + 1, ly - 9, rw - 2, 9, F.gul0);
+  skriv(rs, rx0 + rw / 2, ly - 8, { mitt: true, f: F.text2 });
   rader.forEach((r, i) => skriv(r, lx + 6, ly + 4 + i * 10, { f: F.text }));
   // bara målet går att trycka på, och «Hoppa över»
   const lista = mal && !vantar ? [mal] : [];
