@@ -475,5 +475,6 @@ export default {
   "Place: {0}": "Taruh: {0}",
   "The shop is full! Expand · {0}": "Toko penuh! Perluas · {0}",
   "Expand": "Perluas",
-  "Room to grow": "Toko bisa tumbuh di sini"
+  "Room to grow": "Toko bisa tumbuh di sini",
+  "Good spot! Now tap Place.": "Tempat bagus! Sekarang ketuk Taruh."
 };

@@ -50,10 +50,21 @@ if (ska('guide')) {
   await bild(p, '3-bygg-kvitto');
   await tryck(p, 'stall_avd:frukt'); console.log('steg', await guide(p), JSON.stringify(await p.evaluate(() => window.__bygg.G())));
   await bild(p, '4-stall-disk');
+  // r2-m1: Ställ ut går inte att trycka på förrän spelaren har tryckt på golvet
+  await tryck(p, 'bygg_ok', true); await vanta(p, 300);
+  if ((await guide(p)) !== 'stallFrukt') fel.push('guide: Ställ ut gick att trycka på utan golvet');
+  // r2-u4: dra disken med fingret två rutor åt höger och tillbaka; den ska följa med medan fingret är nere
+  const ruta = (c, r) => p.evaluate(([c, r]) => { const L = window.__L, el = document.getElementById('spel').getBoundingClientRect(); return { x: el.left + (L.gx0 + c * 16 + 8) / window.__Y.b * el.width, y: el.top + (L.gy0 + r * 16 + 8) / window.__Y.h * el.height }; }, [c, r]);
+  { const a = await ruta(2, 6), b = await ruta(4, 6); await p.mouse.move(a.x, a.y); await p.mouse.down(); await p.mouse.move(b.x, b.y, { steps: 8 }); await vanta(p, 200);
+    const g = await p.evaluate(() => window.__bygg.G()); console.log('under draget', g.c, g.r); if (g.c !== 4) fel.push('drag: disken följde inte fingret');
+    await bild(p, '4b-drar'); await p.mouse.move(a.x, a.y, { steps: 8 }); await p.mouse.up(); await vanta(p, 300); }
+  console.log('efter golvet', await guide(p), JSON.stringify(await p.evaluate(() => window.__bygg.G())));
+  await bild(p, '4c-golv-tryckt');
   await tryck(p, 'bygg_ok'); await vanta(p, 600); console.log('steg', await guide(p));
   await bild(p, '5-disk-utstalld');
   await tryck(p, 'nav_bygg'); await vanta(p, 500);
   await tryck(p, 'stall_kassa:0'); console.log('steg', await guide(p), JSON.stringify(await p.evaluate(() => window.__bygg.G())));
+  { const g = await p.evaluate(() => window.__bygg.G()); await tryckRuta(p, g.c, g.r); }
   await tryck(p, 'bygg_ok'); await vanta(p, 600); console.log('steg', await guide(p));
   await bild(p, '6-kassa-utstalld');
   await tryck(p, 'hylla_frukt'); await vanta(p, 400);

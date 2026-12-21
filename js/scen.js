@@ -1,12 +1,13 @@
 // Supermarket Tycoon – ritar butiken: golvet, väggen (fönster, klocka, anslagstavla, lagerdörr, kampanjskylt),
 // hyllorna med sina varor, byggplatsen, kassabanorna med personalen, kunderna med korgar och pratbubblor, entrén.
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
-import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent } from './yta.js';
+import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra, stegSett, forb, ager,
   korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt } from './spar.js';
 import { L, planera, ordna, ordnad, rx, ry, VAGG_H, DORR_H, GLIPA, SIDA } from './plan.js';
+import { vagarFor } from './rutnat.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning } from './butik.js';
 import * as R from './ritverk.js';
 import { figur, utseende, luva, luvaY } from './folk.js';
@@ -549,11 +550,21 @@ export function sakBild(id, steg = stegSett()) {
 export function ritaBygg(G, t, H) {
   if (!G) return;
   const Rr = L.R;
-  // rutnätet
-  genom(0.22, () => {
-    for (let c = Rr.c0; c <= Rr.c1 + 1; c++) fyll(rx(c), ry(Rr.r0), 1, Rr.r * 16, '#ffffff');
-    for (let r = Rr.r0; r <= Rr.r1 + 1; r++) fyll(rx(Rr.c0), ry(r), Rr.k * 16, 1, '#ffffff');
+  // rutnätet (r2-u4: mörka linjer med en ljus kant, så att de syns på både ljust och mörkt golv)
+  genom(0.34, () => {
+    for (let c = Rr.c0; c <= Rr.c1 + 1; c++) fyll(rx(c), ry(Rr.r0), 1, Rr.r * 16, '#221a26');
+    for (let r = Rr.r0; r <= Rr.r1 + 1; r++) fyll(rx(Rr.c0), ry(r), Rr.k * 16, 1, '#221a26');
   });
+  genom(0.18, () => {
+    for (let c = Rr.c0; c <= Rr.c1; c++) fyll(rx(c) + 1, ry(Rr.r0), 1, Rr.r * 16, '#ffffff');
+    for (let r = Rr.r0; r <= Rr.r1; r++) fyll(rx(Rr.c0), ry(r) + 1, Rr.k * 16, 1, '#ffffff');
+  });
+  // r2-u4: kundernas väg från dörren som gula prickar, och ett rött kryss på det som skulle stängas av
+  if (G.lage === 'stall') {
+    const v = vagarFor(G.id, G.c, G.r), puls = Math.floor(t * 3) % 3;
+    for (const p of v.vag) { const x = rx(p.c) + 7, y = ry(p.r) + 7, a = (p.c + p.r) % 3 === puls ? 1 : 0.7; genom(a, () => { fyll(x - 1, y - 1, 4, 4, '#221a26'); fyll(x, y, 2, 2, '#f8d838'); }); }
+    for (const p of v.stangd) { const x = rx(p.c) + 4, y = ry(p.r) + 4; for (let i = 0; i < 8; i++) { fyll(x + i - 1, y + i - 1, 3, 3, '#221a26'); fyll(x + 7 - i - 1, y + i - 1, 3, 3, '#221a26'); } for (let i = 0; i < 8; i++) { fyll(x + i, y + i, 1, 1, '#f0504a'); fyll(x + 7 - i, y + i, 1, 1, '#f0504a'); } }
+  }
   // dörren och lagret hålls fria
   for (const p of [L.dorr, L.lagerR]) genom(0.3, () => fyll(rx(p.c) + 1, ry(p.r) + 1, 15, 15, '#f8d838'));
   if (G.lage === 'flytta') {
@@ -566,6 +577,8 @@ export function ritaBygg(G, t, H) {
   }
   // golvet tar emot tryck och drag
   yta('bygg_golv', rx(Rr.c0), ry(Rr.r0) - 10, Rr.k * 16, Rr.r * 16 + 10, () => {}, { ljud: null, marg: 0, slapp: (x, y) => H.byggFlytta?.(x, y) });
+  // r2-u4: saken följer fingret medan det dras över golvet (släppet räknas som ett tryck på golvet)
+  if (finger.ner && finger.drog && finger.yta?.id === 'bygg_golv') H.byggFlytta?.(finger.x, finger.y, true);
   const [typ] = G.id.split(':'), sk = { avd: [2, 1], kassa: [2, 2], station: [2, 1], stand: [2, 1] }[typ], x = rx(G.c), y = ry(G.r), w = sk[0] * 16, h = sk[1] * 16;
   const farg = G.ok === 'ok' ? '#5ad07a' : '#f0504a';
   genom(0.35, () => fyll(x, y, w, h, farg));

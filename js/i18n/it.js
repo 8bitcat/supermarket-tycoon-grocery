@@ -475,5 +475,6 @@ export default {
   "Place: {0}": "Posiziona: {0}",
   "The shop is full! Expand · {0}": "Il negozio è pieno! Ingrandisci · {0}",
   "Expand": "Ingrandisci",
-  "Room to grow": "Qui il negozio può crescere"
+  "Room to grow": "Qui il negozio può crescere",
+  "Good spot! Now tap Place.": "Ottimo posto! Ora tocca Posiziona."
 };

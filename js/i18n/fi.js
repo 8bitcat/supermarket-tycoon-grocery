@@ -475,5 +475,6 @@ export default {
   "Place: {0}": "Aseta: {0}",
   "The shop is full! Expand · {0}": "Kauppa on täynnä! Laajenna · {0}",
   "Expand": "Laajenna",
-  "Room to grow": "Tähän kauppa voi kasvaa"
+  "Room to grow": "Tähän kauppa voi kasvaa",
+  "Good spot! Now tap Place.": "Hyvä paikka! Napauta nyt Aseta."
 };

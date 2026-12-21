@@ -475,5 +475,6 @@ export default {
   "Place: {0}": "Stil op: {0}",
   "The shop is full! Expand · {0}": "Butikken er fuld! Byg ud · {0}",
   "Expand": "Byg ud",
-  "Room to grow": "Her kan butikken vokse"
+  "Room to grow": "Her kan butikken vokse",
+  "Good spot! Now tap Place.": "Godt sted! Tryk nu på Stil op."
 };

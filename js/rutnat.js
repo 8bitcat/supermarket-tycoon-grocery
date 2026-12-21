@@ -73,6 +73,41 @@ export function kanStalla(id, c, r) {
   const med = { id, c, r }, k2 = karta(id, med), lista = lay().filter((s) => s.id !== id).concat([med]);
   return allaNas(k2, lista) ? 'ok' : 'vag';
 }
+// r2-u4: kundernas vägar om saken stod på (c, r): från dörren till lagerdörren, varje hyllas framsida och varje kassas
+// bana. → { vag: [{ c, r }] (rutorna kunderna går på, utan dubbletter), stangd: [{ c, r }] (det som inte går att nå) }
+let vagMinne = { nyckel: '', ut: null };
+export function vagarFor(id, c, r) {
+  const nyckel = `${id}:${c}:${r}:${ytaRekt().k}:${JSON.stringify(lay())}`;
+  if (vagMinne.nyckel === nyckel) return vagMinne.ut;
+  const med = { id, c, r }, k = karta(id, med), lista = lay().filter((s) => s.id !== id).concat([med]);
+  const d = dorrRuta(), start = idx(d.c, d.r), fran = new Int16Array(N).fill(-1), ko = [start];
+  fran[start] = start;
+  while (ko.length) {
+    const i = ko.shift(), ic = i % MAX_K, ir = Math.floor(i / MAX_K);
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nc = ic + dc, nr = ir + dr;
+      if (!gar(ruta(k, nc, nr)) || fran[idx(nc, nr)] >= 0) continue;
+      fran[idx(nc, nr)] = i; ko.push(idx(nc, nr));
+    }
+  }
+  const nas = (p) => p.c >= 0 && p.c < MAX_K && p.r >= 0 && p.r < MAX_R && fran[idx(p.c, p.r)] >= 0;
+  const mal = [[lagerRuta()]];
+  for (const s of lista) {
+    const fr = framRutor(s.id, s.c, s.r);
+    if (fr.length) mal.push(fr);
+    if (sakTyp(s.id) === 'kassa') mal.push([betalRuta(s.c, s.r)]);
+  }
+  const vag = new Set(), stangd = [];
+  for (const m of mal) {
+    const p = m.find(nas);
+    if (!p) { stangd.push(m[0]); continue; }
+    for (let i = idx(p.c, p.r); i !== start; i = fran[i]) vag.add(i);
+    vag.add(start);
+  }
+  const ut = { vag: [...vag].map((i) => ({ c: i % MAX_K, r: Math.floor(i / MAX_K) })), stangd };
+  vagMinne = { nyckel, ut };
+  return ut;
+}
 // första lediga platsen för en sak (hyllorna helst på varannan rad uppifrån, kassorna längst ner närmast dörren,
 // som guiden säger: dörren är nere till höger, så kassorna fylls på från höger till vänster)
 export function hittaPlats(id) {

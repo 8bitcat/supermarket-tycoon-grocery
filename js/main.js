@@ -201,7 +201,7 @@ const scenH = {
   utbygg: () => { if (!guideAktiv()) visa('utbygg'); },
   fanga: (k) => { if (fanga(k)) ljud.spela('pip'); },
   valj: (id) => { if (G.bygg) G.bygg.vald = G.bygg.vald === id ? null : id; ljud.spela('tap'); },
-  byggFlytta: (x, y) => byggFlytta(x, y),
+  byggFlytta: (x, y, drar) => byggFlytta(x, y, drar),
   klocka: () => visa('info', { titel: T(['Opening hours', 'Öppettider']), text: T(['The shop is open 08:00–20:00. A day takes two and a half minutes. At closing time the till prints the day\'s receipt and a bonus.', 'Butiken har öppet 08:00–20:00. En dag tar två och en halv minut. Vid stängning skriver kassan ut dagens kvitto och en bonus.']) }),
   stand: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: T(['Customers buy this week\'s treats here for 150%. Sell {0} in a day for a tick in Goals. {1} ticks give {2} gems.', 'Kunderna köper veckans godsaker här för 150 %. Sälj {0} på en dag så får du en bock i Mål. {1} bockar ger {2} gem.'], STAND.perDag, STAND.bockar, STAND.gem) }); },
   kampanj: () => { const k = kampanj(); visa('info', { titel: T(k.namn), text: avdOppen(k.avd) ? T(['This week {0} sells for 150% and more customers want it.', 'Den här veckan säljs {0} för 150 % och fler kunder vill ha det.'], T(AVD[k.avd].namn)) : T(['This week is {0}, but you have no {1} yet. Build it to join in!', 'Den här veckan är det {0}, men du har ingen {1} än. Bygg den och var med!'], T(k.namn), T(AVD[k.avd].namn)) }); },
@@ -242,12 +242,16 @@ function startStall(id) {
   G.bygg.ok = kanStalla(id, p.c, p.r);
   ljud.spela('tap'); guideHandelse('stall_start_' + id);
 }
-function byggFlytta(x, y) {
+// drar = fingret är fortfarande nere (r2-u4): saken följer med, och ljudet hörs bara när den byter ruta.
+// Ett släpp är ett tryck på golvet, och guiden går då vidare till «Ställ ut» (r2-m1).
+function byggFlytta(x, y, drar = false) {
   const g = G.bygg; if (!g || g.lage !== 'stall') return;
   const sk = SAKER[sakTyp(g.id)], R0 = ytaRekt(), p = rutaVid(x - (sk.w - 1) * 8, y + 6 - (sk.h - 1) * 8);
-  g.c = Math.max(R0.c0, Math.min(R0.c1 - sk.w + 1, p.c)); g.r = Math.max(R0.r0, Math.min(R0.r1 - sk.h + 1, p.r));
-  g.ok = kanStalla(g.id, g.c, g.r);
-  ljud.spela(g.ok === 'ok' ? 'tap' : 'varning', { vol: 0.4 });
+  const c = Math.max(R0.c0, Math.min(R0.c1 - sk.w + 1, p.c)), r = Math.max(R0.r0, Math.min(R0.r1 - sk.h + 1, p.r)), ny = c !== g.c || r !== g.r;
+  g.c = c; g.r = r;
+  if (ny || !drar) g.ok = kanStalla(g.id, g.c, g.r);
+  if (ny || !drar) ljud.spela(g.ok === 'ok' ? 'tap' : 'varning', { vol: 0.4 });
+  if (!drar) { g.rord = true; guideHandelse('golv'); }
 }
 const VARFOR = { utanfor: ['Outside the shop.', 'Utanför butiken.'], upptaget: ['Something is in the way.', 'Något står i vägen.'], vag: ['It would block the way for the customers.', 'Den stänger vägen för kunderna.'] };
 function byggBekrafta() {
@@ -298,7 +302,7 @@ function ritaByggList(t, y) {
   skriv(kapa(kost, Y.b - 12), Y.b / 2, y + 5, { mitt: true, f: F.blek });
   skriv(kapa(g.ok === 'ok' ? T(['Tap the floor to move it.', 'Tryck på golvet för att flytta.']) : T(VARFOR[g.ok]), Y.b - 12), Y.b / 2, y + 15, { mitt: true, f: g.ok === 'ok' ? F.gron0 : F.rod0 });
   if (!guideAktiv()) tangent('bygg_avbryt', 4, y + 26, bw, 22, T(['Cancel', 'Avbryt']), () => { G.bygg = null; ljud.spela('stang'); }, { farg: 'gradde' });
-  tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' ? 'gron' : 'gradde', ikon: g.kost ? R.ikon('mynt') : null });
+  tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' && !(guideAktiv() && !g.rord) ? 'gron' : 'gradde', ikon: g.kost ? R.ikon('mynt') : null });
 }
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
 
@@ -483,6 +487,8 @@ guideHandelser({
   },
   // första kunden: steget väntar på kunden och går vidare först när spelaren trycker på kassan
   vantar: (steg) => steg === 'kassaTryck' && !kundVidKassa(0),
+  // r2-m1: i stegen där något ställs ut pekar guiden först på golvet och sedan på Ställ ut
+  golvRord: () => !!G.bygg?.rord,
   start: (steg) => {
     // efter en omstart mitt i guiden: hoppa över det som redan står ute
     if (['bygg', 'frukt', 'stallFrukt'].includes(steg) && staller('avd:frukt')) { setTimeout(() => guideHopp('bygg2'), 0); return; }

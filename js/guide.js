@@ -13,10 +13,11 @@ const STEG = [
   { id: 'start', nasta: true, text: ['Welcome to Hilda\'s old corner shop! It is empty: you build everything yourself. Let\'s start with fruit and veg.', 'Välkommen till Hildas gamla hörnbutik! Den är tom: du bygger upp allt själv. Vi börjar med frukt och grönt.'] },
   { id: 'bygg', mal: 'nav_bygg', text: ['Tap Build.', 'Tryck på Bygg.'], vidare: 'ruta_bygg' },
   { id: 'frukt', mal: 'stall_avd:frukt', text: ['Choose the fruit and veg counter.', 'Välj disken för frukt och grönt.'], vidare: 'stall_start_avd:frukt' },
-  { id: 'stallFrukt', mal: 'bygg_ok', ocksa: ['bygg_golv'], fri: true, topp: true, text: ['Tap the floor where the counter should stand. Green means it fits. Then tap Place.', 'Tryck på golvet där disken ska stå. Grönt betyder att den får plats. Tryck sedan på Ställ ut.'], vidare: 'stallt_avd:frukt' },
+  // golv = steget pekar först på golvet och väntar på ett tryck där (r2-m1), sedan på Ställ ut med text2
+  { id: 'stallFrukt', mal: 'bygg_ok', ocksa: ['bygg_golv'], golv: true, fri: true, topp: true, text: ['Tap the floor where the counter should stand. Green means it fits. Then tap Place.', 'Tryck på golvet där disken ska stå. Grönt betyder att den får plats. Tryck sedan på Ställ ut.'], text2: ['Good spot! Now tap Place.', 'Bra plats! Tryck nu på Ställ ut.'], vidare: 'stallt_avd:frukt' },
   { id: 'bygg2', mal: 'nav_bygg', text: ['Customers need somewhere to pay. Tap Build again.', 'Kunderna måste kunna betala. Tryck på Bygg igen.'], vidare: 'ruta_bygg' },
   { id: 'kassa', mal: 'stall_kassa:0', text: ['Choose the till.', 'Välj kassan.'], vidare: 'stall_start_kassa:0' },
-  { id: 'stallKassa', mal: 'bygg_ok', ocksa: ['bygg_golv'], fri: true, topp: true, text: ['Put the till near the door. Customers queue in the lane on its left. Then tap Place.', 'Ställ kassan nära dörren. Kunderna köar i banan till vänster om den. Tryck sedan på Ställ ut.'], vidare: 'stallt_kassa:0' },
+  { id: 'stallKassa', mal: 'bygg_ok', ocksa: ['bygg_golv'], golv: true, fri: true, topp: true, text: ['Put the till near the door. Customers queue in the lane on its left. Then tap Place.', 'Ställ kassan nära dörren. Kunderna köar i banan till vänster om den. Tryck sedan på Ställ ut.'], text2: ['Good spot! Now tap Place.', 'Bra plats! Tryck nu på Ställ ut.'], vidare: 'stallt_kassa:0' },
   { id: 'hylla', mal: 'hylla_frukt', text: ['The counter is almost empty. Tap it to fill it with fruit.', 'Disken är nästan tom. Tryck på den och fyll på med frukt.'], vidare: 'fyllt' },
   // vanta = texten medan steget väntar på att kunden går till kassan
   { id: 'kassaTryck', mal: 'kassa_0', text: ['A customer is waiting at the till! Tap the till to scan her shopping.', 'En kund väntar i kassan! Tryck på kassan för att scanna varorna.'], vidare: 'betalt',
@@ -44,7 +45,9 @@ export function ritaGuide(t) {
   if (!guideAktiv()) return;
   const s = STEG[S.guide - 1];
   if (H.redo && !H.redo(s.id)) return;
-  const mal = s.mal ? nyaYtorMed(s.mal).at(-1) : null;
+  // r2-m1: steget med golv pekar på golvet tills spelaren har tryckt där, och först sedan på Ställ ut
+  const golvFas = !!(s.golv && !H.golvRord?.());
+  const mal = golvFas ? nyaYtorMed('bygg_golv').at(-1) : s.mal ? nyaYtorMed(s.mal).at(-1) : null;
   // medan steget väntar: ingen nedtoning (spelaren ser kunden gå), bara en ram runt målet, lappen och «Hoppa över»
   const vantar = !!(s.vanta && H.vantar?.(s.id));
   // tona ner allt utom målet
@@ -64,12 +67,12 @@ export function ritaGuide(t) {
     const p = Math.floor(t * 4) % 2 ? F.gul : F.blek;
     fyll(m.x - 1, m.y - 1, m.w + 2, 1, p); fyll(m.x - 1, m.y + m.h, m.w + 2, 1, p); fyll(m.x - 1, m.y, 1, m.h, p); fyll(m.x + m.w, m.y, 1, m.h, p);
     const hy = Math.round(Math.abs(Math.sin(t * 5)) * 4), hand = karta('hand', HAND);
-    if (!vantar) rita(hand, m.x + Math.round(m.w / 2) - 4, m.y + m.h - 4 + hy);
+    if (!vantar) rita(hand, m.x + Math.round(m.w / 2) - 4, (golvFas ? m.y + Math.round(m.h / 2) : m.y + m.h - 4) + hy);
   }
   // lappen med texten ovanför eller under målet, och «Hoppa över» direkt under lappen (inte uppe på gem och menyn)
   // r2-u3: texten får hela bredden (räknaren sitter i en egen lapp på kanten), och lappen läggs där den täcker minst av
   // det som går att trycka på (aldrig målet): ovanför eller under målet, högst upp under siffrorna eller längst ner
-  const w = Math.min(Y.b - 16, 200), rader = radbryt(T(vantar ? s.vanta : s.text), w - 12), h = rader.length * 10 + 10, nastaH = s.nasta ? 24 : 0, blockH = h + 4 + HOPPA_H + nastaH;
+  const w = Math.min(Y.b - 16, 200), rader = radbryt(T(vantar ? s.vanta : s.text2 && !golvFas ? s.text2 : s.text), w - 12), h = rader.length * 10 + 10, nastaH = s.nasta ? 24 : 0, blockH = h + 4 + HOPPA_H + nastaH;
   const lx = Math.round((Y.b - w) / 2), ovanst = Y.ovan + 34, nederst = Y.h - Y.nedan - blockH - 6;
   const forslag = [];
   if (s.topp) forslag.push(ovanst);
@@ -96,7 +99,7 @@ export function ritaGuide(t) {
   rader.forEach((r, i) => skriv(r, lx + 6, ly + 4 + i * 10, { f: F.text }));
   // bara målet går att trycka på, och «Hoppa över»
   const lista = mal && !vantar ? [mal] : [];
-  for (const o of s.ocksa || []) lista.unshift(...nyaYtorMed(o));
+  if (!golvFas) for (const o of s.ocksa || []) lista.unshift(...nyaYtorMed(o));
   endast(lista, null);
   // förklarande steg: «Nästa» under lappen
   if (s.nasta) { const ns = T(['Next', 'Nästa']), nw = Math.max(70, bredden(ns) + 20); tangent('guide_nasta', Math.round((Y.b - nw) / 2), ly + h + 6 + HOPPA_H + 4, nw, 20, ns, () => vidare(), { farg: 'gul' }); }
