@@ -175,6 +175,12 @@ export const vanner = {
   async bytSvar(bid, ja) { const j = await anrop('POST', '/byte/svar', { id: this.id(), bid, ja: !!ja }); return !!(j && j.ok); },
   async bytKlar(bid) { const j = await anrop('POST', '/byte/klar', { id: this.id(), bid }); return !!(j && j.ok); },
 
+  // r2-s5: butikens upplägg till kompisarna, besök hos en kompis och dagens hjärta. Svarar null vid nätfel.
+  async butik(b) { let j = await anrop('POST', '/butik', { id: this.id(), butik: b }); if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/butik', { id: this.id(), butik: b }); return !!(j && j.ok); },
+  async besok(kod) { const j = await anrop('POST', '/besok', { id: this.id(), kod: siffror(kod) }); return j && j.ok ? j : null; },
+  async hjarta(kod) { const j = await anrop('POST', '/hjarta', { id: this.id(), kod: siffror(kod) }); return j || { ok: false, fel: 'nat' }; },
+  async hjartan() { const j = await anrop('POST', '/hjarta/hamta', { id: this.id() }); return j && j.ok ? j : null; },
+
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

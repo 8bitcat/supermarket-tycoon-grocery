@@ -727,6 +727,7 @@ export const standVara = (avd) => (STAND_VAROR[avd] ? karta('sv:' + avd, STAND_V
 
 // ---------- ikonerna (10×10 med kontur = 12×12) ----------
 const IKON = {
+  hjarta: ['.rr.rr..', 'rwRrrrr.', 'rRrrrrr.', 'rrrrrrr.', '.rrrrr..', '..rrr...', '...r....'],
   mynt: ['..yyyy..', '.yYYyyj.', 'yYyjjyjJ', 'yYyjyyjJ', 'yYyjyyjJ', 'yyyjjyjJ', '.yjjjjJ.', '..JJJJ..'],
   gem: ['..aAAa..', '.aAwAaz.', 'aAAaaazz', 'zaaaazzz', '.zaaazz.', '..zazz..', '...zz...'],
   stjarna: ['...y....', '...yy...', 'yyyYyyyy', '.yyYyyj.', '..yyyj..', '.yyjjyj.', '.yj..jj.'],

@@ -299,6 +299,43 @@ if (ska('ordna')) {
     await p2.close();
   }
 }
+// r2-s5: besök en kompis butik från anslagstavlan och ge ett hjärta (servern spelas upp i testet)
+if (ska('besok')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 7, r: 8 }];
+  const s = spar({ avd: ['frukt', 'brod'], niva: 4, yta: 2, lay, station: false });
+  const p = await sida('besok', s);
+  const skickat = { butik: null, hjarta: 0, hamtat: 0 };
+  const kompis = { yta: 3, steg: 2, lay: [['avd:frukt', 1, 3], ['avd:brod', 4, 3], ['avd:mejeri', 6, 3], ['avd:kott', 1, 6], ['avd:nyhet', 4, 6], ['kassa:0', 6, 8], ['kassa:1', 3, 8], ['station', 8, 5], ['dekor:fontan', 9, 7]] };
+  await p.route('**/grocery.8bitcat.io/**', async (r) => {
+    const u = new URL(r.request().url()), b = r.request().postDataJSON?.() || {};
+    const j = (o) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
+    if (u.pathname === '/vanner') return j({ kod: '111111', vanner: [{ kod: '123456', namn: 'Amber Fox', rang: 7, streak: 3 }] });
+    if (u.pathname === '/reg') return j({ kod: '111111' });
+    if (u.pathname === '/butik') { skickat.butik = b.butik; return j({ ok: true }); }
+    if (u.pathname === '/besok') return j({ ok: true, namn: 'Amber Fox', butik: kompis, hjarta: skickat.hjarta > 0, kvar: skickat.hjarta === 0 });
+    if (u.pathname === '/hjarta') { skickat.hjarta++; return j(skickat.hjarta > 1 ? { ok: false, fel: 'idag' } : { ok: true, gem: 1 }); }
+    if (u.pathname === '/hjarta/hamta') { const f = skickat.hamtat++ ? [] : ['Amber Fox', 'Quiet Heron']; return j({ ok: true, gem: f.length, fran: f }); }
+    return j({ ok: false });
+  });
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  await vanta(p, 600);
+  const gem0 = await p.evaluate(() => window.__S.gem);
+  await tryck(p, 'anslag'); await vanta(p, 1500);
+  const gem1 = await p.evaluate(() => window.__S.gem);
+  await bild(p, '19-vanner');
+  await tryck(p, 'besok_123456'); await vanta(p, 1200);
+  await bild(p, '19b-besok');
+  await tryck(p, 'besok_hjarta'); await vanta(p, 800);
+  const gem2 = await p.evaluate(() => window.__S.gem);
+  await bild(p, '19c-hjarta');
+  await tryck(p, 'besok_hjarta', true); await vanta(p, 500);
+  console.log('besök gem', gem0, '→', gem1, '(hjärtan) →', gem2, '(gav)', 'hjärta-anrop', skickat.hjarta, 'butik skickad', JSON.stringify(skickat.butik));
+  if (gem1 - gem0 !== 2) fel.push('besok: hjärtan från kompisar gav inte gem');
+  if (gem2 - gem1 !== 1) fel.push('besok: att ge ett hjärta gav inte 1 gem');
+  if (skickat.hjarta !== 1) fel.push('besok: hjärtat gick att ge två gånger');
+  if (!skickat.butik || skickat.butik.lay.length !== 3 || skickat.butik.yta !== 2) fel.push('besok: butiken skickades inte till servern');
+  await p.close();
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

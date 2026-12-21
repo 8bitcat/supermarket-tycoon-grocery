@@ -184,6 +184,25 @@ try {
   check((await post('/byten', { id: T1.id })).ut.length === 0, '/byte/klar tar bort bytet');
   for (let i = 0; i < 5; i++) await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 });
   check((await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 })).fel === 'manga', 'högst fem öppna erbjudanden');
+  // ---- r2-s5: kompisarnas butiker och hjärtan ----
+  const K1 = await ny('Besok Ett', 'sv', 0), K2 = await ny('Besok Tva', 'en', 0), K3 = await ny('Besok Tre', 'en', 0);
+  await post('/van', { id: K1.id, kod: K2.kod });
+  const lay = [['avd:frukt', 2, 6], ['kassa:0', 7, 8], ['<script>', 1, 1], ['avd:brod', 40, 2], ['dekor:vaxt', 1, 9]];
+  check((await post('/butik', { id: K2.id, butik: { yta: 2, steg: 1, lay } })).ok, '/butik sparar upplägget');
+  check((await post('/butik', { id: K2.id, butik: 'x' })).status === 400, '/butik med trasigt upplägg → 400');
+  const bs = await post('/besok', { id: K1.id, kod: K2.kod });
+  check(bs.ok && bs.namn === 'Besok Tva' && bs.butik?.yta === 2 && JSON.stringify(bs.butik.lay) === JSON.stringify([['avd:frukt', 2, 6], ['kassa:0', 7, 8], ['dekor:vaxt', 1, 9]]) && bs.kvar === true && bs.hjarta === false,
+    '/besok visar kompisens butik (bara giltiga saker) och att ett hjärta finns kvar');
+  check((await post('/besok', { id: K3.id, kod: K2.kod })).fel === 'van', '/besok hos en som inte är kompis nekas');
+  check((await post('/hjarta', { id: K3.id, kod: K2.kod })).fel === 'van', '/hjarta till en som inte är kompis nekas');
+  const h1 = await post('/hjarta', { id: K1.id, kod: K2.kod });
+  check(h1.ok && h1.gem === 1, '/hjarta ger givaren 1 gem');
+  check((await post('/hjarta', { id: K1.id, kod: K2.kod })).fel === 'idag', 'ett hjärta om dagen');
+  const bs2 = await post('/besok', { id: K1.id, kod: K2.kod });
+  check(bs2.hjarta === true && bs2.kvar === false, '/besok visar att dagens hjärta är givet');
+  const hm = await post('/hjarta/hamta', { id: K2.id });
+  check(hm.ok && hm.gem === 1 && hm.fran?.[0] === 'Besok Ett', '/hjarta/hamta ger mottagaren 1 gem och vem som gav');
+  check((await post('/hjarta/hamta', { id: K2.id })).gem === 0, '… och bara en gång');
 } catch (e) { check(false, 'testet kraschade: ' + (e?.stack || e)); }
 
 // ---- städning ----

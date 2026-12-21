@@ -19,6 +19,10 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://grocery.8bitc
 | `GET /vanner?id=&dag=` | | `{ kod, vanner:[…] }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
+| `POST /butik` | `{ id, butik: { yta, steg, lay: [[id, c, r]] } }` | `{ ok }` – butikens upplägg som kompisar får se (r2-s5) |
+| `POST /besok` | `{ id, kod }` | `{ ok, namn, butik, hjarta, kvar }` – bara kompisar; `hjarta` = jag gav den här kompisen dagens hjärta, `kvar` = jag har inte gett något i dag |
+| `POST /hjarta` | `{ id, kod }` | `{ ok, gem:1 }` eller `fel:'van'\|'idag'` – ett hjärta om dagen (givarens tid); mottagaren får 1 gem, högst 3 om dygnet |
+| `POST /hjarta/hamta` | `{ id }` | `{ ok, gem, fran:[namn] }` – mottagarens hjärtan, en gång |
 | `GET /v/<kod>` | | landningssida (mörkblå) med «Open Supermarket Tycoon» → `grocery://v/<kod>` + App Store-länk |
 | `GET /` | | 200, en rad text |
 

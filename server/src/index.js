@@ -100,6 +100,19 @@ function asnLas(t) {
 }
 
 // ---------- tvätt av indata ----------
+// r2-s5: butikens upplägg som kompisar får se: { yta 0–4, steg 0–3, lay: [[id, c, r]] } (högst 60 saker)
+const SAK_RE = /^(avd:[a-z]{2,12}|kassa:[0-3]|station|stand|dekor:[a-z]{2,12})$/;
+function butikRen(b) {
+  if (!b || typeof b !== 'object' || !Array.isArray(b.lay)) return null;
+  const lay = [];
+  for (const x of b.lay.slice(0, 60)) {
+    if (!Array.isArray(x) || !SAK_RE.test(String(x[0]))) continue;
+    const c = Math.round(+x[1]), r = Math.round(+x[2]);
+    if (Number.isInteger(c) && Number.isInteger(r) && c >= 0 && c < 11 && r >= 0 && r < 10) lay.push([String(x[0]), c, r]);
+  }
+  return { yta: Math.max(0, Math.min(4, Math.round(+b.yta || 0))), steg: Math.max(0, Math.min(3, Math.round(+b.steg || 0))), lay };
+}
+const HJARTA_MAX = 3;   // så många gem från hjärtan kan en butik få per dag
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
 const namnRen = (v) => String(v ?? '').replace(/[^\p{L}\p{N} '.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 function rangRen(v) {
@@ -299,6 +312,14 @@ export default {
       return svar({ ok: true });
     }
     if (sok === '/bort') return svar(await hub.bort(id));
+    // r2-s5: besök kompisars butiker och ge ett hjärta om dagen
+    if (sok === '/butik') { const b = butikRen(d.butik); if (!b) return svar({ ok: false, fel: 'butik' }, 400); return svar(await hub.butik(id, b, nu)); }
+    if (sok === '/besok' || sok === '/hjarta') {
+      const kod = String(d.kod ?? '').replace(/\D/g, '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      return svar(sok === '/besok' ? await hub.besok(id, kod, nu) : await hub.hjarta(id, kod, nu));
+    }
+    if (sok === '/hjarta/hamta') return svar(await hub.hjartaHamta(id, nu));
     // byten av dubbletter med kompisar (rapporten s3)
     const kortId = (v) => (Number.isInteger(v) && v >= 0 && v < 1000 ? v : null);
     if (sok === '/dubb') {
@@ -342,10 +363,13 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS byten (bid INTEGER PRIMARY KEY AUTOINCREMENT, fran TEXT NOT NULL, till TEXT NOT NULL, ge INTEGER NOT NULL,
         vill INTEGER NOT NULL, status TEXT NOT NULL, t INTEGER NOT NULL, svar_t INTEGER);
       CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
-      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
+      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);
+      CREATE TABLE IF NOT EXISTS hjartan (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, t INTEGER NOT NULL, gem INTEGER NOT NULL,
+        hamtad INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (fran, dag));
+      CREATE INDEX IF NOT EXISTS hjartan_till ON hjartan (till, hamtad);`);
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
     // s7: förra veckans slutsiffra (veckans topp bland kompisarna delar ut pokaler och gem på måndagen)
-    for (const k of ['fvecka TEXT', 'flager INTEGER', 'fpoang INTEGER']) try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ }
+    for (const k of ['fvecka TEXT', 'flager INTEGER', 'fpoang INTEGER', 'butik TEXT']) try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ }
   }
   async asn(n, nu) {
     this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -513,9 +537,44 @@ export class Hub extends DurableObject {
     this.sql.exec("DELETE FROM byten WHERE bid = ? AND fran = ? AND status <> 'ny'", bid, jag.kod);
     return { ok: true };
   }
+  // ---------- r2-s5: kompisarnas butiker och hjärtan ----------
+  butik(id, b, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    this.sql.exec('UPDATE spelare SET butik = ? WHERE id = ?', JSON.stringify(b), id);
+    return { ok: true };
+  }
+  // ett hjärta om dagen (i givarens tid), till en kompis. Båda får 1 gem; mottagaren högst HJARTA_MAX om dagen.
+  besok(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const v = this.rad('SELECT namn, butik FROM spelare WHERE kod = ?', kod);
+    let butik = null; try { butik = JSON.parse(v?.butik || 'null'); } catch { /* trasig */ }
+    const dag = lokal(nu, jag.tz).dag, gav = this.rad('SELECT till FROM hjartan WHERE fran = ? AND dag = ?', jag.kod, dag);
+    return { ok: true, namn: v?.namn || '?', butik, hjarta: gav ? gav.till === kod : false, kvar: !gav };
+  }
+  hjarta(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const dag = lokal(nu, jag.tz).dag;
+    if (this.rad('SELECT 1 AS x FROM hjartan WHERE fran = ? AND dag = ?', jag.kod, dag)) return { ok: false, fel: 'idag' };
+    const fick = this.rad('SELECT COUNT(*) AS n FROM hjartan WHERE till = ? AND t > ? AND gem > 0', kod, nu - DAG).n;
+    this.sql.exec('INSERT INTO hjartan (fran, till, dag, t, gem) VALUES (?, ?, ?, ?, ?)', jag.kod, kod, dag, nu, fick < HJARTA_MAX ? 1 : 0);
+    return { ok: true, gem: 1 };
+  }
+  // mottagaren hämtar sina hjärtan: gem att lägga till och vilka som gav dem
+  hjartaHamta(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', gem: 0, fran: [] };
+    const l = this.rader('SELECT h.fran, h.gem, s.namn FROM hjartan h LEFT JOIN spelare s ON s.kod = h.fran WHERE h.till = ? AND h.hamtad = 0', jag.kod);
+    this.sql.exec('UPDATE hjartan SET hamtad = 1 WHERE till = ? AND hamtad = 0', jag.kod);
+    return { ok: true, gem: l.reduce((a, x) => a + x.gem, 0), fran: l.map((x) => x.namn || '?') };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM hjartan WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
@@ -524,6 +583,7 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM byten WHERE t < ?', nu - 30 * DAG);
+    this.sql.exec('DELETE FROM hjartan WHERE t < ? AND hamtad = 1', nu - 30 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst. Bara 17–20 i mottagarens egen tid.
   plan(nu, bara) {

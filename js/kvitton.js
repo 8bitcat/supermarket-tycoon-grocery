@@ -11,6 +11,7 @@ import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fy
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
 import { upplagg as upplaggLista } from './rutnat.js';
+import { besokBild } from './besok.js';
 import { portratt, utseende } from './folk.js';
 
 export const D = { namn: null, data: {}, t0: 0, rull: 0, hojd: 0, ko: [], flik: 0 };
@@ -536,7 +537,7 @@ const RUTOR = {
         tangent('lagg_till', r.ix + half + 4, y, half, 20, T(['Add code', 'Lägg till kod']), () => visa('kod', { ersatt: true }), { farg: 'gul' }); y += 26;
         const l = H.vanLista?.() || [];
         if (!l.length) y += textblock(T(['Swap codes with a friend and see whose shop serves the most customers this week. No accounts, no chat.', 'Byt kod med en kompis och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
-        for (const v of l) y += rad(r, y, { ikon: R.ikon('folk'), titel: kapa(v.namn || '?', r.iw - 40), text: T(['Level {0} · {1} days in a row', 'Nivå {0} · {1} dagar i rad'], v.rang || 1, v.streak || 0) + (v.inne ? ` · ${T(['playing now', 'spelar nu'])}` : '') });
+        for (const v of l) y += rad(r, y, { ikon: R.ikon('folk'), knapp: T(['Visit', 'Besök']), id: 'besok_' + v.kod, gor: () => H.besok(v), farg: 'gul', titel: kapa(v.namn || '?', r.iw - 40), text: T(['Level {0} · {1} days in a row', 'Nivå {0} · {1} dagar i rad'], v.rang || 1, v.streak || 0) + (v.inne ? ` · ${T(['playing now', 'spelar nu'])}` : '') });
       } else {
         // s7: först jag och kompisarna den här veckan; de tre bästa får en pokal och gem på måndag
         const vt = H.veckoTopp?.();
@@ -552,6 +553,26 @@ const RUTOR = {
         // servern kallar veckans kunder «lager» i topplistan (förut visades p.stjarnor, som inte finns där, och blev 0)
         else tp.topp.slice(0, 20).forEach((p, i) => { y += rad(r, y, { ikon: R.ikon(i < 3 ? 'topp' : 'folk'), titel: `${i + 1}. ${kapa(p.namn || '?', r.iw - 80)}`, text: T(['{0} customers', '{0} kunder'], tal(p.lager ?? p.stjarnor ?? 0)), tf: p.jag ? F.rod2 : F.text }); });
       }
+      return y - y0;
+    });
+  },
+  // r2-s5: en kompis butik som den är ställd, och dagens hjärta (+1 gem till båda)
+  besok(t) {
+    const d = D.data, r = ram(T(['{0}\'s shop', '{0}s butik'], d.namn || '?'), t, { w: Math.min(Y.b - 4, 240) });
+    rullande(r, t, (y) => {
+      const y0 = y;
+      if (d.laddar) { skriv(T(['Loading…', 'Hämtar …']), r.ix, y + 4, { f: F.text2 }); return 24; }
+      if (d.fel || !d.butik?.lay) {
+        y += textblock(d.fel ? T(['No connection right now.', 'Inget nät just nu.']) : T(['{0} has not opened the shop since the update. Come back later!', '{0} har inte öppnat butiken sedan uppdateringen. Kom tillbaka senare!'], d.namn || '?'), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 6;
+        return y - y0;
+      }
+      const b = besokBild(d.butik), s = Math.min(1, r.iw / b.width), bw = Math.round(b.width * s), bh = Math.round(b.height * s);
+      fyll(r.ix + Math.round((r.iw - bw) / 2) - 1, y - 1, bw + 2, bh + 2, F.mork);
+      c.drawImage(b, r.ix + Math.round((r.iw - bw) / 2), y, bw, bh); y += bh + 6;
+      y += textblock(T(['Give a heart once a day. You both get 1 gem.', 'Ge ett hjärta en gång om dagen. Ni får 1 gem var.']), r.ix, y, r.iw, { f: F.text2, lh: 10, mitt: true }) + 4;
+      const text = d.hjarta ? T(['Heart given today', 'Hjärta givet i dag']) : d.kvar === false ? T(['Today\'s heart is given', 'Dagens hjärta är givet']) : T(['Give a heart', 'Ge ett hjärta']);
+      tangent('besok_hjarta', r.ix, y, r.iw, 22, text, () => H.hjarta(d.kod), { farg: d.kvar === false ? 'gradde' : 'rod', av: d.kvar === false || d.skickar, ikon: R.ikon('hjarta') });
+      y += 26;
       return y - y0;
     });
   },

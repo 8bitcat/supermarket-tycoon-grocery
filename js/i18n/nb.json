@@ -500,5 +500,17 @@
  "{0} things": "{0} ting",
  "Empty": "Tom",
  "Replace": "Erstatt",
- "Save": "Lagre"
+ "Save": "Lagre",
+ "Visit": "Besøk",
+ "{0}'s shop": "Butikken til {0}",
+ "{0} has not opened the shop since the update. Come back later!": "{0} har ikke åpnet butikken siden oppdateringen. Kom tilbake senere!",
+ "Give a heart once a day. You both get 1 gem.": "Gi et hjerte én gang om dagen. Dere får 1 edelstein hver.",
+ "Heart given today": "Hjerte gitt i dag",
+ "Today's heart is given": "Dagens hjerte er gitt",
+ "Give a heart": "Gi et hjerte",
+ "{0} and {1} more": "{0} og {1} til",
+ "{0} gave your shop a heart! +{1} gems": "{0} ga butikken din et hjerte! +{1} edelstener",
+ "{0} gave your shop a heart!": "{0} ga butikken din et hjerte!",
+ "You gave {0} a heart! +1 gem for you both.": "Du ga {0} et hjerte! +1 edelstein til dere begge.",
+ "You have given today's heart. Come back tomorrow!": "Du har gitt dagens hjerte. Kom tilbake i morgen!"
 }

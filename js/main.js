@@ -10,7 +10,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
-  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag } from './spar.js';
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag, ytaNr, stegSett } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
@@ -492,6 +492,18 @@ kvittoHandelser({
   minKod: () => vanner.kod(),
   bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); bjudIn(k); } else lapp(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
+  besok: (v) => {
+    st8('besok');
+    visa('besok', { kod: v.kod, namn: v.namn, laddar: true, ersatt: true, sedan: () => visa('vanner') });
+    vanner.besok(v.kod).then((j) => { if (D.namn === 'besok' && D.data.kod === v.kod) Object.assign(D.data, j ? { ...j, laddar: false } : { fel: true, laddar: false }); }).catch(() => {});
+  },
+  hjarta: async (kod) => {
+    const d = D.data; if (d.skickar) return; d.skickar = true;
+    const j = await vanner.hjarta(kod); d.skickar = false;
+    if (j?.ok) { S.gem += 1; spara(true); d.hjarta = true; d.kvar = false; ljud.spela('belon'); st8('hjarta_gav'); lapp(T(['You gave {0} a heart! +1 gem for you both.', 'Du gav {0} ett hjärta! +1 gem till er båda.'], d.namn || '?'), F.rod0, { d: 3.5 }); }
+    else if (j?.fel === 'idag') { d.kvar = false; lapp(T(['You have given today\'s heart. Come back tomorrow!', 'Du har gett dagens hjärta. Kom tillbaka i morgon!']), F.gul0); }
+    else lapp(T(['No connection right now.', 'Inget nät just nu.']), F.rod0);
+  },
   veckoTopp: () => veckoTopp(),
   laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; G.vanData = vanner.cachad(); lapp(T(['Friend added!', 'Kompis tillagd!']), F.gul0); st8('van_tillagd'); } else lapp({ kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), F.rod0); },
   topp: () => G.topp,
@@ -613,8 +625,25 @@ function rapportera(nu = false) {
 // förra veckan. Utan nät, utan kompisar eller med en äldre server (inget «jag») händer ingenting.
 const VECKO_GEM = [15, 10, 5];
 let sistVanner = 0;
+// r2-s5: mitt upplägg till servern när det har ändrats (kompisarna ser butiken som den står), och hjärtan som
+// kompisarna gett butiken (1 gem var, högst 3 om dagen)
+function skickaButik() {
+  const b = { yta: ytaNr(), steg: stegSett(), lay: lay().map((s) => [s.id, s.c, s.r]) }, j = JSON.stringify(b);
+  if (localStorage.getItem('grocery.butikSkickad') === j) return;
+  vanner.butik(b).then((ok) => { if (ok) localStorage.setItem('grocery.butikSkickad', j); }).catch(() => {});
+}
+function hamtaHjartan() {
+  vanner.hjartan().then((j) => {
+    if (!j || !j.fran?.length) return;
+    if (j.gem > 0) { S.gem += j.gem; spara(true); }
+    const vem = j.fran.length > 1 ? T(['{0} and {1} more', '{0} och {1} till'], j.fran[0], j.fran.length - 1) : j.fran[0];
+    lapp(j.gem > 0 ? T(['{0} gave your shop a heart! +{1} gems', '{0} gav din butik ett hjärta! +{1} gem'], vem, j.gem) : T(['{0} gave your shop a heart!', '{0} gav din butik ett hjärta!'], vem), F.rod0, { d: 4 });
+    ljud.spela('belon'); st8('hjarta_fick');
+  }).catch(() => {});
+}
 function hamtaVanner() {
   sistVanner = Date.now();
+  skickaButik(); hamtaHjartan();
   vanner.lista(idag()).then((l) => { if (!l) return; G.vanLista = l.vanner || []; G.vanData = l; kollaVeckoPris(l); }).catch(() => {});
 }
 const veckoData = (l) => (l?.jag && l.veckor?.nu === veckaNu() && Array.isArray(l.vanner) && l.vanner.length ? l : null);
