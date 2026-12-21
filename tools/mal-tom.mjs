@@ -45,8 +45,11 @@ const tryck = async (p, id) => { const z = await p.evaluate((id) => { const z = 
   // spelet har skapat en ny sparfil: lägg in det trasiga uppdraget och ladda om
   await p.evaluate((d) => { const s = window.__S; s.guide = -1; s.mal = { dag: d, butik: 0, lista: [{ typ: 'salj', avd: undefined, n: 15, stam: 1, gem: 1, mynt: 120, har: 0, hamtad: false }, { typ: 'kunder', n: 24, stam: 2, gem: 2, mynt: 120, har: 0, hamtad: false }, { typ: 'fyll', n: 6, stam: 3, gem: 3, mynt: 120, har: 0, hamtad: false }] }; localStorage.setItem('grocery.spar', JSON.stringify(s)); }, idag());
   await p.reload(); await p.waitForFunction(() => !!window.__S && !!window.__yta?.('nav_mal'), null, { timeout: 15000 });
+  await p.waitForTimeout(3000);   // erbjudandet och grannkollen kommer efter 0,5–2,5 s
   await p.evaluate(() => { for (let i = 0; i < 4; i++) window.__stang(); });
-  await tryck(p, 'nav_mal'); await p.waitForTimeout(800);
+  await p.waitForTimeout(500);   // en ruta som stängs tar inte emot tryck medan den rullas in
+  await tryck(p, 'nav_mal');
+  await p.waitForTimeout(800);
   const l = await p.evaluate(() => ({ ruta: window.__D.namn, lista: window.__S.mal.lista.map((u) => u.typ + (u.avd ? ':' + u.avd : '')) }));
   console.log('trasig sparfil', JSON.stringify(l));
   if (l.ruta !== 'mal') fel.push('trasig: Mål öppnades inte');
