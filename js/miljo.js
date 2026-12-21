@@ -90,6 +90,16 @@ function koptGolv(id, x, y, w) {
     if ((x & 15) === 0 || (y & 15) === 0) c = mix(c, 0x8a8070, 0.5);
     return mix(c, 0xb8ac98, w * 0.14);
   }
+  if (id === 'sno') {
+    // p5: isblå och gräddvita plattor (8 × 8) med en snöflinga mitt på varannan
+    const tx = x >> 3, ty = y >> 3, lx = x & 7, ly = y & 7, ljus = (tx + ty) & 1;
+    let c = mul(ljus ? 0xf2f0ea : 0xb8d4e8, 0.97 + hash(tx, ty, 8) * 0.05);
+    const dx = Math.abs(lx - 3), dy = Math.abs(ly - 3);
+    if (!ljus && ((dx === 0 && dy <= 2) || (dy === 0 && dx <= 2) || (dx === dy && dx === 1))) c = dx + dy === 0 ? 0xffffff : 0xf4f8fa;
+    else if (ljus && hash(x, y, 7) > 0.93) c = 0xd8e8f2;
+    if (lx === 7 || ly === 7) c = mix(c, 0x6a8aa4, 0.45); else if (lx === 0 || ly === 0) c = mix(c, 0xffffff, 0.35);
+    return mix(c, 0xb8ac98, w * 0.12);
+  }
   // mosaik: små blå plattor
   const tx = x >> 2, ty = y >> 2, lx = x & 3, ly = y & 3;
   let c = mul((tx + ty) & 1 ? 0x8ec4e4 : 0x6aa8d4, 0.92 + hash(tx, ty, 8) * 0.14);
@@ -114,6 +124,14 @@ function tegel(x, y) {
 }
 function tapet(stil, x, y) {
   if (stil === 'tegel') return tegel(x, y);
+  if (stil === 'frost') {
+    // p5: kvällsblå tapet med små snöflingor i förband och en frostkant upptill
+    const ry = y % 8, cx = (x + (Math.floor(y / 8) % 2 ? 5 : 0)) % 10, ry2 = Math.abs(ry - 4), dx = Math.abs(cx - 4);
+    let c = mul(0x3a5a8a, 0.95 + hash(x >> 1, y >> 1, 62) * 0.06 + (vnoise(x, y, 16, 63) - 0.5) * 0.08);
+    if ((dx === 0 && ry2 <= 1) || (ry2 === 0 && dx <= 1)) c = dx + ry2 === 0 ? 0xf4f8fa : 0xb8d0e4;
+    if (y < 4 + hash(x, 1, 64) * 3) c = mix(c, 0xeaf2f6, 0.55 + (3 - y) * 0.1);
+    return c;
+  }
   if (stil === 'rosa') { const lx = x % 6; return mul(lx < 2 ? 0xe87aa8 : lx === 3 ? 0xfff4f0 : 0xf8c8d8, 0.97 + hash(x >> 1, y >> 1, 62) * 0.05); }
   // gul: smörgul med små ruter
   const ry = (y + 3) % 6, rx = (x + (Math.floor((y + 3) / 6) % 2 ? 4 : 0)) % 8;

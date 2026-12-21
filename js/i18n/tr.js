@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Bu hafta yarı fiyat!",
   "You need {0} more coins.": "{0} jetona daha ihtiyacın var.",
   "Starter Basket: +5,000 coins · {0}": "Başlangıç Sepeti: +5.000 jeton · {0}",
+  "Snowflake tiles": "Kar tanesi karo",
+  "Winter frost": "Kış ayazı",
+  "Winter Pack": "Kış Paketi",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2.000 jeton, 40 mücevher, kar tanesi zemin ve dükkânın için buzlu duvarlar.",
+  "Winter only": "Sadece kışın",
+  "In the {0}": "{0} içinde",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Dükkânın kışa hazır! İstediğin zaman İnşa Et → Dekor bölümünden değiştir.",
 };

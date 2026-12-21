@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Metà prezzo questa settimana!",
   "You need {0} more coins.": "Ti mancano {0} monete.",
   "Starter Basket: +5,000 coins · {0}": "Cesto iniziale: +5.000 monete · {0}",
+  "Snowflake tiles": "Piastrelle fiocco",
+  "Winter frost": "Brina d'inverno",
+  "Winter Pack": "Pacchetto Inverno",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2.000 monete, 40 gemme, pavimento a fiocchi e pareti gelate per il tuo negozio.",
+  "Winter only": "Solo in inverno",
+  "In the {0}": "Nel {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Il tuo negozio è vestito per l'inverno! Cambia quando vuoi in Costruisci → Stile.",
 };

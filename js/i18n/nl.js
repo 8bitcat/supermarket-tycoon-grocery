@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Deze week half geld!",
   "You need {0} more coins.": "Je hebt nog {0} munten nodig.",
   "Starter Basket: +5,000 coins · {0}": "Startmand: +5.000 munten · {0}",
+  "Snowflake tiles": "Sneeuwvloktegels",
+  "Winter frost": "Winterrijp",
+  "Winter Pack": "Winterpakket",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2.000 munten, 40 edelstenen, een sneeuwvlokvloer en berijpte muren voor je winkel.",
+  "Winter only": "Alleen in de winter",
+  "In the {0}": "In het {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Je winkel is klaar voor de winter! Verander het wanneer je wilt bij Bouwen → Decor.",
 };

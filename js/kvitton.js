@@ -7,7 +7,7 @@ import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIK
   GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING, SNATT } from './data.js';
 import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta, snattAktiv, snattLage, snattAttHamta,
-  utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg } from './spar.js';
+  utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg, kopSynliga, vinterNu } from './spar.js';
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
 import { upplagg as upplaggLista } from './rutnat.js';
@@ -206,8 +206,14 @@ function utseLista(r, y) {
   for (const [del, rubrik] of UTSEENDE_DELAR) {
     skriv(T(rubrik), r.ix, y + 2, { f: F.rod2 }); y += 14;
     const nu = utseNu(del);
-    for (const s of [{ id: null, namn: ['Standard', 'Standard'] }, ...UTSEENDE[del]]) {
+    for (const s of [{ id: null, namn: ['Standard', 'Standard'] }, ...UTSEENDE[del].filter((s) => !s.kop || vinterNu() || utseAger(del, s.id))]) {
       const har = utseAger(del, s.id), vald = nu === s.id, k = s.id ? utseKost(s) : null;
+      // p5: en stil som bara finns i ett köp (Vinterpaketet) visar köpets pris och öppnar köpet
+      if (k?.kop && !har) {
+        y += rad(r, y, { ikon: utsePrev(del, s.id, steg, S.butik), titel: T(s.namn), titelBred: true, text: T(['In the {0}', 'I {0}'], T(KOP[k.kop].namn)), id: `utse_${del}_${s.id}`,
+          knapp: H.pris?.(k.kop) || KOP[k.kop].usd, farg: 'bla', gor: () => H.utse(del, s.id) });
+        continue;
+      }
       const text = vald ? T(['In use', 'Används nu']) : !s.id ? T(['The shop\'s own', 'Butikens eget']) : har ? T(['Yours', 'Ditt']) : k.mynt != null ? T(['{0} coins', '{0} mynt'], tal(k.mynt)) : T(['{0} gems', '{0} gem'], k.gem);
       y += rad(r, y, { ikon: utsePrev(del, s.id, steg, S.butik), titel: T(s.namn), titelBred: true, text, id: `utse_${del}_${s.id || 'standard'}`,
         knapp: vald ? '✓' : har ? T(['Use', 'Välj']) : k.mynt != null ? tal(k.mynt) : String(k.gem), kikon: vald || har ? null : R.ikon(k.mynt != null ? 'mynt' : 'gem'),
@@ -411,11 +417,11 @@ const RUTOR = {
     const r = ram(T(['Shop', 'Köp']), t, { farg: 'bla' });
     rullande(r, t, (y) => {
       const y0 = y;
-      for (const k of KOP_ORDNING) {
+      for (const k of kopSynliga()) {
         // hela namnet som titel, märket på en egen lapp; Startkorgen får röd lapp och röd knapp så länge erbjudandet gäller
         const p = KOP[k], har = ager(k), start = k === 'startkorg' && !har && H.startKvar?.() > 0;
         const lapp = start ? T(['One-time · {0} left', 'En gång · {0} kvar'], langTid(H.startKvar() / 1000)) : p.markning && !har ? T(p.markning) : null;
-        y += rad(r, y, { ikon: R.ikon(p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'guldvagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: start ? 'rod' : 'gul', text: T(p.text), id: 'kop_' + k,
+        y += rad(r, y, { ikon: R.ikon(k === 'vinter' ? 'kyl' : p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'guldvagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: start ? 'rod' : 'gul', text: T(p.text), id: 'kop_' + k,
           knapp: har ? '✓' : H.pris?.(k) || p.usd, av: har, farg: start ? 'rod' : 'bla', gor: () => H.kop(k) });
       }
       tangent('aterstall', r.ix, y + 2, r.iw, 18, T(['Restore purchases', 'Återställ köp']), () => H.aterstall(), { farg: 'gradde' }); y += 24;

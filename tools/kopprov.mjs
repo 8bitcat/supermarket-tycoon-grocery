@@ -44,7 +44,7 @@ await pg.addInitScript((s) => {
   };
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { NativePurchases: NP } };
 }, spar());
-await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv`);
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv${process.argv[2] === 'vinter' ? '&vinter=1' : '&vinter=0'}`);
 await pg.waitForFunction(() => !!window.__S && !!window.__yta?.('nav_kop'), null, { timeout: 20000 });
 await pg.evaluate(() => { for (let i = 0; i < 4; i++) window.__stang(); });
 const vanta = (ms) => pg.waitForTimeout(ms);
@@ -113,6 +113,25 @@ if (process.argv[2] === 'lapp') {
   await stang();
   await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await vanta(5000);
   console.log('köp från lappen:', JSON.stringify(skickat.filter((h) => typeof h === 'object' && /^kop/.test(h.n)).map(({ t, ...r }) => r)));
+  console.log(fel.join('\n') || 'inga fel');
+  await br.close(); srv.close(); process.exit(0);
+}
+// node tools/kopprov.mjs vinter: Vinterpaketet (p5) i Köp-rutan och i Bygg → Utseende. Köpet från snögolvet ger 2 000 mynt,
+// 40 gem och sätter på snögolvet och frostväggarna.
+if (process.argv[2] === 'vinter') {
+  await tryck('nav_kop'); await vanta(900); await pg.screenshot({ path: 'shots/p5-kop.png' });
+  if (!(await pg.evaluate(() => !!window.__yta('kop_vinter')))) fel.push('vinter: Vinterpaketet saknas i Köp-rutan');
+  await stang(); await vanta(400);
+  await tryck('nav_bygg'); await vanta(900); await tryck('flik_3'); await vanta(500);
+  for (let i = 0; i < 20 && !(await pg.evaluate(() => !!window.__yta('utse_golv_sno'))); i++) { await pg.evaluate(() => { window.__D.rull += 40; }); await vanta(150); }
+  await pg.screenshot({ path: 'shots/p5-utseende.png' });
+  const fore = await pg.evaluate(() => ({ mynt: window.__S.mynt, gem: window.__S.gem }));
+  await tryck('utse_golv_sno'); await vanta(1200);
+  const efter = await pg.evaluate(() => ({ mynt: window.__S.mynt, gem: window.__S.gem, val: window.__S.utse?.val, ruta: window.__D.namn }));
+  await stang(); await vanta(900); await pg.screenshot({ path: 'shots/p5-tack.png' }); await stang(); await vanta(1200); await pg.screenshot({ path: 'shots/p5-butik.png' });
+  console.log('vinter före', JSON.stringify(fore), 'efter', JSON.stringify(efter));
+  if (efter.gem - fore.gem !== 40 || efter.mynt - fore.mynt !== 2000) fel.push('vinter: fel mynt eller gem');
+  if (efter.val?.golv !== 'sno' || efter.val?.vagg !== 'frost') fel.push('vinter: stilarna sattes inte på');
   console.log(fel.join('\n') || 'inga fel');
   await br.close(); srv.close(); process.exit(0);
 }

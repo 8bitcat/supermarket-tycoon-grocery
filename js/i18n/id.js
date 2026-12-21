@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Setengah harga minggu ini!",
   "You need {0} more coins.": "Kamu butuh {0} koin lagi.",
   "Starter Basket: +5,000 coins · {0}": "Keranjang Pemula: +5.000 koin · {0}",
+  "Snowflake tiles": "Ubin kepingan salju",
+  "Winter frost": "Embun beku",
+  "Winter Pack": "Paket Musim Dingin",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2.000 koin, 40 permata, lantai kepingan salju, dan dinding beku untuk tokomu.",
+  "Winter only": "Hanya musim dingin",
+  "In the {0}": "Dalam {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Tokomu sudah berhias musim dingin! Ganti kapan saja di Bangun → Gaya.",
 };

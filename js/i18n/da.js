@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Halv pris i denne uge!",
   "You need {0} more coins.": "Du mangler {0} mønter.",
   "Starter Basket: +5,000 coins · {0}": "Startkurv: +5.000 mønter · {0}",
+  "Snowflake tiles": "Snefnugfliser",
+  "Winter frost": "Vinterfrost",
+  "Winter Pack": "Vinterpakke",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2.000 mønter, 40 ædelsten, snefnuggulv og frostklare vægge til din butik.",
+  "Winter only": "Kun om vinteren",
+  "In the {0}": "I {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Din butik er klædt på til vinter! Skift når du vil under Byg → Stil.",
 };

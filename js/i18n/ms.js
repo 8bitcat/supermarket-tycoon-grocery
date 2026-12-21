@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Separuh harga minggu ini!",
   "You need {0} more coins.": "Anda perlukan {0} syiling lagi.",
   "Starter Basket: +5,000 coins · {0}": "Bakul Permulaan: +5,000 syiling · {0}",
+  "Snowflake tiles": "Jubin kepingan salji",
+  "Winter frost": "Fros musim sejuk",
+  "Winter Pack": "Pek Musim Sejuk",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2,000 syiling, 40 permata, lantai kepingan salji dan dinding berfros untuk kedai awak.",
+  "Winter only": "Musim sejuk sahaja",
+  "In the {0}": "Dalam {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Kedai awak sudah berhias musim sejuk! Tukar bila-bila masa di Bina → Gaya.",
 };

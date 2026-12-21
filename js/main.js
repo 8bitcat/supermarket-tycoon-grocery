@@ -380,7 +380,9 @@ function kopt(k) {
   for (const id of ['kassa:3', 'avd:kaffe']) if (agerSak(id) && !staller(id)) { const p = hittaPlats(id); if (p) { stallUt(id, p.c, p.r); ordna(); omdirigera(); } }
   if (D.namn === 'erbj' || D.namn === 'kop') stang();
   musikNu();
-  visa('belon', { titel: T(['Thank you!', 'Tack!']), ikon: 'gem', text: T(['{0} is yours. Plumbrook thanks you!', '{0} är din. Plumbrook tackar!'], T(KOP[k].namn)) });
+  // p5: Vinterpaketet sätter på snögolvet och frostväggarna direkt, så tacket säger var man byter tillbaka
+  const text = k === 'vinter' ? T(['Your shop is dressed for winter! Change it any time in Build → Decor.', 'Butiken är klädd för vintern! Byt när du vill i Bygg → Utseende.']) : T(['{0} is yours. Plumbrook thanks you!', '{0} är din. Plumbrook tackar!'], T(KOP[k].namn));
+  visa('belon', { titel: T(['Thank you!', 'Tack!']), ikon: k === 'vinter' ? 'kyl' : 'gem', text });
 }
 
 // ---------- kvittonas knappar ----------
@@ -438,6 +440,7 @@ kvittoHandelser({
     if (r === 'ok') { ljud.spela('hurra'); st8(`utse_${del}_${id}`); lapp(T(['{0} is yours! It shows in every shop.', '{0} är ditt! Det syns i alla butiker.'], T(utseStil(del, id).namn)), F.gul0); }
     else if (r === 'mynt') saknas();
     else if (r === 'gem') visa('kop', { ersatt: true, plats: 'utseende' });
+    else if (r === 'kop') kop(utseStil(del, id).kop, 'utseende');
   },
   // s6: spelaren valde i händelsen. Kostar valet mynt dras de först; sedan kommer följden och en lapp som säger vad den gav.
   handelse: (i) => {

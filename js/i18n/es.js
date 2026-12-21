@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "¡A mitad de precio esta semana!",
   "You need {0} more coins.": "Te faltan {0} monedas.",
   "Starter Basket: +5,000 coins · {0}": "Cesta de inicio: +5.000 monedas · {0}",
+  "Snowflake tiles": "Baldosas de copos",
+  "Winter frost": "Escarcha invernal",
+  "Winter Pack": "Pack Invierno",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2.000 monedas, 40 gemas, suelo de copos y paredes heladas para tu tienda.",
+  "Winter only": "Solo en invierno",
+  "In the {0}": "En el {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "¡Tu tienda está vestida de invierno! Cámbialo cuando quieras en Construir → Estilo.",
 };

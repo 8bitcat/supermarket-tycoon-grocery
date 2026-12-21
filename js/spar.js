@@ -1,7 +1,7 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
+  KOP, KOP_ORDNING, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
   DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT } from './data.js';
 
 const NYCKEL = 'grocery.spar';
@@ -64,6 +64,15 @@ export function hamtaGava() {
 }
 
 // ---------- köpen ----------
+// p5: vintern = 20 december till och med februari. ?vinter=1/0 i adressen tvingar fram eller bort den (test).
+export function vinterNu() {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vinter') : null;
+  if (q != null) return q === '1';
+  const d = new Date(), m = d.getMonth();
+  return m <= 1 || (m === 11 && d.getDate() >= 20);
+}
+// köpen som visas i Köp-rutan just nu
+export const kopSynliga = () => KOP_ORDNING.filter((k) => !KOP[k].sasong || vinterNu() || !!S.kop.own[k]);
 export const ager = (k) => !KOP[k]?.forbruk && (!!S.kop.own[k] || (['dubbla', 'extrakassa'].includes(k) && !!S.kop.own.chef));
 export const intaktF = () => (ager('dubbla') ? 2 : 1);
 export function geMynt(n) { n = Math.round(n); S.mynt += n; if (n > 0) { B().intjant += n; B().dag.salt += n; S.saltTot += n; } spara(); }
@@ -73,6 +82,8 @@ export function geProdukt(k) {
   if (!p.forbruk) S.kop.own[k] = true;
   if (p.gem) S.gem += p.gem;
   if (k === 'startkorg') { S.mynt += Math.round(5000 * butikF()); S.gem += 30; }
+  // p5: Vinterpaketet ger mynten och båda vinterstilarna, och sätter dem på direkt så att köpet syns i butiken
+  if (k === 'vinter') { S.mynt += Math.round(2000 * butikF()); for (const nyckel of ['golv:sno', 'vagg:frost']) { const [del, id] = nyckel.split(':'); if (!utse().ager.includes(nyckel)) utse().ager.push(nyckel); utse().val[del] = id; } }
   if (k === 'chef') { S.gem += 300; for (const b of S.b) if (!b.avd.kaffe) b.avd.kaffe = { lager: 0, alder: 0 }; }
   spara(true);
 }
@@ -150,13 +161,14 @@ const utse = () => { if (!S.utse || typeof S.utse !== 'object') S.utse = { val: 
 export const utseStil = (del, id) => UTSEENDE[del]?.find((s) => s.id === id) || null;
 export const utseNu = (del) => { const id = utse().val[del]; return id && utseAger(del, id) ? id : null; };
 export const utseAger = (del, id) => !id || utse().ager.includes(`${del}:${id}`);
-export const utseKost = (s) => (s.mynt ? { mynt: Math.round(s.mynt * butikF()) } : { gem: s.gem });
-// → 'ok', 'mynt' (för lite mynt) eller 'gem' (för lite gem)
+export const utseKost = (s) => (s.kop ? { kop: s.kop } : s.mynt ? { mynt: Math.round(s.mynt * butikF()) } : { gem: s.gem });
+// → 'ok', 'mynt' (för lite mynt), 'gem' (för lite gem) eller 'kop' (finns bara i ett köp)
 export function utseKop(del, id) {
   const s = utseStil(del, id);
   if (!s) return 'fel';
   if (!utseAger(del, id)) {
     const k = utseKost(s);
+    if (k.kop) return 'kop';
     if (k.mynt != null) { if (S.mynt < k.mynt) return 'mynt'; S.mynt -= k.mynt; } else { if (S.gem < k.gem) return 'gem'; S.gem -= k.gem; }
     utse().ager.push(`${del}:${id}`);
   }

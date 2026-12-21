@@ -181,18 +181,20 @@ export const gemForTid = (sek) => Math.max(1, Math.ceil(sek / 240));   // hoppa 
 
 // ---------- s4: butikens utseende (Bygg → Utseende) ----------
 // Golv, väggar, kassor och kampanjskylten i andra stilar, köpta för mynt (× butikens f) eller gem. Det köpta gäller i
-// alla butiker. Standard (null) är butikens eget utseende och kostar inget.
+// alla butiker. Standard (null) är butikens eget utseende och kostar inget. kop = finns bara i det köpet (p5 Vinterpaketet).
 export const UTSEENDE = {
   golv: [
     { id: 'schack', namn: ['Checkerboard', 'Schackrutor'], mynt: 1500 },
     { id: 'fiskben', namn: ['Herringbone', 'Fiskbensparkett'], mynt: 6000 },
     { id: 'terrazzo', namn: ['Terrazzo', 'Terrazzo'], gem: 12 },
     { id: 'mosaik', namn: ['Blue mosaic', 'Blå mosaik'], gem: 20 },
+    { id: 'sno', namn: ['Snowflake tiles', 'Snöflingeplattor'], kop: 'vinter' },
   ],
   vagg: [
     { id: 'rosa', namn: ['Pink stripes', 'Rosa ränder'], mynt: 1000 },
     { id: 'gul', namn: ['Butter yellow', 'Smörgul tapet'], mynt: 4000 },
     { id: 'tegel', namn: ['Red brick', 'Rött tegel'], gem: 10 },
+    { id: 'frost', namn: ['Winter frost', 'Vinterfrost'], kop: 'vinter' },
   ],
   kassa: [
     { id: 'retro', namn: ['Retro red', 'Retroröd'], mynt: 3000 },
@@ -247,6 +249,8 @@ export const KOP = {
   extrakassa:{ namn: ['Self-Checkout', 'Självscanning'], text: ['A self-checkout till that scans on its own, in every shop, forever.', 'En självscanningskassa som scannar själv, i alla butiker, för alltid.'], usd: '$4.99' },
   dubbla:    { namn: ['Double Takings', 'Dubbla intäkter'], text: ['Every sale pays double, forever, even while you are away.', 'All försäljning ger dubbelt, för alltid, även när du är borta.'], usd: '$7.99' },
   chef:      { namn: ['Store Manager Pack', 'Butikschefspaketet'], text: ['Double Takings, Self-Checkout, 300 gems and the Coffee Bar right away.', 'Dubbla intäkter, självscanning, 300 gem och kaffebaren direkt.'], usd: '$11.99', markning: ['Best value', 'Bäst värde'] },
+  vinter:    { namn: ['Winter Pack', 'Vinterpaketet'], text: ['2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.', '2 000 mynt, 40 gem, snöflingegolv och frostiga väggar till butiken.'], usd: '$1.99', gem: 40, sasong: true, markning: ['Winter only', 'Bara i vinter'] },
   gemkista:  { namn: ['Chest of Gems', 'Gemkista'], text: ['1,000 gems', '1 000 gem'], usd: '$19.99', forbruk: true, gem: 1000 },
 };
-export const KOP_ORDNING = ['chef', 'startkorg', 'dubbla', 'extrakassa', 'gemficka', 'gemsack', 'gemkista'];
+// p5: Vinterpaketet visas bara under vintern (20 dec–28/29 feb, se vinterNu i spar.js) eller när man redan äger det
+export const KOP_ORDNING = ['vinter', 'chef', 'startkorg', 'dubbla', 'extrakassa', 'gemficka', 'gemsack', 'gemkista'];

@@ -525,4 +525,11 @@ export default {
   "Half price this week!": "Puoleen hintaan tällä viikolla!",
   "You need {0} more coins.": "Tarvitset vielä {0} kolikkoa.",
   "Starter Basket: +5,000 coins · {0}": "Aloituskori: +5 000 kolikkoa · {0}",
+  "Snowflake tiles": "Lumihiutalelaatat",
+  "Winter frost": "Talvihuurre",
+  "Winter Pack": "Talvipaketti",
+  "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.": "2 000 kolikkoa, 40 jalokiveä, lumihiutalelattia ja huurteiset seinät kauppaasi.",
+  "Winter only": "Vain talvella",
+  "In the {0}": "Mukana: {0}",
+  "Your shop is dressed for winter! Change it any time in Build → Decor.": "Kauppasi on puettu talveen! Vaihda milloin vain kohdasta Rakenna → Tyyli.",
 };
