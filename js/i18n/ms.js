@@ -523,4 +523,6 @@ export default {
   "Caught this week: {0}/{1}": "Ditangkap minggu ini: {0}/{1}",
   "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Ketik pelanggan yang menyelinap keluar, atau biar penggera menghalang mereka. Penggera Kedai separuh harga minggu ini.",
   "Half price this week!": "Separuh harga minggu ini!",
+  "You need {0} more coins.": "Anda perlukan {0} syiling lagi.",
+  "Starter Basket: +5,000 coins · {0}": "Bakul Permulaan: +5,000 syiling · {0}",
 };

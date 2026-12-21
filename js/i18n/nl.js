@@ -523,4 +523,6 @@ export default {
   "Caught this week: {0}/{1}": "Gevangen deze week: {0}/{1}",
   "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Tik op klanten die wegglippen, of laat het alarm ze tegenhouden. Het winkelalarm is deze week half geld.",
   "Half price this week!": "Deze week half geld!",
+  "You need {0} more coins.": "Je hebt nog {0} munten nodig.",
+  "Starter Basket: +5,000 coins · {0}": "Startmand: +5.000 munten · {0}",
 };

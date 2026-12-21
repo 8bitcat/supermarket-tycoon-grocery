@@ -369,6 +369,22 @@ if (ska('snatt')) {
   if (gem1 - gem0 !== 10) fel.push('snatt: kortet gav inte 10 gem');
   await p.close();
 }
+// r2-p2: räcker inte mynten till nästa storlek visar Bygg ut-rutan Startkorgen så länge erbjudandet gäller
+if (ska('startkorg')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }];
+  for (const [mynt, ska_synas] of [[100, true], [90000, false]]) {
+    const s = spar({ avd: ['frukt', 'brod'], yta: 0, niva: 4, lay, station: false, mynt });
+    s.erbj = { ...(s.erbj || {}), start: Date.now(), startSedd: true, startDag: idag() };
+    const p = await sida('startkorg', s);
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); }); await vanta(p, 600);
+    await tryck(p, 'utbygg'); await vanta(p, 900);
+    const syns = await p.evaluate(() => !!window.__yta('utbygg_startkorg'));
+    if (ska_synas) await bild(p, '21-utbygg-startkorg');
+    console.log('startkorg mynt', mynt, 'syns', syns);
+    if (syns !== ska_synas) fel.push('startkorg: raden ' + (ska_synas ? 'saknas' : 'syns fast mynten räcker'));
+    await p.close();
+  }
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

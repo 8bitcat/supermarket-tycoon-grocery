@@ -523,4 +523,6 @@ export default {
   "Caught this week: {0}/{1}": "Fanget i denne uge: {0}/{1}",
   "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Tryk på kunder, der sniger sig ud, eller lad alarmen stoppe dem. Butiksalarmen koster det halve i denne uge.",
   "Half price this week!": "Halv pris i denne uge!",
+  "You need {0} more coins.": "Du mangler {0} mønter.",
+  "Starter Basket: +5,000 coins · {0}": "Startkurv: +5.000 mønter · {0}",
 };

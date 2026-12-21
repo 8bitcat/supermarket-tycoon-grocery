@@ -364,6 +364,15 @@ const RUTOR = {
       const kan = b.niva >= n.niva;
       y += rad(r, y, { ikon: R.ikon('utbygg'), titel: T(['Expand to {0} × {1}', 'Bygg ut till {0} × {1}'], n.k, n.r), titelBred: true, text: kan ? T(['More room for shelves and tills. Everything stays where it is.', 'Mer plats för hyllor och kassor. Allt står kvar där det står.']) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], n.niva),
         id: 'utbygg_kop', knapp: kan ? tal(ytaKost()) : T(['Lv {0}', 'Nv {0}'], n.niva), kikon: kan ? R.ikon('mynt') : null, av: !kan, ocksaAv: true, gor: () => H.byggUt() });
+      // r2-p2: räcker inte mynten visar rutan Startkorgen (5 000 mynt) så länge erbjudandet gäller
+      if (kan && S.mynt < ytaKost() && (H.startKvar?.() || 0) > 0 && !ager('startkorg')) {
+        y += textblock(T(['You need {0} more coins.', 'Du behöver {0} mynt till.'], tal(ytaKost() - S.mynt)), r.ix, y, r.iw, { f: F.rod2, lh: 10 }) + 3;
+        const s = T(['Starter Basket: +5,000 coins · {0}', 'Startkorgen: +5 000 mynt · {0}'], H.pris?.('startkorg') || KOP.startkorg.usd), rader = radbryt(s, r.iw - 10), h = rader.length > 1 ? 28 : 18;
+        tangent('utbygg_startkorg', r.ix, y, r.iw, h, '', () => H.kop('startkorg', 'utbygg'), { farg: 'bla' });
+        const nere = finger.ner && finger.yta?.id === 'utbygg_startkorg' ? 2 : 0, ty = y + nere + Math.round((h - 3 - (rader.length * 10 - 3)) / 2) - 1;
+        rader.forEach((rr, i) => skriv(rr, r.ix + r.iw / 2, ty + i * 10, { mitt: true, f: F.blek }));
+        y += h + 4;
+      }
       return y - y0;
     });
   },

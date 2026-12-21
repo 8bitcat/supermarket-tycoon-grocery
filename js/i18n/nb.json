@@ -521,5 +521,7 @@
  "The shoplifter card is full! +{0} gems": "Butikktyvkortet er fullt! +{0} edelstener",
  "Caught this week: {0}/{1}": "Tatt denne uka: {0}/{1}",
  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Trykk på kunder som sniker seg ut, eller la alarmen stoppe dem. Butikkalarmen koster halvparten denne uka.",
- "Half price this week!": "Halv pris denne uka!"
+ "Half price this week!": "Halv pris denne uka!",
+ "You need {0} more coins.": "Du mangler {0} mynter.",
+ "Starter Basket: +5,000 coins · {0}": "Startkurv: +5 000 mynter · {0}"
 }

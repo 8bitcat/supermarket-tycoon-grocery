@@ -523,4 +523,6 @@ export default {
   "Caught this week: {0}/{1}": "Napattu tällä viikolla: {0}/{1}",
   "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Napauta ulos livahtavia asiakkaita tai anna hälyttimen pysäyttää heidät. Kaupan hälytin on tällä viikolla puoleen hintaan.",
   "Half price this week!": "Puoleen hintaan tällä viikolla!",
+  "You need {0} more coins.": "Tarvitset vielä {0} kolikkoa.",
+  "Starter Basket: +5,000 coins · {0}": "Aloituskori: +5 000 kolikkoa · {0}",
 };

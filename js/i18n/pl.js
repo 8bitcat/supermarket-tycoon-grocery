@@ -523,4 +523,6 @@ export default {
   "Caught this week: {0}/{1}": "Złapani w tym tygodniu: {0}/{1}",
   "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Dotknij klientów, którzy się wymykają, albo pozwól, by zatrzymał ich alarm. Bramka alarmowa w tym tygodniu za pół ceny.",
   "Half price this week!": "W tym tygodniu za pół ceny!",
+  "You need {0} more coins.": "Brakuje ci monet: {0}.",
+  "Starter Basket: +5,000 coins · {0}": "Koszyk startowy: +5000 monet · {0}",
 };

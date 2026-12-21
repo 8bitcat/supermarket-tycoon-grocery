@@ -523,4 +523,6 @@ export default {
   "Caught this week: {0}/{1}": "Bu hafta yakalanan: {0}/{1}",
   "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Sıvışan müşterilere dokun ya da alarm onları durdursun. Dükkan alarmı bu hafta yarı fiyat.",
   "Half price this week!": "Bu hafta yarı fiyat!",
+  "You need {0} more coins.": "{0} jetona daha ihtiyacın var.",
+  "Starter Basket: +5,000 coins · {0}": "Başlangıç Sepeti: +5.000 jeton · {0}",
 };
