@@ -1,4 +1,4 @@
-# Supermarket Tycoon: Grocery – överlämning (stängd 2026-12-20, inget arbete pågår)
+# Supermarket Tycoon: Grocery – överlämning (uppdaterad 2026-12-21 kväll)
 
 ## Läget nu
 - **1.0 bygge 3 är INSKICKAD till App Review.** Inskick `c5d67112`, AFTER_APPROVAL, alla 7 köp med i samma inskick.
@@ -19,6 +19,14 @@
 - Prov: `node tools/steg.mjs` (alla steg, korg och vagn, jul, butik 2) och `node tools/lyft.mjs [språk]` (lyftet 0→3, gammal sparfil, stationen). Bilder i `shots/pixelcity-*.png`, jämförelsen med förlagan i `shots/pixelcity-jamfor-forlaga.png`.
 - Går ut med nästa självuppdatering, i samma ordning som stegen nedan. App Store-bilderna (`tools/storebilder.mjs`) visar den gamla grafiken och bör tas om före nästa appversion.
 - `tools/onskan.mjs` och `tools/rusning.mjs` ger samma utfall som före omritningen (1 av 6 önskningar, timeout rad 46). De är inte rättade.
+
+## Byggläget 21 dec (byggt, provat och committat på main, INTE släppt)
+- Spelaren bygger butiken själv: tom butik på 7 × 4 rutor, ställer ut disk, hyllor, kassor och korgstation i ett rutnät
+  (`js/rutnat.js`) och bygger ut i fem storlekar. Kunderna visar känslor och kan smita. Detaljer: BESLUT.md «21 dec – spelaren bygger butiken själv».
+- Prov: `node tools/bygg.mjs [bredd höjd] [språk]` (`VAL=guide,kanslor,utbygg,gammal` väljer delar). Senast grönt i sv, de och fi.
+- Går ut med nästa självuppdatering, tillsammans med den nya grafiken. Ta om App Store-bilderna före nästa appversion.
+- Kvar att putsa (grafik, inte funktion): fler och tydligare varor på hyllorna, skyltar och prislappar som i förlagan,
+  mindre mörka fläckar på golvet i den slitna butiken och tomma ytan ovanför den lilla butiken.
 
 ## Väntar på
 **Apples granskning av 1.0.** Tornet väcker sessionen när läget ändras.
