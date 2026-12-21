@@ -12,6 +12,14 @@
     version.json är orörd, så appen under granskning påverkas inte.
   - Kvar: p5. Det blir ett vinterpaket i stället för julpaket, se BESLUT.md 20 dec.
 
+## Ny grafik 21 dec (byggd och pushad på main, INTE släppt)
+- Hela butiken är omritad i Pixelcity-stormarknadens stil (`js/pix.js`, `js/miljo.js`, `js/ritverk.js`, `js/folk.js`, `js/scen.js`).
+- Butiken börjar som en sliten hörnbutik och lyfts i tre steg vid 3, 5 och 8 avdelningar (`stegFor` i `js/spar.js`, lyftet i `kollaSteg` i `js/main.js`).
+- Kunderna bär kundkorg. Uppgraderingen Kundvagnar ger vagnar. Stationen vid entrén öppnar uppgraderingen.
+- Prov: `node tools/steg.mjs` (alla steg, korg och vagn, jul, butik 2) och `node tools/lyft.mjs [språk]` (lyftet 0→3, gammal sparfil, stationen). Bilder i `shots/pixelcity-*.png`, jämförelsen med förlagan i `shots/pixelcity-jamfor-forlaga.png`.
+- Går ut med nästa självuppdatering, i samma ordning som stegen nedan. App Store-bilderna (`tools/storebilder.mjs`) visar den gamla grafiken och bör tas om före nästa appversion.
+- `tools/onskan.mjs` och `tools/rusning.mjs` ger samma utfall som före omritningen (1 av 6 önskningar, timeout rad 46). De är inte rättade.
+
 ## Väntar på
 **Apples granskning av 1.0.** Tornet väcker sessionen när läget ändras.
 
@@ -52,7 +60,7 @@
 - **Provskript per del:** tools/{spela,utan-nat,ko,kvall,borta,anim,stand,onskan,rusning,jul,vagg,utseende,packa,handelse,veckotopp,kopprov}.mjs.
 
 ## Var saker ligger
-- **Spelet:** `index.html` + `js/`, ES-moduler ritade i kod med `js/kit.js` i Drömgården-stilen.
+- **Spelet:** `index.html` + `js/`, ES-moduler ritade i kod med `js/pix.js` i Pixelcity-stilen (förlagan: `D:\GamesProjects\snabbfilen\js\scenes\shop-mat.js`).
   - `main.js`: limmet. `butik.js`: simuleringen (kunder, köer, personal). `scen.js` + `plan.js`: butiksbilden. `fest.js`: animationerna.
   - `kvitton.js`: alla rutor (kvittopapper). `guide.js`: guiden. `yta.js`: skärm, tangenter och tryckytor.
   - `spar.js`: sparfilen (`grocery.spar`). `data.js`: siffrorna. `ritverk.js` + `folk.js`: grafiken. `ljud.js`: syntljud.

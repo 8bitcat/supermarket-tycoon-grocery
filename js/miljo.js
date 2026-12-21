@@ -54,7 +54,7 @@ function linoleum(x, y, w, steg) {
     if (lx === 0 || ly === 0) c = mix(c, 0x4a4236, 0.5);
     if (vnoise(x, y, 11, 73) > 0.76) c = mul(c, 0.84);                        // fläckar
     const v = vnoise(x, y, 17, 72) + w * 0.22;                                // slitet ända ner till underlaget
-    if (v > 0.74) c = mix(0x6a5a48, 0x54463a, hash(x, y, 3)); else if (v > 0.71) c = mul(c, 0.66);
+    if (v > 0.8) c = mix(0x6a5a48, 0x54463a, hash(x, y, 3)); else if (v > 0.77) c = mul(c, 0.66);
     if (Math.abs(vnoise(x, y, 31, 75) - 0.5) < 0.007) c = 0x3a3228;           // sprickor
     return c;
   }

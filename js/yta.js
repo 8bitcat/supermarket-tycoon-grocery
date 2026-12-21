@@ -7,7 +7,7 @@ import { Pix } from './pix.js';
 
 // Konceptets palett (#3a2422 mörk, #8a5a3c brun, #fbeed6 grädde, #e2563a röd, #6fae4a grön) utbyggd till ramper.
 export const F = {
-  kant: '#2a1c1e', mork: '#3a2422', mork2: '#4e3128', brun: '#8a5a3c', brun2: '#6e4530', brun0: '#b07a52',
+  kant: '#221a26', mork: '#2e2432', mork2: '#463848', brun: '#8a5a3c', brun2: '#6e4530', brun0: '#b07a52',
   papp: '#fbeed6', papp1: '#f1dfc0', papp2: '#e0c89e', papp3: '#c4a676', blek: '#fff8ec',
   rod0: '#ff9a84', rod: '#e2563a', rod2: '#b83a2c', rod3: '#82262a',
   gron0: '#b6e08a', gron: '#6fae4a', gron2: '#4c8a36', gron3: '#2f5e2a',

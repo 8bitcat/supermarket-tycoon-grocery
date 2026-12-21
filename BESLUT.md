@@ -89,3 +89,15 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 ## 20 dec – p5 blir ett vinterpaket
 - Julen är om fyra dagar, så en ny appversion med ett nytt köp hinner inte godkännas. Julpaketet byts därför mot ett **vinterpaket** (snö-utseende för butiken, 2 000 mynt, 40 gem), som säljs från januari till februari och kan komma tillbaka varje vinter.
 - Det läggs i nästa appversion som inAppPurchaseVersion, med det rekommenderade priset från spelets butik. Inga befintliga priser ändras.
+
+## 21 dec – butiken ritas om i Pixelcity-stilen, börjar ful och blir fin, kundkorgar och kundvagnar
+- **Stilen:** hela butiksbilden (golv, väggar, fasad, hyllor, kylar, frysar, kassor, figurer, lådor, ikoner) är omritad i samma stil som Pixelcitys stormarknad (Snabbfilen, `shop-mat.js`): ramper med fem toner, ljus uppifrån vänster, brus och raster, mörklila kontur (`#221a26`). Nya verktyg i `js/pix.js`, miljön i `js/miljo.js`. Drömgården-verktyget `js/kit.js` används inte längre i spelet och ligger kvar som `tools/gen/kit-ikon.js` för appikonen.
+- **Figurerna är omritade, inte portade.** Förlagans figurmodul är ca 600 kB och sitter ihop med Pixelcitys språkfiler. Figurerna ritas i samma stil i spelets ruta på 16 × 25, så att luvor, bubblor och köplatser stämmer.
+- **Förlagans föremål är större** (en gondol är 132 × 60 där, hyllplatsen här är 51 × 30). Stilen är därför portad i miniatyr, inte bild för bild.
+- **Fyra steg, utlösta av antalet avdelningar i butiken:** 0 Hildas slitna hörnbutik (start) → 1 «Nymålat!» vid 3 avdelningar (mejeriet) → 2 «En riktig butik!» vid 5 (charkdisken) → 3 «Stormarknad!» vid 8 (kaffebaren). Butik 2–4 börjar på steg 1. Avdelningar valdes före nivå, eftersom spelaren då ser butiken bli finare just när hon bygger.
+- **Varje steg firas:** den nya butiken rullas fram uppifrån och ner på 1,7 s med en glittrande rand, stor text och konfetti. Det väntar tills avdelningens egen avtäckning och belöningsruta är klara.
+- **Gamla sparfiler:** saknas fältet `steg` hamnar butiken direkt på steget som motsvarar antalet avdelningar, utan animation.
+- **Kundkorgar och kundvagnar:** alla kunder bär en röd korg där varornas färger syns. Uppgraderingen Kundvagnar (fanns redan som siffra, 800 mynt för första nivån) gör nu att kunderna kör vagn. Balansen är orörd (en vara till per nivå), bara texten är ny: «Kunderna kör kundvagn och köper en vara till», på alla 15 språk. Guldkundvagnen från Startkorgen syns som guldfärgade vagnar.
+- **Stationen vid entrén:** en hög korgar, och med uppgraderingen en rad vagnar. Ett tryck på den öppnar Bygg → Butiken, där Kundvagnar köps.
+- **Menyerna:** formen är kvar. De mörkaste färgerna (kant och bakgrund) är tonade från brunt till samma mörklila som konturerna i butiken.
+- **Inget släppt.** version.json är orörd.
