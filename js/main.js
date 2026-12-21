@@ -12,7 +12,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
   staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
-import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar } from './scen.js';
+import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
 import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal } from './rutnat.js';
 import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K } from './data.js';
@@ -267,7 +267,9 @@ function byggBekrafta() {
   stallUt(id, g.c, g.r); ordna(); omdirigera();
   G.bygg = null;
   ljud.spela('bygg'); st8(ny ? 'stallt_' + t : 'flyttat_' + t);
-  G.damm = { t0: performance.now() / 1000, x: L.saker.find((o) => o.id === id)?.x ?? 0, y: L.saker.find((o) => o.id === id)?.bot ?? 0 };
+  // r2-a4: saken faller ner en ruta och studsar; dammet kommer när den landar
+  const nuS = performance.now() / 1000; startFall(id, nuS);
+  G.damm = { t0: nuS + FALL_SEK, x: L.saker.find((o) => o.id === id)?.x ?? 0, y: L.saker.find((o) => o.id === id)?.bot ?? 0 };
   if (ny && g.kost) flyttext(G.damm.x + 16, G.damm.y - 26, '-' + tal(g.kost), F.gul0);
   if (t === 'avd' && ny && avdOppen(a)) klarAvd(a);
   else if (t === 'avd' && ny) lapp(T(['The builders start on the {0}. Ready in {1}.', 'Byggarna börjar på {0}. Klar om {1}.'], T(AVD[a].namn).toLowerCase(), langTid(byggKvar())), F.gul0);
@@ -768,7 +770,7 @@ function ritaToast(nu) {
 // s9: ett dammoln när något ställs ut
 function ritaDamm(t) {
   const d = G.damm; if (!d) return;
-  const a = t - d.t0; if (a > 0.5) { G.damm = null; return; }
+  const a = t - d.t0; if (a < 0) return; if (a > 0.5) { G.damm = null; return; }
   for (let i = 0; i < 10; i++) { const sida = i % 2 ? 1 : -1, v = 0.4 + ((i * 37) % 11) / 14, st = a < 0.2 ? 3 : a < 0.35 ? 2 : 1; fyll(d.x + 16 + sida * (6 + 22 * v * Math.sqrt(a / 0.5)) - 1, d.y - 3 - ((i * 53) % 7) - 8 * a * v, st, st, i % 3 ? '#e4dfd2' : '#c4c8d0'); }
 }
 function ritaAllt(t, nu) {

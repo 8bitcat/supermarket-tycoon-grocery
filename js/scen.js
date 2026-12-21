@@ -74,7 +74,8 @@ export function ritaButik(t, H) {
   ritaUtbyggGolv(t);
   const lista = [];
   // det som står ute (s9)
-  for (const o of L.saker) {
+  for (const o0 of L.saker) {
+    const fdy = fallDy(o0.id, t), o = fdy ? { ...o0, y: o0.y + fdy, bot: o0.bot + fdy } : o0;
     const typ = o.id.split(':')[0], arg = o.id.split(':')[1];
     if (typ === 'avd') {
       const d = arg, p = o;
@@ -91,8 +92,9 @@ export function ritaButik(t, H) {
   }
   // kassorna
   const vem = kassorna();
-  L.kassor.forEach((k, i) => {
-    if (!k || vem[i] === false) return;
+  L.kassor.forEach((k0, i) => {
+    if (!k0 || vem[i] === false) return;
+    const fdy = fallDy('kassa:' + i, t), k = fdy ? { ...k0, y: k0.y + fdy, ry: k0.ry + fdy } : k0;
     const sjalv = vem[i] === 'själv', oppen = i === 0 || !!vem[i];
     lista.push({ y: k.ry - 20, f: () => ritaBana(k) });
     lista.push({ y: k.y + k.h - 2, f: () => ritaKassa(i, k, oppen, sjalv, vem[i], t, H) });
@@ -147,7 +149,6 @@ function namnSkylt(y) {
   else for (const lx of [x + 4, x + w - 7]) { fyll(lx, sy - 3, 3, 3, '#221a26'); fyll(lx + 1, sy - 2, 1, 1, '#f8d838'); }  // lamporna
   skriv(kapa(s, w - 8), L.w / 2, sy + 4, { mitt: true, f: tra ? F.text : F.blek });
 }
-// s9: den streckade rutan på fasaden visar nästa utbyggnad och skylten öppnar den
 // ---------- r2-a1: utbyggnaden ----------
 // Butiken har redan sina nya mått när animationen börjar. Väggarna glider ut på 1 s från de gamla måtten med en
 // byggställning utanpå och damm vid foten; fasaden utanför ritas över det som inte är butik än. Sedan läggs det nya
@@ -223,6 +224,21 @@ export function ritaUtbyggAnim(t) {
     fyll(Math.round(j < 10 ? fx : x0 + (x1 - x0) * v), Math.round(j < 10 ? bot - 2 - fas * 10 : wy - 2 - fas * 6), st, st, j % 3 ? '#e4dfd2' : '#c4c8d0');
   }
 }
+// ---------- r2-a4: det som ställs ut faller ner en ruta, studsar och dammar (main.js startar dammet vid landningen) ----------
+export const FALL_SEK = 0.2;
+const STUDS_SEK = 0.16;
+let fall = null;
+export function startFall(id, t0) { fall = { id, t0 }; }
+function fallDy(id, t) {
+  if (!fall || fall.id !== id) return 0;
+  const a = t - fall.t0;
+  if (a < 0) return -RUTA;
+  if (a < FALL_SEK) return -Math.round(RUTA * (1 - (a / FALL_SEK) ** 2));
+  if (a < FALL_SEK + STUDS_SEK) return -Math.round(3 * Math.sin(Math.PI * (a - FALL_SEK) / STUDS_SEK));
+  fall = null;
+  return 0;
+}
+// s9: den streckade rutan på fasaden visar nästa utbyggnad och skylten öppnar den
 function ritaUtbyggnad(t, H) {
   const n = nastaYta();
   if (!n) { namnSkylt(L.wy - 6); return; }
