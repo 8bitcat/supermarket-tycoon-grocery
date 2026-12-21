@@ -35,6 +35,8 @@ async function tryckRuta(p, c, r) {
   await p.mouse.click(z.x, z.y); await vanta(p, 300);
 }
 const bild = (p, namn) => p.screenshot({ path: `shots/bygg-${namn}.png` });
+// närbild runt en punkt i spelets bildpunkter
+const narbild = async (p, namn, gx, gy, r = 30) => { const c = await p.evaluate(([gx, gy, r]) => { const el = document.getElementById('spel').getBoundingClientRect(), s = el.width / window.__Y.b; return { x: el.left + (gx - r) * s, y: el.top + (gy - r) * s, width: 2 * r * s, height: 2 * r * s }; }, [gx, gy, r]); await p.screenshot({ path: `shots/bygg-${namn}.png`, clip: c }); };
 const guide = (p) => p.evaluate(() => window.__guide());
 const idag = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -144,13 +146,18 @@ if (ska('kanslor')) {
     if (i % 8 === 0) await p.evaluate(() => { for (const k of window.__SIM.kunder) if (k.fas === 'in' || k.fas === 'handla') k.tjuv = true; if (!window.__SIM.kunder.some((k) => k.fas === 'in' || k.fas === 'handla')) window.__nyKund?.(); });
     await vanta(p, 250);
     const s = await p.evaluate(() => window.__SIM.kunder.some((k) => k.fas === 'smyger'));
-    if (s) { await vanta(p, 500); await bild(p, '10-smitare'); sag = true; break; }
+    if (s) { await vanta(p, 500); await bild(p, '10-smitare'); const k = await p.evaluate(() => { const k = window.__SIM.kunder.find((k) => k.fas === 'smyger'); return k && { x: k.x, y: k.y }; }); if (k) await narbild(p, '10n-smitare-nara', k.x, k.y - 12); sag = true; break; }
   }
   if (!sag) fel.push('kanslor: ingen kund smög');
   else {
     const id = await p.evaluate(() => window.__SIM.kunder.find((k) => k.fas === 'smyger')?.id);
+    // r2-a2: tryckytan är inte bredare än figuren (hyllan bakom ska gå att trycka på)
+    const z = await p.evaluate((id) => window.__yta('smit_' + id), id); if (z && z.w > 20) fel.push('smit: tryckytan är ' + z.w + ' bred');
+    const kp = await p.evaluate((id) => { const k = window.__SIM.kunder.find((k) => k.id === id); return { x: k.x, y: k.y }; }, id);
     const ok = await tryck(p, 'smit_' + id, true);
-    await vanta(p, 400);
+    await vanta(p, 250); await bild(p, '10b-fangad');
+    { const k = await p.evaluate((id) => { const k = window.__SIM.kunder.find((k) => k.id === id); return k && { x: k.x, y: k.y }; }, id); if (k) await narbild(p, '10m-fangad-nara', k.x, k.y - 12); }
+    await vanta(p, 150);
     console.log('fångad', ok, await p.evaluate(() => window.__SIM.kunder.filter((k) => k.fas === 'smyger').length));
   }
   await p.close();

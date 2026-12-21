@@ -496,17 +496,34 @@ const KASSA_YTA = 30, LAS_K = 22;
 function ritaKund(k, t, H) {
   const st = k.fas === 'plocka' || (k.fas === 'ko' && !k.vag.length) ? 0 : Math.floor(k.t) % 4;
   markskugga(k.x, k.y, 4);
-  // s9: den som smyger går hukad (en bildpunkt lägre) och vickar
-  const smyg = k.fas === 'smyger' ? 1 + (Math.floor(k.t * 0.5) % 2) : 0;
-  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 8 + (smyg ? (Math.floor(k.t) % 2 ? 1 : -1) : 0)), y = Math.round(k.y - 23) + smyg;
+  // s9/r2-a2: den som smyger går hukad (benen två rader kortare, överkroppen lite framåt) och vickar, med korgen
+  // tryckt under armen. Fångad rodnar hon tills hon är ute.
+  const smyger = k.fas === 'smyger', huk = smyger ? 2 : 0, vick = smyger ? (Math.floor(k.t * 2) % 2 ? 1 : -1) : 0;
+  const b = figur(k.u, k.rikt, st), x = Math.round(k.x - 8), y = Math.round(k.y - 23);
+  const bt = k.u.barn ? 20 : 18, ht = (k.u.barn ? 6 : 2) + (st % 2);
   // kundvagnen (uppgraderingen Kundvagnar) körs framför kunden; annars bär hon en korg. Varorna syns i båda.
   // s9: utan korgstation bär kunden varan i handen
-  const farger = k.korg.map((v) => R.AVD_FARG[v.d]), harKorg = korgar(), vagn = harKorg && forb('vagn') > 0, guld = ager('startkorg');
+  const farger = k.korg.map((v) => R.AVD_FARG[v.d]), harKorg = korgar(), vagn = harKorg && forb('vagn') > 0 && !smyger, guld = ager('startkorg');
   const vr = k.fas === 'ko' && !k.vag.length ? 0 : k.rikt;   // i kön står vagnen framför kunden, mot kassan
   if (vagn && vr === 1) rita(R.vagn(false, farger, guld), x, y - 1);
-  rita(b, x, y);
-  const jul = ritaLuva(k.u, k.rikt, st, x, y);
-  if (vagn) {
+  if (huk) {
+    // överkroppen sänks och skjuts åt det håll hon går; benen ritas från rad bt + huk
+    const fram = [0, 0, -1, 1][k.rikt] + vick;
+    c.drawImage(b, 0, bt + huk, 16, 25 - bt - huk, x, y + bt + huk, 16, 25 - bt - huk);
+    c.drawImage(b, 0, 0, 16, bt + 1, x + fram, y + huk, 16, bt + 1);
+  } else rita(b, x, y);
+  if (k.fangad && k.fas === 'ut' && k.rikt !== 1) {
+    // r2-a2: röd i ansiktet (skammen), kinderna lyser
+    const fx = k.rikt === 0 ? 5 : k.rikt === 2 ? 3 : 7;
+    genom(0.4, () => fyll(x + fx, y + ht + 4, 6, 4, '#e8303c'));
+    fyll(x + fx, y + ht + 7, 1, 1, '#d81e2a'); fyll(x + fx + 5, y + ht + 7, 1, 1, '#d81e2a');
+  }
+  const jul = ritaLuva(k.u, k.rikt, st, x, y + huk);
+  if (smyger) {
+    // korgen (eller varan) under armen, på den sida hon har mot oss
+    const kx = x + [-3, 9, 1, 6][k.rikt] + [0, 0, -1, 1][k.rikt], ky = y + huk + bt - 9;
+    if (harKorg) rita(R.korg(farger), kx, ky); else if (k.korg.length) rita(R.vara(k.korg[0].d, 0), kx + 2, ky + 1);
+  } else if (vagn) {
     if (vr === 0) rita(R.vagn(false, farger, guld), x, y + 15);
     else if (vr >= 2) rita(R.vagn(true, farger, guld, vr === 3), x + (vr === 2 ? -9 : 7), y + 9);
   } else if (harKorg) rita(R.korg(farger), x + [-4, 9, 2, 3][k.rikt], y + (k.u.barn ? 16 : 14) + (st % 2));
@@ -528,8 +545,11 @@ function ritaLuva(u, rikt, steg, x, y) {
 // s9: smitaren har ett blinkande utropstecken och går att trycka på (stor tryckyta, ritas ovanpå allt)
 function ritaSmit(k, t, H) {
   const x = Math.round(k.x), y = Math.round(k.y - 23);
-  if (Math.floor(t * 4) % 2 === 0) { const ik = R.karta('utrop', ['rr', 'rr', 'rr', 'rr', '..', 'rr']); rita(ik, x - 2, y - 11); }
-  yta('smit_' + k.id, x - 12, y - 12, 24, 40, () => H.fanga?.(k), { marg: 2, ljud: null });
+  // r2-a2: utropstecknet blinkar hela tiden i en egen röd ruta som guppar; tryckytan är bara figuren och tecknet, så
+  // att hyllan bakom henne fortfarande går att trycka på
+  const ik = R.karta('utrop', ['rr', 'rr', 'rr', 'rr', '..', 'rr']), gy = y - 12 - (Math.floor(t * 4) % 2), pa = Math.floor(t * 4) % 2 === 0;
+  fyll(x - 3, gy - 1, 6, 9, F.kant); fyll(x - 2, gy, 4, 7, pa ? '#f8e8c0' : '#f8c838'); rita(ik, x - 1, gy + 1);
+  yta('smit_' + k.id, x - 9, y - 13, 18, 39, () => H.fanga?.(k), { marg: 1, ljud: null });
 }
 const BUBBLA = { glad: ['.yyyyy.', 'yykykyy', 'yyyyyyy', 'ykyyyky', 'yykkkyy', '.yyyyy.'], sur: ['.ooooo.', 'okoooko', 'ooooooo', 'oookooo', 'ookokoo', '.ooooo.'],
   skams: ['.yyyyy.', 'ykyyyky', 'yyyyyyy', 'pPyyyPp', 'yykkkyy', '.yyyyy.'], tom: ['..rrr..', '..rrr..', '..rrr..', '...r...', '.......', '...r...'], fy: ['.g...g.', '..g.g..', '.......', '.ggggg.', 'g.....g'], arg: ['r.r.r.r', '.rrrrr.', 'rr.r.rr', '.rrrrr.', 'r.r.r.r'], hjarta: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] };
