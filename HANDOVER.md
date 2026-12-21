@@ -1,37 +1,41 @@
-# Supermarket Tycoon: Grocery – överlämning (uppdaterad 2026-12-21 kväll)
+# Supermarket Tycoon: Grocery – överlämning (avslutande, 2026-12-21 sent)
 
-## Läget nu (21 dec sent)
+## Läget nu
 - **1.0 är ute i App Store** (bygge 3). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
-- **Självuppdateringen 1.1.0 är släppt.** Allt efter den (rapport 2 s3–s6, p1–p5) går ut med appversion 1.1.
-- **Appversion 1.1, bygge 4:** VALID, IN_BETA_TESTING, Carl INSTALLED. Paketet har spelversion 1.1.1 (`js/config.js`), högre
-  än självuppdateringen 1.1.0. Version 1.1 finns i ASC med texter (15 språk), undertitel, Notes och bygge 4 kopplat.
-- **Vinterpaketet** (`vinter`, $1.99) är READY_TO_SUBMIT och följer med 1.1-inskicket (`asc-app.mjs skicka` tar med köpen).
-- **In-App Event «Bygg ut-veckan»** (6850386509): texter och bilder COMPLETE på 15 språk. Läggs i samma inskick med
-  `asc-event.mjs utkast byggut` före `asc-app.mjs skicka`.
-- Likhetskollen: högst 2 % mot de andra tycoon-spelen. APPLE-FEL avbockad.
-- **Inga självuppdateringar medan 1.1 ligger i granskning.**
+- **Självuppdateringen 1.1.0 är släppt.** Allt efter den går ut med appversion 1.1, så inga självuppdateringar nu.
+- **Appversion 1.1 är INTE inskickad.** Den nya utsidan (9afad71: gräs runt butiken och parkering framför, Carls önskan)
+  kom efter bygge 4, så 1.1 ska skickas med ett nytt bygge 5.
+- **Klart i ASC:**
+  - Version 1.1 med texter, undertitel och info på 15 språk och Notes. Bygge 4 är kopplat och ska bytas mot 5.
+  - Vinterpaketet `vinter` ($1.99) är READY_TO_SUBMIT.
+  - Händelsen «Bygg ut-veckan» 6850386509 (DRAFT) har texter och bilder COMPLETE på 15 språk.
+- **Skärmbilderna är blandade.** `app/store/skarmbilder`: de/fr/en/sv har tegelfasaden, resten gräset.
+  `asc-app.mjs bilder --om` stoppades mitt i uppladdningen.
+- **Rapport 2:** 23/26 i tornet. r2-p3 (--nu), r2-p4 och r2-p5 är byggda och väntar på inskicket.
+- Sessionen supermarket-tycoon-grocery-58 sa att den tar bygge 5, bilderna och inskicket. Den gick inte att nå efteråt.
+- Inget körs i bakgrunden från den här sessionen. Byggkön har inget jobb från mig (job-000368 är klart).
 
-## Nästa steg
-**Överlämning 21 dec sent (efter 9afad71, gräset och parkeringen):** jag stoppade inskicket. Bygge 5 med den nya utsidan
-ska ersätta bygge 4. Bilderna i `app/store/skarmbilder` är blandade (de/fr/en/sv har tegel, resten gräs), och
-`bilder --om` stoppades mitt i uppladdningen. Ta om alla bilder och kör `bilder --om` igen. Koppla bygge 5 med
-`asc-app.mjs bygge` och kör `asc-testflight.mjs`. Därefter `asc-event.mjs utkast byggut` och `asc-app.mjs skicka`.
-
-1. Skärmbilderna (`node tools/storebilder.mjs alla`) → `asc-app.mjs bilder --om` → `asc-event.mjs utkast byggut` →
-   `asc-app.mjs skicka`. Sedan `framsteg.mjs --klar` för r2-p3, r2-p4, r2-p5.
-2. Efter godkännandet: kolla att händelsen syns från 4 jan och att Vinterpaketet går att köpa i TestFlight-sandlådan.
-3. Nästa självuppdatering måste vara högre än 1.1.1.
+## Nästa steg (den som tar 1.1)
+1. Bygg 5: `jobb.mjs ny --ko bygg …` och sedan `jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/supermarket-tycoon-grocery/ios-linux/bygg.sh grocery 1.1`.
+   Därefter `asc-app.mjs bygge` och `asc-testflight.mjs --bundle io.eightbitcat.supermarkettycoongrocery`.
+2. `node tools/storebilder.mjs alla` och `node app/tools/asc-app.mjs bilder --om` (ersätter allt).
+3. `node app/tools/asc-event.mjs utkast byggut` (skapar utkastet) och sedan `node app/tools/asc-app.mjs skicka`.
+   Skicka tar med Vinterpaketet. AFTER_APPROVAL.
+4. `framsteg.mjs --rapport supermarket-tycoon-grocery --klar r2-p3,r2-p4,r2-p5`, klart-notisen, och ett minne om släppet.
+5. Efter godkännandet: kolla att händelsen syns från 4 jan och att Vinterpaketet går att köpa i sandlådan.
+   Nästa självuppdatering måste vara högre än 1.1.1 (`js/config.js`).
 
 ## Öppna frågor
-- AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja. Filer i `audio/sfx/<namn>.m4a` tar då över syntljuden, och
-  404-raderna i proven gäller just de valfria filerna.
+- AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja.
 
 ## Bevis
-- **Beslut:** BESLUT.md, med en rad per del under «19 dec – rapportvalen», «Självuppdatering 1–3», «inskick» och «20 dec».
-- **Byggloggar:** `shots/bygg2.log` och `shots/bygg3.log`.
-- **Skärmbilder och uppladdning:** `shots/storebilder.log` och `shots/bilder-upp.log`, med 45 bilduppsättningar som alla är COMPLETE.
-- **Likhetskollen:** `shots/likhet.txt`, högst 8 %.
-- **Provskript per del:** tools/{spela,utan-nat,ko,kvall,borta,anim,stand,onskan,rusning,jul,vagg,utseende,packa,handelse,veckotopp,kopprov}.mjs.
+- **Beslut:** BESLUT.md, raderna från 21 dec (Vinterpaketet, r2-p3, p4, p5 och appversion 1.1).
+- **Prov:**
+  - `node tools/kopprov.mjs vinter` (Vinterpaketet) och `VAL=byggut node tools/bygg.mjs` (Bygg ut-veckan) gav «inga fel».
+  - `node tools/i18n.mjs koll`: alla ✓.
+  - Likhetskollen: högst 2 % mot cafe/burger/car-wash/hotel/hospital/fitness/airport.
+- **Bygge 4:** job-000368, VALID, IN_BETA_TESTING, Carl INSTALLED.
+- **Bilduppladdningen som stoppades:** `shots/bilder-upp-1.1.log`.
 
 ## Var saker ligger
 - **Spelet:** `index.html` + `js/`, ES-moduler ritade i kod med `js/pix.js` i Pixelcity-stilen (förlagan: `D:\GamesProjects\snabbfilen\js\scenes\shop-mat.js`).
