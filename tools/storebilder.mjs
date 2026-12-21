@@ -70,7 +70,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     });
     return pg;
   }
-  const bild = async (pg, vanta = 500) => { await pg.waitForTimeout(vanta); await pg.evaluate(() => window.__SIM.kunder.forEach((k) => { if (k.bubbla?.typ === 'prat') k.bubbla = null; })); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
+  const bild = async (pg, vanta = 500) => { await pg.waitForTimeout(vanta); await pg.evaluate(() => window.__SIM.kunder.forEach((k) => { if (k.bubbla?.typ === 'prat') k.bubbla = null; }) || (window.__G.toast = null)); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
 
   if (IAP) {
     const pg = await sida('stor');

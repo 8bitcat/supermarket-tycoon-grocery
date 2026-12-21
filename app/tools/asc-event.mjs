@@ -159,7 +159,8 @@ if (cmd === 'utkast') {
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → öppna utkastet`, async () => {
     const subs = (await call('GET', `/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5`)).data;
-    if (!subs.length) throw new Error('inget öppet utkast – lägg appversionen i ett inskick först (asc-app.mjs)');
+    // finns inget osänt utkast skapas ett; asc-app.mjs skicka lägger sedan appversionen och köpen i samma utkast
+    if (!subs.length) subs.push((await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data);
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: subs[0].id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     return `med i utkastet ${subs[0].id}`;
   });
