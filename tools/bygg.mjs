@@ -133,6 +133,23 @@ if (ska('stand')) {
     await p.close();
   }
 }
+// r2-a3: i 7×4 viker kön av längs raden när en hylla står ovanför banan; ingen står ovanpå någon annan
+if (ska('ko')) {
+  for (const [namn, lay] of [['fri', [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }]], ['hylla-ovanfor', [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }]], ['tatt', [{ id: 'avd:frukt', c: 2, r: 7 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }]]]) {
+    const s = spar({ avd: ['frukt', 'brod'], niva: 3, yta: 0, lay, station: false });
+    s.b[0].avd.brod.lager = 5;
+    const p = await sida('ko-' + namn, s);
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+    for (let i = 0; i < 60 && (await p.evaluate(() => window.__SIM.ko[0].length)) < 5; i++) { await vanta(p, 400); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
+    await vanta(p, 2500);
+    const pl = await p.evaluate(() => window.__SIM.ko[0].map((k) => ({ x: Math.round(k.vag.at(-1)?.x ?? k.x), y: Math.round(k.vag.at(-1)?.y ?? k.y) })));
+    console.log('kö', namn, JSON.stringify(pl));
+    const k0 = pl.slice(1), krock = k0.some((a, j) => k0.some((b, m) => m > j && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < 6));
+    if (namn !== 'tatt' && krock) fel.push('kö ' + namn + ': två står på samma plats');
+    await bild(p, 'ko-' + namn);
+    await p.close();
+  }
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

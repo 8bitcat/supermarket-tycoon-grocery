@@ -8,7 +8,7 @@ import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kam
   korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt } from './spar.js';
 import { L, planera, ordna, ordnad, rx, ry, VAGG_H, DORR_H, GLIPA, SIDA } from './plan.js';
 import { vagarFor } from './rutnat.js';
-import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning } from './butik.js';
+import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning, koDolda } from './butik.js';
 import * as R from './ritverk.js';
 import { figur, utseende, luva, luvaY } from './folk.js';
 import { bakgrund, utsida } from './miljo.js';
@@ -488,6 +488,13 @@ function ritaKassa(i, k, oppen, sjalv, vem, t, H) {
     fyll(kx, ky, w, 11, F.kant); fyll(kx + 1, ky + 1, w - 2, 9, full ? F.rod : F.papp); fyll(kx + 1, ky + 1, w - 2, 1, full ? F.rod0 : F.blek);
     rita(ik, kx + 2, ky + 2);
     skriv(s, kx + ik.width + 3, ky + 2, { f: full ? F.blek : F.text });
+    // r2-a3: står fler i kön än vägen har plats för syns «+N» bredvid, så att man vet att de finns
+    const dolda = koDolda(i);
+    if (dolda > 0) {
+      const ds = '+' + dolda, dw = bredden(ds) + 5, dx = Math.min(L.sx + L.sw - dw - 1, kx + w + 1), dy = ky - 1 - (Math.floor(t * 3) % 2);
+      fyll(dx, dy, dw, 11, F.kant); fyll(dx + 1, dy + 1, dw - 2, 9, F.gul); fyll(dx + 1, dy + 1, dw - 2, 1, F.gul0);
+      skriv(ds, dx + 3, dy + 2, { f: F.text });
+    }
   }
   // tryckytan täcker banan (där kunden står), disken och lappen ovanför; kassorna står 32 isär och ytorna är 30 + 2 i marginal
   yta('kassa_' + i, k.x - 12, k.y - 20, KASSA_YTA, k.h + 24, () => H.kassa(i), { ljud: null, marg: 1, lys });

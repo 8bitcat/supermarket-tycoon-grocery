@@ -1,10 +1,10 @@
 // Supermarket Tycoon – det som händer i butiken varje bildruta: kunderna kommer in med en inköpslista, plockar varor
 // ur hyllorna, ställer sig i kön och betalar; personalen scannar, fyller på och byter ut gamla färskvaror.
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
-import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, MAX_K } from './data.js';
+import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, MAX_K, RUTA } from './data.js';
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen, korgar } from './spar.js';
 import { L, vagMellan, vidHyllan, punkt, ry } from './plan.js';
-import { gangKarta, gar, ruta } from './rutnat.js';
+import { gangKarta, gar, ruta, dorrRuta } from './rutnat.js';
 import { utseende } from './folk.js';
 
 export const SIM = {
@@ -99,22 +99,48 @@ function nastaMal(k) {
 // hyllan; annars börjar kön 5 bildpunkter högre, så att «Tryck!» inte täcker ansiktet på den som står näst på tur.
 export const KO_MAX = 5;
 const KO_DY = 12, KO_DX = 3;
-// s9: kön står i banan och fortsätter uppåt i de lediga rutorna ovanför; står något i vägen krymper steget, så att
-// hela kön ryms i banan
-function koSteg(i) {
-  const k = L.kassor[i], g = gangKarta();
+// s9 + r2-a3: kön följer en väg från banan: uppåt genom de lediga rutorna ovanför (högst tre), och när något står i
+// vägen eller väggen tar slut viker den av åt sidan längs raden (vänster först, annars höger, aldrig över entrén).
+// En kund var 12:e bildpunkt. Förut krympte steget till 3 bildpunkter i den minsta butiken, så att kön blev en klump.
+// Räcker vägen inte står resten på sista platsen och kassan visar «+N» (koDolda).
+function koVag(i) {
+  const k = L.kassor[i], g = gangKarta(), d = dorrRuta();
+  const fri = (c, r) => gar(ruta(g, c, r)) && !(c === d.c && r === d.r);
   let fria = 0;
-  while (fria < 3 && gar(ruta(g, k.lane.c, k.lane.r - 1 - fria))) fria++;
-  const topp = ry(k.lane.r - fria) + 3, rum = k.koY - topp, behov = (KO_MAX - 2) * KO_DY;
-  return rum >= behov ? [0, KO_DY] : [0, Math.max(3, Math.floor(rum / (KO_MAX - 2)))];
+  while (fria < 3 && fri(k.lane.c, k.lane.r - 1 - fria)) fria++;
+  const rt = k.lane.r - fria, yv = fria ? ry(rt) + 6 : k.koY, pts = [{ x: k.banaX, y: k.koY }];
+  if (fria) pts.push({ x: k.banaX, y: yv });
+  for (const dir of [-1, 1]) {
+    let n = 0;
+    while (n < 3 && fri(k.lane.c + dir * (n + 1), rt)) n++;
+    if (n) { pts.push({ x: k.banaX + dir * n * RUTA, y: yv }); break; }
+  }
+  return pts;
 }
+const vagLangd = (pts) => pts.reduce((s, p, j) => (j ? s + Math.abs(p.x - pts[j - 1].x) + Math.abs(p.y - pts[j - 1].y) : 0), 0);
 const koPlats = (i, n) => {
   const k = L.kassor[i];
   if (!k) return { x: L.in.x, y: L.in.y };
   if (n === 0) return { x: k.banaX, y: k.betalY };
-  const [s0, dy] = koSteg(i);
-  return { x: k.banaX + Math.min(3, (n - 1)) * KO_DX - 3, y: k.koY - s0 - (n - 1) * dy };
+  const pts = koVag(i);
+  let kvar = Math.min((n - 1) * KO_DY, vagLangd(pts));
+  for (let j = 1; j < pts.length; j++) {
+    const a = pts[j - 1], b = pts[j], l = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+    if (kvar <= l) {
+      const f = l ? kvar / l : 0, x = Math.round(a.x + (b.x - a.x) * f), y = Math.round(a.y + (b.y - a.y) * f);
+      // i den lodräta delen står de lite snett (huvud och axlar syns på alla)
+      return { x: j === 1 && a.x === b.x ? x + Math.min(3, n - 1) * KO_DX - 3 : x, y };
+    }
+    kvar -= l;
+  }
+  const s = pts[pts.length - 1];
+  return { x: pts.length === 1 ? s.x - 3 : s.x, y: s.y };
 };
+// så många i kön som inte får en egen plats på vägen (de står på samma ställe som den sista)
+export function koDolda(i) {
+  const q = SIM.ko[i]; if (!q || q.length < 2 || !L.kassor[i]) return 0;
+  return Math.max(0, q.length - 1 - (Math.floor(vagLangd(koVag(i)) / KO_DY) + 1));
+}
 // en kund som snart tröttnar och går (svettdroppar): mindre än 10 sekunder kvar av tålamodet
 export const kundTrott = (k) => (k.fas === 'ko' || k.fas === 'vantar') && k.talamod < 9000 && (k.framme ? (k.talamod + 10) / 0.35 : k.talamod) < 10;
 function lamna(k, glad) {
