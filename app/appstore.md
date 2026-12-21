@@ -9,54 +9,57 @@ Supermarket Tycoon: Grocery
 
 **Subtitle** (högst 30)
 ```
-Mataffär, kassa och idle
+Bygg och inred din egen butik
 ```
 
 **Promotional Text** (högst 170)
 ```
-Fyll hyllorna, scanna varorna i kassan, anställ kassörer och bygg ut mormor Hildas dammiga hörnbutik till stadens mysigaste stormarknad.
+Bygg din egen butik ruta för ruta: ställ ut hyllor, kassor och inredning, och bygg ut mormor Hildas hörnbutik till stadens mysigaste stormarknad.
 ```
 
 **Description** (högst 4 000)
 ```
-Välkommen till Plumbrook! Mormor Hilda har lämnat sin dammiga lilla hörnbutik på storgatan till dig. Hyllorna är halvtomma, kassan piper och stamkunderna står redan i kö. Fyll hyllorna, scanna varorna och bygg ut butiken till stadens mysigaste stormarknad.
+Välkommen till Plumbrook! Mormor Hilda har lämnat sin lilla hörnbutik på storgatan till dig: fyra rutor tomt golv, en fruktlåda och en kassa. Bygg upp den ruta för ruta, ställ ut varje hylla själv och gör den till stadens mysigaste stormarknad.
+
+BYGG DIN EGEN BUTIK
+Butiken är ett rutnät. Ställ fruktdisken, hyllorna, kassorna och korgstationen där du vill, dra runt dem och se kundernas vägar innan du bestämmer dig. Avdelningar som hör ihop, som bröd och mejeri, säljer mer bredvid varandra. Bygg ut butiken fem gånger, från 7 × 4 rutor till en stor stormarknad, och den gamla hörnbutiken får ett nytt utseende i varje steg. Tryck på Ordna när du bara vill ha det snyggt, och spara upp till tre upplägg.
+
+INRED
+Krukväxter gör kunderna glada, en bänk gör kön tålmodigare, och en skyltdocka och en fontän lockar fler genom dörren.
 
 SCANNA I KASSAN
-Kunderna fyller sina korgar och ställer sig i kö. Tryck på kassan och scanna varje vara, pip för pip. Kön ringlar sig uppåt längs bandet, och kunderna väntar inte hur länge som helst.
+Kunderna fyller sina korgar och ställer sig i kö. Tryck på kassan och scanna varje vara, pip för pip. Kunderna visar vad de känner, och en del försöker smita utan att betala: tryck på dem innan de når dörren.
 
 HÅLL HYLLORNA FULLA OCH FÄRSKA
-Varje avdelning har sin egen hylla: fruktlådor, brödhylla, mejerikyl, frysbox, chark, godisburkar, blomsterhinkar, kaffebar, hälsokost och delikatess. Färskvaror blir gamla efter en stund och flugorna börjar surra, så byt till färska varor innan stamkunderna märker det.
+Tio avdelningar med var sin hylla: frukt, bröd, mejeri, frys, chark, godis, blommor, kaffe, hälsokost och delikatess. Färskvaror blir gamla efter en stund och flugorna börjar surra, så byt till färska varor innan stamkunderna märker det.
 
-TIO AVDELNINGAR, FYRA BUTIKER
-Röj undan mormors dammiga kartonger och bygg nya avdelningar en i taget. Öppna sedan Hamnens livs, Torgets saluhall och Stationens stormarknad, med högre priser i varje. De gamla butikerna fortsätter tjäna pengar åt dig.
+STJÄRNOR, PERSONAL OCH FYRA BUTIKER
+Glada kunder höjer butikens betyg, och fler stjärnor ger fler kunder. Mira och Tove sitter i kassan, Olle fyller på och Greta rensar ut gamla varor. Öppna sedan Hamnens livs, Torgets saluhall och Stationens stormarknad. De gamla butikerna fortsätter tjäna åt dig.
 
-ANSTÄLL DITT LAG
-Mira och Tove sitter i kassan, Olle fyller på hyllorna och Greta rensar ut gamla varor. Träna dem så att de blir snabbare, bygg fler kassor och skaffa en självscanningskassa som scannar själv.
-
-STAMKUNDER MED HISTORIER
-Åtta stamkunder, från Bertil som drömmer om nybakat bröd till Doris som behöver sin mjölk, kommer förbi med skvaller, önskningar och tre uppdrag om dagen. Lastbilen kommer med en låda varje dag, och varje vecka fyller en ny kampanj skyltfönstret.
+STAMKUNDER OCH HÄNDELSER
+Åtta stamkunder kommer förbi med skvaller, önskningar och dagliga uppdrag. Något händer i butiken varje dag, en ny kampanj fyller skyltfönstret varje vecka, och en gång i månaden är det Snattarveckan.
 
 STÄNGNINGSDAGS
-Klockan 20 skriver kassan ut dagens kvitto med försäljningen och en bonus. Butiken säljer det som står på hyllorna medan du är borta, i upp till 8 timmar.
+Klockan 20 blir ljuset varmt och kassan skriver ut dagens kvitto med försäljningen och en bonus. Butiken säljer medan du är borta, i upp till 8 timmar.
 
 SPELA MED KOMPISAR
-Byt en sexsiffrig kompiskod på anslagstavlan och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt.
+Byt en sexsiffrig kompiskod på anslagstavlan, besök varandras butiker, ge ett hjärta om dagen och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt.
 
-Varm handgjord pixelgrafik, jazzig butiksmusik och korta pass som passar en fikapaus.
-
-Gratis att spela, utan reklam, utan energitimer och utan spårning. Allt går att nå med mynt från kassan; köpen gör bara vägen kortare. Valfria köp: Startkorgen, gemfickor, gemsäckar och gemkistor, Självscanning, Dubbla intäkter och Butikschefspaketet.
+Varm handgjord pixelgrafik, jazzig butiksmusik och korta pass som passar en fikapaus. Ingen reklam, ingen energitimer och ingen spårning. Allt går att nå med mynt från kassan; köpen gör bara vägen kortare. Valfria köp: Startkorgen, Vinterpaketet, gemfickor, gemsäckar och gemkistor, Självscanning, Dubbla intäkter och Butikschefspaketet.
 
 15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
 
 **Keywords** (högst 100, komma utan mellanslag)
 ```
-mataffär,matbutik,butik,affär,kassa,livsmedel,stormarknad,handla,idle,tycoon,simulator,mysig
+mataffär,matbutik,affär,kassa,livsmedel,stormarknad,handla,idle,tycoon,simulator,inredning,bygga
 ```
 
 **What's New**
 ```
-Butiken har öppnat! Välkommen till Plumbrook.
+Bygg din egen butik! Ställ själv ut hyllor, kassor, korgstationen och inredning på golvet, och bygg ut butiken steg för steg från en liten hörnbutik till en stormarknad.
+
+Dessutom nytt: helt ny grafik, kvällsljus vid stängning, butikens betyg i stjärnor, Ordna och tre sparade upplägg, besök i kompisarnas butiker med ett hjärta om dagen, Snattarveckan, händelser i butiken, veckans topp med pokaler och Vinterpaketet.
 ```
 
 **Support URL**

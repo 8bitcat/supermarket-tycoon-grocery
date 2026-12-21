@@ -132,6 +132,38 @@
   "sv": "Larmet stoppar kunder som smiter"
  },
  {
+  "en": "Potted plant",
+  "sv": "Krukväxt"
+ },
+ {
+  "en": "Customers at shelves nearby are happier.",
+  "sv": "Kunderna vid hyllorna intill blir gladare."
+ },
+ {
+  "en": "Bench",
+  "sv": "Bänk"
+ },
+ {
+  "en": "Queues at tills nearby wait longer.",
+  "sv": "Kön vid kassorna intill väntar längre."
+ },
+ {
+  "en": "Mannequin",
+  "sv": "Skyltdocka"
+ },
+ {
+  "en": "Near the entrance: 10% more customers.",
+  "sv": "Nära entrén: 10 % fler kunder."
+ },
+ {
+  "en": "Fountain",
+  "sv": "Fontän"
+ },
+ {
+  "en": "10% more customers, happier nearby.",
+  "sv": "10 % fler kunder, gladare intill."
+ },
+ {
   "en": "Cashier at till 1",
   "sv": "Kassörska i kassa 1"
  },
@@ -328,6 +360,10 @@
   "sv": "Blå mosaik"
  },
  {
+  "en": "Snowflake tiles",
+  "sv": "Snöflingeplattor"
+ },
+ {
   "en": "Pink stripes",
   "sv": "Rosa ränder"
  },
@@ -338,6 +374,10 @@
  {
   "en": "Red brick",
   "sv": "Rött tegel"
+ },
+ {
+  "en": "Winter frost",
+  "sv": "Vinterfrost"
  },
  {
   "en": "Retro red",
@@ -580,6 +620,18 @@
   "sv": "Bäst värde"
  },
  {
+  "en": "Winter Pack",
+  "sv": "Vinterpaketet"
+ },
+ {
+  "en": "2,000 coins, 40 gems, snowflake floor tiles and frosty walls for your shop.",
+  "sv": "2 000 mynt, 40 gem, snöflingegolv och frostiga väggar till butiken."
+ },
+ {
+  "en": "Winter only",
+  "sv": "Bara i vinter"
+ },
+ {
   "en": "Chest of Gems",
   "sv": "Gemkista"
  },
@@ -602,6 +654,10 @@
  {
   "en": "Tap the floor where the counter should stand. Green means it fits. Then tap Place.",
   "sv": "Tryck på golvet där disken ska stå. Grönt betyder att den får plats. Tryck sedan på Ställ ut."
+ },
+ {
+  "en": "Good spot! Now tap Place.",
+  "sv": "Bra plats! Tryck nu på Ställ ut."
  },
  {
   "en": "Customers need somewhere to pay. Tap Build again.",
@@ -680,12 +736,28 @@
   "sv": "Fyllda kort: {0}"
  },
  {
+  "en": "Shoplifter Week",
+  "sv": "Snattarveckan"
+ },
+ {
+  "en": "Caught this week: {0}/{1}",
+  "sv": "Fångade i veckan: {0}/{1}"
+ },
+ {
+  "en": "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.",
+  "sv": "Tryck på kunder som smiter, eller låt larmet stoppa dem. Larmbågen kostar halva priset i veckan."
+ },
+ {
   "en": "Give the shop your own style. What you buy is yours in every shop.",
   "sv": "Ge butiken din egen stil. Det du köper har du i alla butiker."
  },
  {
   "en": "Standard",
   "sv": "Standard"
+ },
+ {
+  "en": "In the {0}",
+  "sv": "I {0}"
  },
  {
   "en": "In use",
@@ -770,6 +842,10 @@
  {
   "en": "Customers take a basket and buy more.",
   "sv": "Kunderna tar en korg och köper mer."
+ },
+ {
+  "en": "Decor",
+  "sv": "Inredning"
  },
  {
   "en": "Expand the shop",
@@ -880,8 +956,8 @@
   "sv": "Stan"
  },
  {
-  "en": "Decor",
-  "sv": "Utseende"
+  "en": "Half price this week!",
+  "sv": "Halva priset i veckan!"
  },
  {
   "en": "You are here.",
@@ -922,6 +998,14 @@
  {
   "en": "More room for shelves and tills. Everything stays where it is.",
   "sv": "Mer plats för hyllor och kassor. Allt står kvar där det står."
+ },
+ {
+  "en": "You need {0} more coins.",
+  "sv": "Du behöver {0} mynt till."
+ },
+ {
+  "en": "Starter Basket: +5,000 coins · {0}",
+  "sv": "Startkorgen: +5 000 mynt · {0}"
  },
  {
   "en": "Goals",
@@ -1068,6 +1152,10 @@
   "sv": "Bonus vid stängning"
  },
  {
+  "en": "Shop rating",
+  "sv": "Butikens betyg"
+ },
+ {
   "en": "TOTAL",
   "sv": "SUMMA"
  },
@@ -1164,6 +1252,10 @@
   "sv": "Byt kod med en kompis och se vems butik tar emot flest kunder den här veckan. Inga konton, ingen chatt."
  },
  {
+  "en": "Visit",
+  "sv": "Besök"
+ },
+ {
   "en": "Level {0} · {1} days in a row",
   "sv": "Nivå {0} · {1} dagar i rad"
  },
@@ -1194,6 +1286,34 @@
  {
   "en": "No one on the board yet. Add friends to compete!",
   "sv": "Ingen på tavlan än. Lägg till kompisar och tävla!"
+ },
+ {
+  "en": "{0}'s shop",
+  "sv": "{0}s butik"
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Inget nät just nu."
+ },
+ {
+  "en": "{0} has not opened the shop since the update. Come back later!",
+  "sv": "{0} har inte öppnat butiken sedan uppdateringen. Kom tillbaka senare!"
+ },
+ {
+  "en": "Give a heart once a day. You both get 1 gem.",
+  "sv": "Ge ett hjärta en gång om dagen. Ni får 1 gem var."
+ },
+ {
+  "en": "Heart given today",
+  "sv": "Hjärta givet i dag"
+ },
+ {
+  "en": "Today's heart is given",
+  "sv": "Dagens hjärta är givet"
+ },
+ {
+  "en": "Give a heart",
+  "sv": "Ge ett hjärta"
  },
  {
   "en": "Friend code",
@@ -1250,6 +1370,34 @@
  {
   "en": "Great!",
   "sv": "Toppen!"
+ },
+ {
+  "en": "Layouts",
+  "sv": "Upplägg"
+ },
+ {
+  "en": "Save how the shop is set up, and set it up the same way again with one tap.",
+  "sv": "Spara hur butiken är uppställd, och ställ upp den likadant igen med ett tryck."
+ },
+ {
+  "en": "Layout {0}",
+  "sv": "Upplägg {0}"
+ },
+ {
+  "en": "{0} things",
+  "sv": "{0} saker"
+ },
+ {
+  "en": "Empty",
+  "sv": "Tomt"
+ },
+ {
+  "en": "Replace",
+  "sv": "Ersätt"
+ },
+ {
+  "en": "Save",
+  "sv": "Spara"
  },
  {
   "en": "Level {0}!",
@@ -1322,6 +1470,10 @@
  {
   "en": "No one at this till yet.",
   "sv": "Ingen vid den här kassan än."
+ },
+ {
+  "en": "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.",
+  "sv": "Butiken har {0} av 5 stjärnor. Glada kunder och hjärtan drar upp betyget. Långa köer, tomma hyllor, gamla varor och arga kunder drar ner det. Fler stjärnor ger fler kunder."
  },
  {
   "en": "Opening hours",
@@ -1408,6 +1560,14 @@
   "sv": "Ta bort"
  },
  {
+  "en": "Undo",
+  "sv": "Ångra"
+ },
+ {
+  "en": "Tidy up",
+  "sv": "Ordna"
+ },
+ {
   "en": "Done",
   "sv": "Klar"
  },
@@ -1422,6 +1582,14 @@
  {
   "en": "Cancel",
   "sv": "Avbryt"
+ },
+ {
+  "en": "Everything would not fit. The shop is as before.",
+  "sv": "Allt fick inte plats. Butiken är som förut."
+ },
+ {
+  "en": "All tidied up! Undo brings back your own layout.",
+  "sv": "Nu är det ordnat! Ångra ger tillbaka ditt eget upplägg."
  },
  {
   "en": "A one-time offer for new shopkeepers!",
@@ -1452,16 +1620,16 @@
   "sv": "Köpet gick inte igenom."
  },
  {
-  "en": "kassa:3",
-  "sv": "avd:kaffe"
- },
- {
-  "en": "Thank you!",
-  "sv": "Tack!"
+  "en": "Your shop is dressed for winter! Change it any time in Build → Decor.",
+  "sv": "Butiken är klädd för vintern! Byt när du vill i Bygg → Utseende."
  },
  {
   "en": "{0} is yours. Plumbrook thanks you!",
   "sv": "{0} är din. Plumbrook tackar!"
+ },
+ {
+  "en": "Thank you!",
+  "sv": "Tack!"
  },
  {
   "en": "Sale sign is up: twice as many customers!",
@@ -1500,6 +1668,10 @@
   "sv": "{0} är ditt! Det syns i alla butiker."
  },
  {
+  "en": "The shoplifter card is full! +{0} gems",
+  "sv": "Snattarkortet är fullt! +{0} gem"
+ },
+ {
   "en": "The stall card is full! +{0} gems",
   "sv": "Ståndets kort är fullt! +{0} gem"
  },
@@ -1508,12 +1680,16 @@
   "sv": "Leverans dag {0}!"
  },
  {
-  "en": "Friend code erased. You have a new one.",
-  "sv": "Kompiskoden är raderad. Du har fått en ny."
+  "en": "Layout {0} saved.",
+  "sv": "Upplägg {0} är sparat."
  },
  {
-  "en": "No connection right now.",
-  "sv": "Inget nät just nu."
+  "en": "Layout {0} is set up. Undo brings back the one before.",
+  "sv": "Upplägg {0} är uppställt. Ångra ger tillbaka det förra."
+ },
+ {
+  "en": "Friend code erased. You have a new one.",
+  "sv": "Kompiskoden är raderad. Du har fått en ny."
  },
  {
   "en": "Could not reach the App Store.",
@@ -1526,6 +1702,14 @@
  {
   "en": "No purchases to restore.",
   "sv": "Inga köp att återställa."
+ },
+ {
+  "en": "You gave {0} a heart! +1 gem for you both.",
+  "sv": "Du gav {0} ett hjärta! +1 gem till er båda."
+ },
+ {
+  "en": "You have given today's heart. Come back tomorrow!",
+  "sv": "Du har gett dagens hjärta. Kom tillbaka i morgon!"
  },
  {
   "en": "Friend added!",
@@ -1542,6 +1726,26 @@
  {
   "en": "Your friend list is full.",
   "sv": "Kompislistan är full."
+ },
+ {
+  "en": "The shoplifter card is full! Collect {0} gems in Goals.",
+  "sv": "Snattarkortet är fullt! Hämta {0} gem i Mål."
+ },
+ {
+  "en": "Shoplifter Week!",
+  "sv": "Snattarveckan!"
+ },
+ {
+  "en": "I'm ready!",
+  "sv": "Jag är redo!"
+ },
+ {
+  "en": "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.",
+  "sv": "Den här veckan försöker fler kunder smita. Fånga {0} så får du {1} gem i Mål. Larmbågen kostar halva priset hela veckan."
+ },
+ {
+  "en": "Neighbours! {0} and {1} sell for 10% more side by side.",
+  "sv": "Grannar! {0} och {1} säljer för 10 % mer bredvid varandra."
  },
  {
   "en": "{0} is open!",
@@ -1566,6 +1770,18 @@
  {
   "en": "{0} of {1} on the right shelf: +{2} coins",
   "sv": "{0} av {1} på rätt hylla: +{2} mynt"
+ },
+ {
+  "en": "{0} and {1} more",
+  "sv": "{0} och {1} till"
+ },
+ {
+  "en": "{0} gave your shop a heart! +{1} gems",
+  "sv": "{0} gav din butik ett hjärta! +{1} gem"
+ },
+ {
+  "en": "{0} gave your shop a heart!",
+  "sv": "{0} gav din butik ett hjärta!"
  },
  {
   "en": "You",
@@ -1788,8 +2004,16 @@
   "sv": "Bygg ut"
  },
  {
+  "en": "Room to grow",
+  "sv": "Här kan butiken växa"
+ },
+ {
   "en": "Rush hour!",
   "sv": "Rusning!"
+ },
+ {
+  "en": "Sale",
+  "sv": "Kampanj"
  },
  {
   "en": "STOCK",
@@ -1818,5 +2042,13 @@
  {
   "en": "dubbla",
   "sv": "extrakassa"
+ },
+ {
+  "en": "golv",
+  "sv": "sno"
+ },
+ {
+  "en": "vagg",
+  "sv": "frost"
  }
 ]
