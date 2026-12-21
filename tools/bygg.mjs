@@ -11,14 +11,14 @@ const fel = [];
 const VAL = process.env.VAL ? process.env.VAL.split(',') : null;
 const ska = (n) => !VAL || VAL.includes(n);
 
-async function sida(namn, spar) {
+async function sida(namn, spar, q = '') {
   const p = await br.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2 });
   p.on('pageerror', (e) => fel.push(namn + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_') && !m.text().includes('503') && !m.text().includes('status of 404')) fel.push(namn + ': ' + m.text()); });
   p.on('response', (r) => { if (r.status() === 404 && !r.url().includes('/audio/')) fel.push(namn + ': 404 ' + r.url()); });
   await p.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
   if (spar) await p.addInitScript((s) => { localStorage.setItem('grocery.spar', JSON.stringify(s)); }, spar);
-  await p.goto(`http://127.0.0.1:${PORT}/?${spar ? '' : 'ny&'}lang=${LANG}&notch&jul=0`);
+  await p.goto(`http://127.0.0.1:${PORT}/?${spar ? '' : 'ny&'}lang=${LANG}&notch&jul=0${q.includes("snatt=") ? "" : "&snatt=0"}${q}`);
   try { await p.waitForFunction(() => !!window.__S && !!window.__yta?.('nav_bygg'), null, { timeout: 15000 }); }
   catch { fel.push(namn + ': startade inte'); }
   return p;
@@ -334,6 +334,39 @@ if (ska('besok')) {
   if (gem2 - gem1 !== 1) fel.push('besok: att ge ett hjärta gav inte 1 gem');
   if (skickat.hjarta !== 1) fel.push('besok: hjärtat gick att ge två gånger');
   if (!skickat.butik || skickat.butik.lay.length !== 3 || skickat.butik.yta !== 2) fel.push('besok: butiken skickades inte till servern');
+  await p.close();
+}
+// r2-s6: Snattarveckan: lappen när veckan börjar, larmbågen till halva priset, bockar för fångade och gem i Mål
+if (ska('snatt')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 7, r: 8 }];
+  const s = spar({ avd: ['frukt', 'brod'], niva: 4, yta: 2, lay, station: false });
+  s.b[0].dag.n = 5;
+  const p = await sida('snatt', s, '&snatt=1');
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  for (let i = 0; i < 30 && (await p.evaluate(() => window.__D.namn)) !== 'belon'; i++) await vanta(p, 250);
+  const ruta = await p.evaluate(() => window.__D.namn);
+  await vanta(p, 500); await bild(p, '20-snatt-vecka');
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); }); await vanta(p, 400);
+  const larm = await p.evaluate(() => window.__snatt.larm());
+  // fånga två smitare
+  let fangade = 0;
+  for (let i = 0; i < 200 && fangade < 2; i++) {
+    if (i % 8 === 0) await p.evaluate(() => { for (const k of window.__SIM.kunder) if (k.fas === 'in' || k.fas === 'handla') k.tjuv = true; if (!window.__SIM.kunder.some((k) => k.fas === 'in' || k.fas === 'handla')) window.__nyKund?.(); });
+    await vanta(p, 200);
+    const id = await p.evaluate(() => window.__SIM.kunder.find((k) => k.fas === 'smyger')?.id);
+    if (id != null && (await tryck(p, 'smit_' + id, true))) { fangade++; await vanta(p, 300); if (fangade === 1) await bild(p, '20b-snatt-bock'); }
+  }
+  const n = await p.evaluate(() => window.__S.snatt?.n || 0);
+  await p.evaluate(() => { window.__S.snatt.n = 5; for (let i = 0; i < 5; i++) window.__stang(); }); await vanta(p, 400);
+  await tryck(p, 'nav_mal'); await vanta(p, 900); await bild(p, '20c-snatt-mal');
+  const gem0 = await p.evaluate(() => window.__S.gem);
+  await tryck(p, 'snatt_hamta'); await vanta(p, 500);
+  const gem1 = await p.evaluate(() => window.__S.gem);
+  console.log('snatt ruta', ruta, 'larm', larm, 'fångade', fangade, 'bockar', n, 'gem', gem0, '→', gem1);
+  if (ruta !== 'belon') fel.push('snatt: lappen om Snattarveckan kom inte');
+  if (larm !== 600) fel.push('snatt: larmbågen kostar inte halva priset (' + larm + ')');
+  if (fangade < 2 || n !== fangade) fel.push('snatt: fångade gav inte bockar');
+  if (gem1 - gem0 !== 10) fel.push('snatt: kortet gav inte 10 gem');
   await p.close();
 }
 if (ska('kanslor')) {

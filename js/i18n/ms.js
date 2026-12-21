@@ -514,4 +514,13 @@ export default {
   "{0} gave your shop a heart!": "{0} memberi kedai anda hati!",
   "You gave {0} a heart! +1 gem for you both.": "Anda memberi {0} hati! +1 permata untuk anda berdua.",
   "You have given today's heart. Come back tomorrow!": "Anda sudah memberi hati hari ini. Datang lagi esok!",
+  "The shoplifter card is full! Collect {0} gems in Goals.": "Kad pencuri penuh! Ambil {0} permata di Matlamat.",
+  "Shoplifter Week!": "Minggu Pencuri!",
+  "Shoplifter Week": "Minggu Pencuri",
+  "I'm ready!": "Saya sedia!",
+  "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "Minggu ini lebih ramai pelanggan cuba menyelinap keluar. Tangkap {0} dan dapat {1} permata di Matlamat. Penggera Kedai separuh harga sepanjang minggu.",
+  "The shoplifter card is full! +{0} gems": "Kad pencuri penuh! +{0} permata",
+  "Caught this week: {0}/{1}": "Ditangkap minggu ini: {0}/{1}",
+  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Ketik pelanggan yang menyelinap keluar, atau biar penggera menghalang mereka. Penggera Kedai separuh harga minggu ini.",
+  "Half price this week!": "Separuh harga minggu ini!",
 };

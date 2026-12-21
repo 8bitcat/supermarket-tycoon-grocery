@@ -10,12 +10,12 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
-  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag, ytaNr, stegSett } from './spar.js';
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag, ytaNr, stegSett, snattAktiv, snattFangad, hamtaSnatt, snattAttHamta } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
 import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal, ordnaAt, tillbaka, sparaUpplagg, anvandUpplagg } from './rutnat.js';
-import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K, DEKOR } from './data.js';
+import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K, DEKOR, SNATT } from './data.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, ritaTipsHand, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
 import * as R from './ritverk.js';
@@ -132,8 +132,9 @@ simHandelser({
     geMynt(summa); flyttext(k.x, k.y - 30, '+' + tal(summa)); skickaMynt(k.x, k.y - 26, summa); ljud.spela('kassa'); st8('smit_fangad');
     sattNiva(geXp(1), k.x, k.y - 26); raknaKund(1);
     lapp(T(['Caught! She blushes and pays {0} coins.', 'Fast! Hon rodnar och betalar {0} mynt.'], tal(summa)), F.gul0, { nyckel: 'fangad', var: 3000 });
+    snattBock(k);
   },
-  larm: (k) => { SIM.larmT = performance.now() / 1000; ljud.spela('varning'); st8('smit_larm'); lapp(T(['Beep! The alarm stopped a customer. She goes to the till.', 'Pip! Larmet stoppade en kund. Hon går till kassan.']), F.gul0, { nyckel: 'larm', var: 6000 }); },
+  larm: (k) => { SIM.larmT = performance.now() / 1000; ljud.spela('varning'); st8('smit_larm'); lapp(T(['Beep! The alarm stopped a customer. She goes to the till.', 'Pip! Larmet stoppade en kund. Hon går till kassan.']), F.gul0, { nyckel: 'larm', var: 6000 }); snattBock(k); },
   smet: (k, summa) => { ljud.spela('arg'); st8('smit_lyckad'); lapp(T(['A customer slipped out with {0} coins of goods!', 'En kund smet med varor för {0} mynt!'], tal(summa)), F.rod0, { nyckel: 'smet', var: 6000 }); },
   framme: () => {},
   plockat: () => {},
@@ -158,7 +159,7 @@ function dagSlut() {
     if (rekord && d.n > 2) happyMoment('rekord', speldagar());
     if (canAsk() && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
     if (d.salt >= 10000 * butikF() && !ager('dubbla') && !S.erbj.dubbla) { S.erbj.dubbla = true; spara(); setTimeout(() => erbjud('dubbla', T(['What a day! Double Takings would have made it {0} coins.', 'Vilken dag! Med dubbla intäkter hade det blivit {0} mynt.'], tal(d.salt * 2))), 300); }
-    setTimeout(erbjudanden, 500);
+    setTimeout(erbjudanden, 500); setTimeout(kollaSnatt, 1200);
   } });
 }
 
@@ -335,6 +336,7 @@ function ordnaKnapp() {
 window.__ordna = { ordna: () => ordnaKnapp(), spara: (i) => sparaUpplagg(i), anvand: (i) => anvandUpplagg(i) };
 window.__granne = { par: () => grannPar(), pris: (d) => varaPris(d) };
 window.__betyg = () => betyg();
+window.__snatt = { aktiv: () => snattAktiv(), larm: () => forbKost('larm') };
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
 
 // ---------- erbjudanden (G2 Startkorgen och köpen där spelaren möter dem) ----------
@@ -462,6 +464,7 @@ kvittoHandelser({
     const svar = v.svar ? T(v.svar, namn, tal(d.mynt)) : g.glad === 1 ? T(['{0} says thanks! +1 gem', '{0} tackar! +1 gem'], namn) : T(['{0} says thanks! +{1} gems', '{0} tackar! +{1} gem'], namn, g.glad);
     lapp(svar, F.gul0, { d: 3.5 });
   },
+  hamtaSnatt: () => { const g = hamtaSnatt(); if (g) { ljud.spela('gava'); st8('snatt_kort'); lapp(T(['The shoplifter card is full! +{0} gems', 'Snattarkortet är fullt! +{0} gem'], g), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, g, { gem: true, n: 5 }); } },
   hamtaStand: () => { const g = hamtaStand(); if (g) { ljud.spela('gava'); st8('stand_kort'); lapp(T(['The stall card is full! +{0} gems', 'Ståndets kort är fullt! +{0} gem'], g), F.gul0); skickaMynt(Y.b / 2, Y.h / 2, g, { gem: true, n: 5 }); } },
   // a7: lådan packas upp i butiken: den landar, skakar, locket flyger av och mynten och gemen flyger till räknarna
   // (fest.js). Mynten och gemen är redan sparade, men räknarna visar dem först när de har flugit fram.
@@ -515,6 +518,20 @@ kvittoHandelser({
 // fram, scen.js), och först när den är klar efter 1,25 s kommer rutan «… har öppnat!»
 const AVTACK_SEK = 1.25;
 // r2-s1: första gången ett par blir grannar säger en lapp vad det ger
+// r2-s6: Snattarveckan. Varje fångad smitare under veckan blir en bock på kortet i Mål (5 bockar = 10 gem).
+function snattBock(k) {
+  if (!snattAktiv()) return;
+  const n = snattFangad(); if (!n) return;
+  flyttext(k.x, k.y - 40, `${n}/${SNATT.bockar}`, F.gron0); st8('snatt_bock_' + n);
+  if (n === SNATT.bockar) { ljud.spela('hurra'); lapp(T(['The shoplifter card is full! Collect {0} gems in Goals.', 'Snattarkortet är fullt! Hämta {0} gem i Mål.'], SNATT.gem), F.gron0, { d: 4 }); }
+}
+// en gång i veckan, första gången spelet öppnas under Snattarveckan
+function kollaSnatt() {
+  if (!snattAktiv() || S.sett.snattV === veckaNu() || oppen() || guideAktiv()) return;
+  S.sett.snattV = veckaNu(); spara(); st8('snatt_vecka');
+  visa('belon', { titel: T(['Shoplifter Week!', 'Snattarveckan!']), ikon: 'larm', knapp: T(['I\'m ready!', 'Jag är redo!']),
+    text: T(['This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.', 'Den här veckan försöker fler kunder smita. Fånga {0} så får du {1} gem i Mål. Larmbågen kostar halva priset hela veckan.'], SNATT.bockar, SNATT.gem) });
+}
 function kollaGrannar() {
   const sett = S.sett.grannar || (S.sett.grannar = []);
   for (const [a, g] of grannPar()) {
@@ -820,7 +837,7 @@ function ritaNav(t, y) {
     rita(ic, x + Math.floor((bw - ic.width) / 2), y + 7);
     const rader = alla[i], ty = y + 21 + (tva && rader.length === 1 ? 4 : 0);
     rader.forEach((s, j) => skriv(s, x + bw / 2, ty + j * 9, { mitt: true, f: farg === 'bla' ? F.blek : F.text }));
-    const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0 || standAttHamta(), kop: startKvar() > 0 && !ager('startkorg') }[id];
+    const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0 || standAttHamta() || snattAttHamta(), kop: startKvar() > 0 && !ager('startkorg') }[id];
     if (har) lampa(x + bw - 6, y + 7);
   });
 }
@@ -924,7 +941,7 @@ if (nySpelare) st8('ny_spelare');
     visa('belon', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['The regulars missed you! A welcome-back gift: {0} coins and 3 gems.', 'Stamkunderna har saknat dig! En välkommen tillbaka-gåva: {0} mynt och 3 gem.'], tal(gava)) });
   }
   if (!guideAktiv() && gavaKlar() && !nySpelare) visa('gava');
-  if (!guideAktiv()) { setTimeout(erbjudanden, 500); setTimeout(() => { if (!oppen() && !guideAktiv()) kollaGrannar(); }, 2500); }
+  if (!guideAktiv()) { setTimeout(erbjudanden, 500); setTimeout(() => { if (!oppen() && !guideAktiv()) kollaGrannar(); }, 2500); setTimeout(kollaSnatt, 4000); }
 }
 window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = ytaMed; window.__guide = () => guideSteg(); window.__nyKund = nyKund; window.__handelse = visaHandelse;
 

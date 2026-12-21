@@ -73,6 +73,8 @@ export const DEKOR_ORDNING = ['vaxt', 'bank', 'docka', 'fontan'], DEKOR_NARA = 2
 export const STATION_KOST = 60;      // korgstationen vid entrén: med korgar köper kunderna en vara till
 // kunder som försöker smita: andelen av kunderna (aldrig första dagen eller under guiden) och hur långsamt de smyger
 export const SMIT = { andel: 0.06, fart: 0.62 };
+// r2-s6: Snattarveckan (andra veckan i månaden): fler smitare, ett samlarkort för fångade och larmbågen till halva priset
+export const SNATT = { andel: 0.14, bockar: 5, gem: 10, larm: 0.5 };
 
 // ---------- kassorna och personalen ----------
 // kassa 0 sköter spelaren själv (eller Mira), kassa 1–2 öppnar när någon är anställd, kassa 3 är självscanningen (köp)

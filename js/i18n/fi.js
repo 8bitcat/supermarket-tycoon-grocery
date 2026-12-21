@@ -514,4 +514,13 @@ export default {
   "{0} gave your shop a heart!": "{0} antoi kaupallesi sydämen!",
   "You gave {0} a heart! +1 gem for you both.": "Annoit sydämen: {0}! +1 jalokivi teille molemmille.",
   "You have given today's heart. Come back tomorrow!": "Olet jo antanut päivän sydämen. Tule huomenna takaisin!",
+  "The shoplifter card is full! Collect {0} gems in Goals.": "Myymälävarkauskortti on täynnä! Hae {0} jalokiveä Tavoitteista.",
+  "Shoplifter Week!": "Myymälävarkausviikko!",
+  "Shoplifter Week": "Myymälävarkausviikko",
+  "I'm ready!": "Olen valmis!",
+  "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "Tällä viikolla useampi asiakas yrittää livahtaa ulos. Nappaa {0} ja saat {1} jalokiveä Tavoitteista. Kaupan hälytin on puoleen hintaan koko viikon.",
+  "The shoplifter card is full! +{0} gems": "Myymälävarkauskortti on täynnä! +{0} jalokiveä",
+  "Caught this week: {0}/{1}": "Napattu tällä viikolla: {0}/{1}",
+  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Napauta ulos livahtavia asiakkaita tai anna hälyttimen pysäyttää heidät. Kaupan hälytin on tällä viikolla puoleen hintaan.",
+  "Half price this week!": "Puoleen hintaan tällä viikolla!",
 };

@@ -1,9 +1,9 @@
 // Supermarket Tycoon – det som händer i butiken varje bildruta: kunderna kommer in med en inköpslista, plockar varor
 // ur hyllorna, ställer sig i kön och betalar; personalen scannar, fyller på och byter ut gamla färskvaror.
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
-import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, MAX_K, RUTA, DEKOR_TALAMOD } from './data.js';
+import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, SNATT, MAX_K, RUTA, DEKOR_TALAMOD } from './data.js';
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen, korgar,
-  dekorNara, dekorKunder, staller, betyg, betygRakna, BETYG_F } from './spar.js';
+  dekorNara, dekorKunder, staller, betyg, betygRakna, BETYG_F, snattAktiv } from './spar.js';
 import { L, vagMellan, vidHyllan, punkt, ry } from './plan.js';
 import { gangKarta, gar, ruta, dorrRuta } from './rutnat.js';
 import { utseende } from './folk.js';
@@ -58,7 +58,7 @@ export function nyKund(o = {}) {
     plock: 0, talamod: TALAMOD * (1 + forb('musik') * 0.25) * (rusning() ? RUS_TALAMOD : 1), kassa: -1, skannade: 0, stam, bubbla: null, ledsen: 0,
     onska, onskaOk: false, pratat: !!onska, rus: rusning(),
     // s9: ibland försöker en kund smita ut utan att betala (aldrig stamkunder, första dagen eller när spelet bestämmer kunden)
-    tjuv: !o.lista && stam < 0 && !(S.butik === 0 && B().dag.n <= 1) && S.guide < 0 && Math.random() < SMIT.andel,
+    tjuv: !o.lista && stam < 0 && !(S.butik === 0 && B().dag.n <= 1) && S.guide < 0 && Math.random() < (snattAktiv() ? SNATT.andel : SMIT.andel),
   };
   if (onska && !k.lista.includes(onska)) { if (k.lista.length) k.lista[0] = onska; else k.lista.push(onska); sortera(k.lista); }
   k.vag = [{ x: L.in.x, y: L.in.y }];

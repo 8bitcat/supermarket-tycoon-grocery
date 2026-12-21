@@ -512,5 +512,14 @@
  "{0} gave your shop a heart! +{1} gems": "{0} ga butikken din et hjerte! +{1} edelstener",
  "{0} gave your shop a heart!": "{0} ga butikken din et hjerte!",
  "You gave {0} a heart! +1 gem for you both.": "Du ga {0} et hjerte! +1 edelstein til dere begge.",
- "You have given today's heart. Come back tomorrow!": "Du har gitt dagens hjerte. Kom tilbake i morgen!"
+ "You have given today's heart. Come back tomorrow!": "Du har gitt dagens hjerte. Kom tilbake i morgen!",
+ "The shoplifter card is full! Collect {0} gems in Goals.": "Butikktyvkortet er fullt! Hent {0} edelstener under Mål.",
+ "Shoplifter Week!": "Butikktyvuka!",
+ "Shoplifter Week": "Butikktyvuka",
+ "I'm ready!": "Jeg er klar!",
+ "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "Denne uka prøver flere kunder å snike seg ut. Fang {0} og få {1} edelstener under Mål. Butikkalarmen koster halvparten hele uka.",
+ "The shoplifter card is full! +{0} gems": "Butikktyvkortet er fullt! +{0} edelstener",
+ "Caught this week: {0}/{1}": "Tatt denne uka: {0}/{1}",
+ "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Trykk på kunder som sniker seg ut, eller la alarmen stoppe dem. Butikkalarmen koster halvparten denne uka.",
+ "Half price this week!": "Halv pris denne uka!"
 }

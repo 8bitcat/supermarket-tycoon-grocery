@@ -514,4 +514,13 @@ export default {
   "{0} gave your shop a heart!": "{0} gaf je winkel een hartje!",
   "You gave {0} a heart! +1 gem for you both.": "Je gaf {0} een hartje! +1 edelsteen voor jullie allebei.",
   "You have given today's heart. Come back tomorrow!": "Je hebt het hartje van vandaag al gegeven. Kom morgen terug!",
+  "The shoplifter card is full! Collect {0} gems in Goals.": "De winkeldievenkaart is vol! Haal {0} edelstenen op bij Doelen.",
+  "Shoplifter Week!": "Winkeldievenweek!",
+  "Shoplifter Week": "Winkeldievenweek",
+  "I'm ready!": "Ik ben er klaar voor!",
+  "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "Deze week proberen meer klanten weg te glippen. Vang er {0} en krijg {1} edelstenen bij Doelen. Het winkelalarm is de hele week half geld.",
+  "The shoplifter card is full! +{0} gems": "De winkeldievenkaart is vol! +{0} edelstenen",
+  "Caught this week: {0}/{1}": "Gevangen deze week: {0}/{1}",
+  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Tik op klanten die wegglippen, of laat het alarm ze tegenhouden. Het winkelalarm is deze week half geld.",
+  "Half price this week!": "Deze week half geld!",
 };

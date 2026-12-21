@@ -2,7 +2,7 @@
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
   KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
-  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER } from './data.js';
+  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 // s9: en ny butik är tom. Frukt-och-grönt-disken och första kassan finns i förrådet och ställs ut av spelaren
@@ -212,7 +212,7 @@ export function fyllHylla(d, gratis = false) {
 export const fyllKost = (d) => { const h = B().avd[d]; if (!h) return 0; return (gammal(d) ? kap() : kap() - h.lager) * inkop(d); };
 
 // ---------- förbättringar ----------
-export const forbKost = (k) => { const v = FORB[k].kost[forb(k)]; return v == null ? null : Math.round(v * butikF()); };
+export const forbKost = (k) => { const v = FORB[k].kost[forb(k)]; return v == null ? null : Math.round(v * butikF() * (k === 'larm' && snattAktiv() ? SNATT.larm : 1)); };
 export function kopForb(k) { const kk = forbKost(k); if (kk == null || S.mynt < kk) return false; S.mynt -= kk; B().forb[k] = forb(k) + 1; spara(true); return true; }
 
 // ---------- kassor och personal ----------
@@ -422,3 +422,14 @@ export function betygRakna(typ) {
 }
 export function betyg() { const g = betygG(); return Math.max(1, Math.min(5, Math.round(1 + 4 * g.p / (g.p + g.m)))); }
 export function betygNyDag() { const g = betygG(); g.p = g.p * 0.5 + 1; g.m = g.m * 0.5 + 1; }
+
+// ---------- r2-s6: Snattarveckan ----------
+// Andra veckan i varje månad (måndagen den 8–14). Inte under guiden och inte de två första dagarna. ?snatt=1/0 tvingar.
+const SNATT_TVING = /[?&]snatt=([01])/.exec(location.search)?.[1];
+export function snattVecka() { if (SNATT_TVING != null) return SNATT_TVING === '1'; const d = +veckaNu().slice(8, 10); return d >= 8 && d <= 14; }
+export const snattAktiv = () => snattVecka() && S.guide < 0 && !(S.butik === 0 && B().dag.n <= 2);
+export function snattLage() { const v = veckaNu(); if (!S.snatt || S.snatt.v !== v) S.snatt = { v, n: 0, hamtad: false }; return S.snatt; }
+// en fångad (spelaren tryckte eller larmet tog henne) → bockens nummer, eller 0 när kortet redan är fullt
+export function snattFangad() { const s = snattLage(); if (s.n >= SNATT.bockar) return 0; s.n++; spara(); return s.n; }
+export const snattAttHamta = () => snattAktiv() && snattLage().n >= SNATT.bockar && !snattLage().hamtad;
+export function hamtaSnatt() { if (!snattAttHamta()) return 0; S.snatt.hamtad = true; S.gem += SNATT.gem; spara(true); return SNATT.gem; }

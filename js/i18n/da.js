@@ -514,4 +514,13 @@ export default {
   "{0} gave your shop a heart!": "{0} gav din butik et hjerte!",
   "You gave {0} a heart! +1 gem for you both.": "Du gav {0} et hjerte! +1 ædelsten til jer begge.",
   "You have given today's heart. Come back tomorrow!": "Du har givet dagens hjerte. Kom igen i morgen!",
+  "The shoplifter card is full! Collect {0} gems in Goals.": "Butikstyvkortet er fuldt! Hent {0} ædelsten under Mål.",
+  "Shoplifter Week!": "Butikstyvugen!",
+  "Shoplifter Week": "Butikstyvugen",
+  "I'm ready!": "Jeg er klar!",
+  "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "I denne uge prøver flere kunder at snige sig ud. Fang {0} og få {1} ædelsten under Mål. Butiksalarmen koster det halve hele ugen.",
+  "The shoplifter card is full! +{0} gems": "Butikstyvkortet er fuldt! +{0} ædelsten",
+  "Caught this week: {0}/{1}": "Fanget i denne uge: {0}/{1}",
+  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Tryk på kunder, der sniger sig ud, eller lad alarmen stoppe dem. Butiksalarmen koster det halve i denne uge.",
+  "Half price this week!": "Halv pris i denne uge!",
 };

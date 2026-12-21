@@ -514,4 +514,13 @@ export default {
   "{0} gave your shop a heart!": "{0} a donné un cœur à ton magasin !",
   "You gave {0} a heart! +1 gem for you both.": "Tu as donné un cœur à {0} ! +1 gemme pour vous deux.",
   "You have given today's heart. Come back tomorrow!": "Tu as déjà donné le cœur du jour. Reviens demain !",
+  "The shoplifter card is full! Collect {0} gems in Goals.": "La carte des voleurs est pleine ! Récupère {0} gemmes dans Objectifs.",
+  "Shoplifter Week!": "Semaine des voleurs !",
+  "Shoplifter Week": "Semaine des voleurs",
+  "I'm ready!": "Je suis prêt !",
+  "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "Cette semaine, plus de clients essaient de filer. Attrapes-en {0} et gagne {1} gemmes dans Objectifs. L'alarme antivol est à moitié prix toute la semaine.",
+  "The shoplifter card is full! +{0} gems": "La carte des voleurs est pleine ! +{0} gemmes",
+  "Caught this week: {0}/{1}": "Attrapés cette semaine : {0}/{1}",
+  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Touche les clients qui filent, ou laisse l'alarme les arrêter. L'alarme antivol est à moitié prix cette semaine.",
+  "Half price this week!": "Moitié prix cette semaine !",
 };

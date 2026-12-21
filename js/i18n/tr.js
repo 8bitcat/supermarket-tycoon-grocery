@@ -514,4 +514,13 @@ export default {
   "{0} gave your shop a heart!": "{0} mağazana kalp verdi!",
   "You gave {0} a heart! +1 gem for you both.": "{0} kişisine kalp verdin! İkinize de +1 mücevher.",
   "You have given today's heart. Come back tomorrow!": "Bugünün kalbini verdin. Yarın tekrar gel!",
+  "The shoplifter card is full! Collect {0} gems in Goals.": "Hırsız kartı doldu! Hedefler'den {0} mücevherini al.",
+  "Shoplifter Week!": "Hırsız Haftası!",
+  "Shoplifter Week": "Hırsız Haftası",
+  "I'm ready!": "Hazırım!",
+  "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.": "Bu hafta daha çok müşteri sıvışmaya çalışıyor. {0} tanesini yakala, Hedefler'den {1} mücevher al. Dükkan alarmı bütün hafta yarı fiyat.",
+  "The shoplifter card is full! +{0} gems": "Hırsız kartı doldu! +{0} mücevher",
+  "Caught this week: {0}/{1}": "Bu hafta yakalanan: {0}/{1}",
+  "Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.": "Sıvışan müşterilere dokun ya da alarm onları durdursun. Dükkan alarmı bu hafta yarı fiyat.",
+  "Half price this week!": "Bu hafta yarı fiyat!",
 };

@@ -4,9 +4,9 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger, stjarnor, STJ_W } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING, SNATT } from './data.js';
 import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
-  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
+  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta, snattAktiv, snattLage, snattAttHamta,
   utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg } from './spar.js';
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
@@ -170,6 +170,28 @@ function standKort(r, y) {
   streck(r.ix, y + 2, r.iw);
   return y - y0 + 7;
 }
+// r2-s6: Snattarveckans kort i Mål: en bock per fångad smitare, gem när kortet är fullt. → höjden
+function snattKort(r, y) {
+  const s = snattLage(), y0 = y, ik = R.ikon('larm'), tx = r.ix + ik.width + 4, tw = r.iw - (tx - r.ix);
+  rita(ik, r.ix, y + 2);
+  skriv(kapa(T(['Shoplifter Week', 'Snattarveckan']), tw), tx, y + 2, { f: F.rod2 }); y += 13;
+  y += textblock(T(['Caught this week: {0}/{1}', 'Fångade i veckan: {0}/{1}'], Math.min(s.n, SNATT.bockar), SNATT.bockar), tx, y, tw, { f: F.text2, lh: 10 }) + 1;
+  for (let i = 0; i < SNATT.bockar; i++) {
+    const bx = tx + i * 15, har = i < s.n;
+    fyll(bx, y, 13, 13, F.papp3); fyll(bx + 1, y + 1, 11, 11, har ? F.gron0 : F.blek); fyll(bx + 1, y + 11, 11, 1, har ? F.gron : F.papp2);
+    if (har) rita(R.ikon('bock'), bx + 1, y + 3);
+  }
+  const gx = tx + SNATT.bockar * 15 + 2, gi = R.ikon('gem');
+  rita(gi, gx, y + 1); skriv(String(SNATT.gem), gx + gi.width + 2, y + 3, { f: F.rod2 });
+  const full = s.n >= SNATT.bockar, kw = Math.min(86, Math.max(44, bredden(T(['Collect', 'Hämta'])) + 10)), kx = r.ix + r.iw - kw;
+  const under = gx + gi.width + 2 + bredden(String(SNATT.gem)) + 4 > kx, ky = under ? y + 16 : y - 2;
+  tangent('snatt_hamta', kx, ky, kw, 18, s.hamtad ? '✓' : T(['Collect', 'Hämta']), () => H.hamtaSnatt(), { farg: 'gul', av: !full || s.hamtad, ocksaAv: true });
+  if (snattAttHamta()) lampa(r.ix + r.iw - 2, ky);
+  y += under ? 38 : 18;
+  y += textblock(T(['Tap customers who sneak out, or let the alarm stop them. The Shop Alarm is half price this week.', 'Tryck på kunder som smiter, eller låt larmet stoppa dem. Larmbågen kostar halva priset i veckan.']), r.ix, y, r.iw, { f: F.text2, lh: 10 });
+  streck(r.ix, y + 2, r.iw);
+  return y - y0 + 7;
+}
 // flikarna på en rad, eller två och två när något namn inte ryms (s4: Bygg fick fyra flikar). Inget kapas med «…».
 function flikar(r, y, namn) {
   const enRad = namn.every((s) => bredden(s) <= Math.floor(r.iw / namn.length) - 8), per = enRad ? namn.length : 2, w = Math.floor(r.iw / per);
@@ -317,7 +339,7 @@ const RUTOR = {
       else if (D.flik === 1) {
         for (const k of FORB_ORDNING) {
           const f = FORB[k], kost = forbKost(k), nv = forb(k);
-          y += rad(r, y, { ikon: R.ikon(f.ikon), titel: `${T(f.namn)} ${'●'.repeat(nv)}${'·'.repeat(f.kost.length - nv)}`, text: T(f.text), id: 'forb_' + k, knapp: kost == null ? 'Max' : tal(kost), kikon: kost == null ? null : R.ikon('mynt'), av: kost == null, ocksaAv: true, gor: () => H.forb(k), lampa: kost != null && S.mynt >= kost });
+          y += rad(r, y, { ikon: R.ikon(f.ikon), titel: `${T(f.namn)} ${'●'.repeat(nv)}${'·'.repeat(f.kost.length - nv)}`, text: k === 'larm' && kost != null && snattAktiv() ? T(f.text) + '. ' + T(['Half price this week!', 'Halva priset i veckan!']) : T(f.text), id: 'forb_' + k, knapp: kost == null ? 'Max' : tal(kost), kikon: kost == null ? null : R.ikon('mynt'), av: kost == null, ocksaAv: true, gor: () => H.forb(k), lampa: kost != null && S.mynt >= kost });
         }
       } else {
         BUTIKER.forEach((bu, i) => {
@@ -360,6 +382,7 @@ const RUTOR = {
           knapp: bygger ? langTid(byggKvar()) : kan ? T(['Build', 'Bygg']) : T(['Level {0}', 'Nivå {0}'], AVD[d].niva), av: !kan && !bygger, farg: bygger ? 'gul' : 'gron',
           gor: bygger ? () => visa('bygget', { avd: d, ersatt: true }) : () => { stang(); H.oppnaBygg(); } });
       }
+      if (snattAktiv()) y += snattKort(r, y);
       if (standOppen()) y += standKort(r, y);
       skriv(T(['Today\'s jobs from the regulars', 'Dagens uppdrag från stamkunderna']), r.ix, y + 2, { f: F.rod2 }); y += 14;
       uppdragIdag().forEach((u, i) => {
