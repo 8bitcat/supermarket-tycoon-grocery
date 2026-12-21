@@ -1,16 +1,14 @@
 # Supermarket Tycoon: Grocery – överlämning (uppdaterad 2026-12-21 kväll)
 
-## Läget nu
-- **1.0 bygge 3 är INSKICKAD till App Review.** Inskick `c5d67112`, AFTER_APPROVAL, alla 7 köp med i samma inskick.
-  App 6849538850, `io.eightbitcat.supermarkettycoongrocery`. Den inskickade koden har git-taggen `v1.0-bygge3` (pushad).
-- **TestFlight:** bygge 3 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED.
-- **Inget arbete pågår.** Inga bakgrundsskal, inga köjobb och inga väntloopar. Byggjobben job-000317 och job-000323 är klara.
-- **Rapporten:** https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-grocery/. Carl valde alla 40 förslag, och
-  tornets framsteg står på 39/40.
-  - 24 delar ligger i 1.0: u1–u13, m1, m5, m7, m8, a1, a3, a4, a8 och p1–p3.
-  - 15 delar är byggda, provade och pushade på main, men INTE släppta: m9, a2, m15, a5, a6, a7, p4, s1–s8.
-    version.json är orörd, så appen under granskning påverkas inte.
-  - Kvar: p5. Det blir ett vinterpaket i stället för julpaket, se BESLUT.md 20 dec.
+## Läget nu (21 dec kväll, efter godkännandet)
+- **1.0 är GODKÄND och ute i App Store** (bygge 3, taggen `v1.0-bygge3`). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
+- **Servern är driftsatt** med veckofälten (`node server/test.mjs`: SERVERTEST GODKÄNT).
+- **Självuppdateringen 1.1.0 är släppt** (commit 6f67a28, tagg v1.1.0). version.json visar 1.1.0 och paketet svarar 200.
+  Den innehåller byggläget, den nya grafiken, rapport 1:s delar och rapport 2:s delar u1–u7, m1–m3, a1–a5, s1 och s2.
+- **Rapport 2:** 17/26 klara. Kvar: s3 betyg (pågår), s4 ordna åt mig, s5 besök vänner, s6 snattarveckan, p1–p5.
+- **App Store-läget (21 dec):** p5 Vinterpaketet får priset som spelets butik visar och skickas som inAppPurchaseVersion
+  i samma inskick som 1.1. Kör likhetskollen före inskick, inga prisord i event eller metadata.
+  **Inga självuppdateringar medan 1.1 ligger i granskning.**
 
 ## Ny grafik 21 dec (byggd och pushad på main, INTE släppt)
 - Hela butiken är omritad i Pixelcity-stormarknadens stil (`js/pix.js`, `js/miljo.js`, `js/ritverk.js`, `js/folk.js`, `js/scen.js`).
@@ -28,33 +26,13 @@
 - Kvar att putsa (grafik, inte funktion): fler och tydligare varor på hyllorna, skyltar och prislappar som i förlagan,
   mindre mörka fläckar på golvet i den slitna butiken och tomma ytan ovanför den lilla butiken.
 
-## Väntar på
-**Apples granskning av 1.0.** Tornet väcker sessionen när läget ändras.
-
-## Nästa steg när du väcks
-**Om 1.0 är GODKÄND,** gör stegen i den här ordningen:
-1. **Driftsätt servern.** s7 Veckans topp behöver de nya veckofälten. Ändringen är bakåtkompatibel.
-   - Kör `bash tools/server-deploy.sh`.
-   - Kör sedan `node server/test.mjs`. Alla rader ska stå OK, även de 7 nya för veckotoppen.
-2. **Släpp självuppdateringen.** Kör `node tools/slapp.mjs 1.1.0 "<nytt>"`.
-   - Nytt: kvällsljus och stängning kl. 20, animationer (avtäckning, ny nivå, leveranslådan), Veckans stånd, önskningar,
-     rusningen kl. 17, julpynt 1–26 dec, butikens utseende, packa upp leveransen, händelser i butiken och veckans topp med pokal.
-   - Skriv texten på engelska och svenska, som tidigare slapp.
-3. **Kolla och meddela.**
-   - Kolla att https://8bitcat.github.io/supermarket-tycoon-grocery/version.json visar 1.1.0.
-   - Skicka `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Supermarket Tycoon: Grocery' --typ slappt --text '…'`.
-   - Säg till App Store-läget.
-4. **Bygg p5, vinterpaketet.**
-   - Innehåll: snö-utseende för butiken (s4-systemet), 2 000 mynt och 40 gem. Säljs januari–februari.
-   - Lägg köpet i `app/tools/asc-iap.mjs` med det rekommenderade priset från spelets butik, och i `js/shop.js` + `js/data.js`.
-   - Gör en ny appversion (1.1) och ett nytt bygge.
-   - Skicka köpet som inAppPurchaseVersion i samma inskick, med `asc-app.mjs skicka`.
-   - Markera `framsteg.mjs --rapport supermarket-tycoon-grocery --klar p5`.
-
-**Om 1.0 är AVSLAGEN:**
-- Läs mejlet och rätta i koden från taggen `v1.0-bygge3`. main innehåller självuppdateringarna, så välj medvetet vilken gren
-  som byggs.
-- Följ D:\GamesProjects\APPLE-FEL.md. Ett 4.3-avslag skickas inte in igen förrän Carl har sett en plan.
+## Nästa steg
+1. Bygg resten av rapport 2 i ordning: s3, s4, s5 (serverändring), s6, p1, p2, p3 (nya App Store-bilder med den nya grafiken), p4 (undertitel och nyckelord, kolla NAMNVAL.md).
+   En commit, en rad i BESLUT.md och `framsteg.mjs --klar <id>` per del.
+2. Det som blir klart före 1.1-inskicket kan gå ut som självuppdatering 1.1.x. När 1.1 är inskickad: inga självuppdateringar.
+3. **p5 Vinterpaketet + appversion 1.1:** snö-utseende (s4-systemet), 2 000 mynt och 40 gem, januari–februari.
+   Köpet i `asc-iap.mjs`, `js/shop.js` och `js/data.js`. Bygge hemma (xtool/WSL), TestFlight-koll, inskick AFTER_APPROVAL
+   med köpet i samma reviewSubmission, sedan `framsteg.mjs --klar r2-p5`.
 
 ## Öppna frågor
 - AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja. Filer i `audio/sfx/<namn>.m4a` tar då över syntljuden, och
