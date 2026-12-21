@@ -1,11 +1,11 @@
 // Supermarket Tycoon – ritar butiken: golvet, väggen (fönster, klocka, anslagstavla, lagerdörr, kampanjskylt),
 // hyllorna med sina varor, byggplatsen, kassabanorna med personalen, kunderna med korgar och pratbubblor, entrén.
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
-import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent, finger } from './yta.js';
+import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent, finger, stjarnor, STJ_W } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
 import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND, RUTA } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra, stegSett, forb, ager,
-  korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt, granne, grannarNara, grannPar, staller } from './spar.js';
+  korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt, granne, grannarNara, grannPar, staller, betyg } from './spar.js';
 import { L, planera, ordna, ordnad, rx, ry, VAGG_H, DORR_H, GLIPA, SIDA } from './plan.js';
 import { vagarFor } from './rutnat.js';
 import { SIM, dagOppen, kundVidKassa, kundTrott, KO_MAX, rusning, koDolda } from './butik.js';
@@ -56,7 +56,7 @@ export function ritaButik(t, H) {
   lappar = [];
   // utanför butiken: Hildas oinredda förråd och gatan
   c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett()), 0, L.top);
-  if (!utb) ritaUtbyggnad(t, H); else namnSkylt(L.wy - 6);   // r2-a1: skylten för nästa utbyggnad kommer när den här är klar
+  if (!utb) ritaUtbyggnad(t, H); else namnSkylt(L.wy - 6, H);   // r2-a1: skylten för nästa utbyggnad kommer när den här är klar
   // bakgrunden: en färdig bild, eller två under lyftet med randen emellan
   const bh = L.dorrY + DORR_H - L.wy;
   if (SIM.lyft) {
@@ -144,7 +144,7 @@ function ritaBana(k) {
 }
 // r2-u2: butikens namnskylt på husets fasad, centrerad med underkanten på y (hoppas över om den inte får plats).
 // Steg 0 är en gammal träskylt med mörk text, från steg 1 en grön skylt med ljus text och två små lampor.
-function namnSkylt(y) {
+function namnSkylt(y, H) {
   const s = T(BUTIKER[S.butik].namn), w = Math.min(L.w - 8, bredden(s) + 14), h = 15, x = Math.round(L.w / 2 - w / 2), sy = y - h;
   if (sy < L.top + 2) return;
   const tra = stegSett() === 0;
@@ -154,6 +154,11 @@ function namnSkylt(y) {
   if (tra) { fyll(x + 3, sy + 3, 1, 1, '#221a26'); fyll(x + w - 4, sy + h - 4, 1, 1, '#221a26'); }                   // spikar
   else for (const lx of [x + 4, x + w - 7]) { fyll(lx, sy - 3, 3, 3, '#221a26'); fyll(lx + 1, sy - 2, 1, 1, '#f8d838'); }  // lamporna
   skriv(kapa(s, w - 8), L.w / 2, sy + 4, { mitt: true, f: tra ? F.text : F.blek });
+  // r2-s3: butikens betyg på en liten skylt under namnet. Ett tryck på skyltarna förklarar betyget.
+  const pw = STJ_W + 6, px = Math.round(L.w / 2 - pw / 2), py = sy + h - 1;
+  fyll(px + 1, py + 1, pw, 9, 'rgba(20,10,8,0.45)'); fyll(px, py, pw, 9, '#221a26'); fyll(px + 1, py + 1, pw - 2, 7, '#3a2a30');
+  stjarnor(px + 3, py + 2, betyg());
+  yta('butik_betyg', Math.min(x, px), sy, Math.max(w, pw), h + 9, () => H.betyg?.(), { marg: 2 });
 }
 // ---------- r2-a1: utbyggnaden ----------
 // Butiken har redan sina nya mått när animationen börjar. Väggarna glider ut på 1 s från de gamla måtten med en
@@ -247,7 +252,7 @@ function fallDy(id, t) {
 // s9: den streckade rutan på fasaden visar nästa utbyggnad och skylten öppnar den
 function ritaUtbyggnad(t, H) {
   const n = nastaYta();
-  if (!n) { namnSkylt(L.wy - 6); return; }
+  if (!n) { namnSkylt(L.wy - 6, H); return; }
   const Rn = ytaRekt(ytaNr() + 1), x0 = rx(Rn.c0) - SIDA, x1 = rx(Rn.c1 + 1) + SIDA, y0 = ry(Rn.r0) - GLIPA - VAGG_H, y1 = L.dorrY;
   // byggplatsen är lite mörkare än fasaden runt om
   fyll(x0, y0, x1 - x0, L.wy - y0, 'rgba(20,10,8,0.28)');
@@ -271,7 +276,7 @@ function ritaUtbyggnad(t, H) {
   if (tw <= x1 - x0 - 8 && (iRutan ? sy - ty >= 11 : L.wy - y0 >= 12)) {
     skriv(vaxa, (x0 + x1) / 2 + 1, ty + 1, { mitt: true, f: F.kant }); skriv(vaxa, (x0 + x1) / 2, ty, { mitt: true, f: F.gul0 });
   }
-  namnSkylt(Math.min(iRutan ? Math.max(L.top, y0) : sy, y0) - 6);
+  namnSkylt(Math.min(iRutan ? Math.max(L.top, y0) : sy, y0) - 6, H);
   fyll(sx + 2, sy + 2, w, hh, 'rgba(20,10,8,0.5)'); fyll(sx, sy, w, hh, '#221a26'); fyll(sx + 1, sy + 1, w - 2, hh - 2, '#c4925a'); fyll(sx + 1, sy + 1, w - 2, 1, '#e2b880');
   skriv(s1, sx + w / 2, sy + 3, { mitt: true, f: F.text });
   const bx = sx + Math.round((w - bredden(s2) - ik.width - 3) / 2); rita(ik, bx, sy + 12); skriv(s2, bx + ik.width + 3, sy + 14, { f: kan && S.mynt >= ytaKost() ? F.text : F.text2 });

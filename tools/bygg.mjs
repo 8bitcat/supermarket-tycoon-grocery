@@ -225,6 +225,36 @@ if (ska('dekor')) {
   await bild(p, '16c-dekor-butik');
   await p.close();
 }
+// r2-s3: butikens betyg syns på skylten och på kvittot; glada kunder drar upp och arga drar ner
+if (ska('betyg')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 7, r: 8 }];
+  const s = spar({ avd: ['frukt', 'brod'], niva: 4, yta: 2, lay, station: false });
+  s.b[0].betyg = { p: 30, m: 2 };
+  const p = await sida('betyg', s);
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  await vanta(p, 800);
+  const fem = await p.evaluate(() => window.__betyg());
+  await bild(p, '17-betyg-skylt');
+  { const z = await p.evaluate(() => window.__yta('butik_betyg')); if (z) await narbild(p, '17a-betyg-nara', z.x + z.w / 2, z.y + z.h / 2, 40); }
+  await tryck(p, 'butik_betyg'); await vanta(p, 600);
+  const ruta = await p.evaluate(() => window.__D.namn);
+  await bild(p, '17b-betyg-info');
+  await p.evaluate(() => window.__stang()); await vanta(p, 400);
+  // tio arga kunder drar ner betyget
+  await p.evaluate(() => { window.__S.b[0].betyg = { p: 2, m: 2 }; });
+  const tre = await p.evaluate(() => window.__betyg());
+  await p.evaluate(() => { for (let i = 0; i < 12; i++) { window.__nyKund(); const k = window.__SIM.kunder.at(-1); k.bubbla = { typ: 'arg', t: 0 }; } });
+  await vanta(p, 600);
+  const ett = await p.evaluate(() => ({ b: window.__betyg(), g: window.__S.b[0].betyg }));
+  await narbild(p, '17c-betyg-ett', ...(await p.evaluate(() => { const z = window.__yta('butik_betyg'); return [z.x + z.w / 2, z.y + z.h / 2]; })), 40);
+  // kvittot
+  await p.evaluate(() => window.__visa('kvitto', { n: 3, kunder: 40, varor: 90, tappade: 2, salt: 1200, bonus: 120, rad: '' }));
+  await vanta(p, 2500); await bild(p, '17d-betyg-kvitto');
+  console.log('betyg fem', fem, 'tre', tre, 'efter arga', JSON.stringify(ett), 'ruta', ruta);
+  if (fem !== 5 || tre !== 3 || ett.b > 2) fel.push('betyg: stjärnorna räknades fel');
+  if (ruta !== 'info') fel.push('betyg: skylten öppnade ingen förklaring');
+  await p.close();
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

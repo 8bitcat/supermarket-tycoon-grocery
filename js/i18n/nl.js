@@ -487,4 +487,6 @@ export default {
   "Near the entrance: 10% more customers.": "Bij de ingang: 10% meer klanten.",
   "Fountain": "Fontein",
   "10% more customers, happier nearby.": "10% meer klanten, vrolijker in de buurt.",
+  "Shop rating": "Beoordeling van de winkel",
+  "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Je winkel heeft {0} van de 5 sterren. Blije klanten en hartjes verhogen de beoordeling. Lange rijen, lege schappen, oude waren en boze klanten verlagen haar. Meer sterren trekken meer klanten.",
 };

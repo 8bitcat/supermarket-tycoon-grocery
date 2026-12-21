@@ -487,4 +487,6 @@ export default {
   "Near the entrance: 10% more customers.": "Girişe yakın: %10 daha fazla müşteri.",
   "Fountain": "Çeşme",
   "10% more customers, happier nearby.": "%10 daha fazla müşteri, yakında daha mutlu.",
+  "Shop rating": "Mağaza puanı",
+  "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Mağazanın 5 üzerinden {0} yıldızı var. Mutlu müşteriler ve kalpler puanı yükseltir. Uzun kuyruklar, boş raflar, eski ürünler ve kızgın müşteriler düşürür. Daha çok yıldız daha çok müşteri getirir.",
 };

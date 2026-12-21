@@ -1,13 +1,13 @@
 // Supermarket Tycoon – alla rutor. Varje ruta är ett kvitto som matas ut ur kassaapparaten uppifrån (pappret växer
 // nedåt på en femtedels sekund), med rubriken på en gul prislapp och knapparna som kassatangenter.
 // Innehållet rullar med fingret när det inte får plats.
-import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger } from './yta.js';
+import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger, stjarnor, STJ_W } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
   GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING } from './data.js';
 import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
-  utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa } from './spar.js';
+  utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg } from './spar.js';
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
 import { portratt, utseende } from './folk.js';
@@ -432,6 +432,8 @@ const RUTOR = {
       if (d.tappade) post(T(['Customers who left', 'Kunder som gick']), tal(d.tappade), F.rod2);
       post(T(['Sales', 'Försäljning']), tal(d.salt));
       post(T(['Closing bonus', 'Bonus vid stängning']), '+' + tal(d.bonus), F.gron3);
+      // r2-s3: butikens betyg efter dagen
+      skriv(T(['Shop rating', 'Butikens betyg']), r.ix, y, { f: F.text }); stjarnor(r.ix + r.iw - STJ_W, y + 1, betyg()); y += 11;
       streck(r.ix, y, r.iw); y += 5;
       skriv(T(['TOTAL', 'SUMMA']), r.ix, y, { f: F.text }); skriv(tal(d.salt + d.bonus), r.ix + r.iw, y, { hoger: true, f: F.text }); y += 14;
       y += dubblaRad(r, y, d.salt + d.bonus, 'kvitto', d.n);

@@ -410,3 +410,15 @@ export const nastaYta = () => YTOR[ytaNr() + 1] || null;
 export const ytaKost = () => { const n = nastaYta(); return n ? Math.round(n.kost * butikF()) : null; };
 export const kanByggaUt = () => { const n = nastaYta(); return !!n && B().niva >= n.niva && S.mynt >= ytaKost(); };
 export function byggUt() { if (!kanByggaUt()) return false; S.mynt -= ytaKost(); B().yta = ytaNr() + 1; layAndrad(); return true; }
+
+// r2-s3: butikens betyg, 1–5 stjärnor. Glada kunder och hjärtan drar upp; sura, arga, tomma hyllor och gammalt drar ner.
+// Varje ny dag väger det gamla hälften, så betyget följer hur butiken sköts nu. Fler stjärnor ger fler kunder.
+const BETYG_PLUS = { glad: 1, hjarta: 1.5 }, BETYG_MINUS = { sur: 1, arg: 1.5, tom: 1, fy: 1 };
+export const BETYG_F = [1, 0.85, 0.93, 1, 1.07, 1.15];
+const betygG = () => (B().betyg ??= { p: 2, m: 2 });
+export function betygRakna(typ) {
+  const g = betygG();
+  if (BETYG_PLUS[typ]) g.p += BETYG_PLUS[typ]; else if (BETYG_MINUS[typ]) g.m += BETYG_MINUS[typ];
+}
+export function betyg() { const g = betygG(); return Math.max(1, Math.min(5, Math.round(1 + 4 * g.p / (g.p + g.m)))); }
+export function betygNyDag() { const g = betygG(); g.p = g.p * 0.5 + 1; g.m = g.m * 0.5 + 1; }

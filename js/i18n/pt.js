@@ -487,4 +487,6 @@ export default {
   "Near the entrance: 10% more customers.": "Perto da entrada: 10% mais clientes.",
   "Fountain": "Fonte",
   "10% more customers, happier nearby.": "10% mais clientes, mais felizes por perto.",
+  "Shop rating": "Avaliação da loja",
+  "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "A tua loja tem {0} de 5 estrelas. Clientes contentes e corações sobem a avaliação. Filas longas, prateleiras vazias, produtos velhos e clientes zangados descem-na. Mais estrelas trazem mais clientes.",
 };

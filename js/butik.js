@@ -3,7 +3,7 @@
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
 import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, MAX_K, RUTA, DEKOR_TALAMOD } from './data.js';
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen, korgar,
-  dekorNara, dekorKunder, staller } from './spar.js';
+  dekorNara, dekorKunder, staller, betyg, betygRakna, BETYG_F } from './spar.js';
 import { L, vagMellan, vidHyllan, punkt, ry } from './plan.js';
 import { gangKarta, gar, ruta, dorrRuta } from './rutnat.js';
 import { utseende } from './folk.js';
@@ -303,7 +303,7 @@ export function uppdatera(dt) {
   const skylt = S.skylt > Date.now() ? 2 : 1, rus = rusning();
   if (rus && !SIM.rus) H.rusning?.();
   SIM.rus = rus;
-  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt / (rus ? 2 : 1) / (1 + dekorKunder());
+  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt / (rus ? 2 : 1) / (1 + dekorKunder()) / BETYG_F[betyg()];
   const max = rus ? Math.min(24, Math.round((4 + oppna.length * 2) * 1.5)) : Math.min(18, 4 + oppna.length * 2);
   // s9: kunder kommer bara när det finns en avdelning och en kassa i butiken
   if (!SIM.paus && !SIM.ingaNya && dagOppen() && oppna.length && oppnaKassor().length) {
@@ -316,6 +316,7 @@ export function uppdatera(dt) {
   }
   // kunderna
   for (const k of SIM.kunder) {
+    if (k.bubbla && !k.bubbla.r) { k.bubbla.r = 1; betygRakna(k.bubbla.typ); }   // r2-s3: varje bubbla räknas en gång
     if (k.bubbla) { k.bubbla.t += dt; if (k.bubbla.t > (k.bubbla.typ === 'prat' ? PRAT_SEK : 1.4)) k.bubbla = null; }
     if (k.fas === 'in') {
       if (!rorelse(k, dt, GA)) continue;

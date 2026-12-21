@@ -10,7 +10,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
-  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor } from './spar.js';
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
@@ -150,10 +150,10 @@ function forstaKundGick() { if (S.sett.kundGick) return; S.sett.kundGick = true;
 function dagSlut() {
   const d = B().dag, bonus = Math.round(d.salt * 0.1);
   S.mynt += bonus; spara(true);
-  ljud.spela('kassa'); st8('dag_' + Math.min(d.n, 30));
+  ljud.spela('kassa'); st8('dag_' + Math.min(d.n, 30)); st8('betyg_' + betyg());
   const rekord = d.salt > (B().basta || 0); if (rekord) B().basta = d.salt;
   visa('kvitto', { n: d.n, kunder: d.kunder, varor: d.varor, tappade: d.tappade, salt: d.salt, bonus, rad: rekord && d.n > 1 ? T(['A new record day!', 'Ett nytt rekord!']) : '', sedan: () => {
-    Object.assign(B().dag, { n: d.n + 1, salt: 0, kunder: 0, tappade: 0, varor: 0 }); spara(true);
+    Object.assign(B().dag, { n: d.n + 1, salt: 0, kunder: 0, tappade: 0, varor: 0 }); betygNyDag(); spara(true);
     nyDag(); rapportera();
     if (rekord && d.n > 2) happyMoment('rekord', speldagar());
     if (canAsk() && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
@@ -199,6 +199,7 @@ const scenH = {
   bygget: (d) => visa('bygget', { avd: d }), gava: () => visa('gava'),
   // s9: byggläget, utbyggnaden och kunderna som smiter
   utbygg: () => { if (!guideAktiv()) visa('utbygg'); },
+  betyg: () => { if (guideAktiv()) return; st8('betyg_info'); visa('info', { titel: T(['Shop rating', 'Butikens betyg']), text: T(['Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.', 'Butiken har {0} av 5 stjärnor. Glada kunder och hjärtan drar upp betyget. Långa köer, tomma hyllor, gamla varor och arga kunder drar ner det. Fler stjärnor ger fler kunder.'], betyg()) }); },
   fanga: (k) => { if (fanga(k)) ljud.spela('pip'); },
   valj: (id) => { if (G.bygg) G.bygg.vald = G.bygg.vald === id ? null : id; ljud.spela('tap'); },
   byggFlytta: (x, y, drar) => byggFlytta(x, y, drar),
@@ -317,6 +318,7 @@ function ritaByggList(t, y) {
   tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' && !(guideAktiv() && !g.rord) ? 'gron' : 'gradde', ikon: g.gem ? R.ikon('gem') : g.kost ? R.ikon('mynt') : null });
 }
 window.__granne = { par: () => grannPar(), pris: (d) => varaPris(d) };
+window.__betyg = () => betyg();
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };
 
 // ---------- erbjudanden (G2 Startkorgen och köpen där spelaren möter dem) ----------

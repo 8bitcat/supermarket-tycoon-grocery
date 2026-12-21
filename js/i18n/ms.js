@@ -487,4 +487,6 @@ export default {
   "Near the entrance: 10% more customers.": "Dekat pintu masuk: 10% lebih ramai pelanggan.",
   "Fountain": "Pancutan air",
   "10% more customers, happier nearby.": "10% lebih ramai pelanggan, lebih gembira berdekatan.",
+  "Shop rating": "Penilaian kedai",
+  "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Kedai anda ada {0} daripada 5 bintang. Pelanggan gembira dan hati menaikkannya. Barisan panjang, rak kosong, barang lama dan pelanggan marah menurunkannya. Lebih banyak bintang membawa lebih ramai pelanggan.",
 };

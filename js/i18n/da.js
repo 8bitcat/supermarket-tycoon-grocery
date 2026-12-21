@@ -487,4 +487,6 @@ export default {
   "Near the entrance: 10% more customers.": "Tæt på indgangen: 10 % flere kunder.",
   "Fountain": "Springvand",
   "10% more customers, happier nearby.": "10 % flere kunder, gladere tæt på.",
+  "Shop rating": "Butikkens bedømmelse",
+  "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Din butik har {0} af 5 stjerner. Glade kunder og hjerter trækker op. Lange køer, tomme hylder, gamle varer og vrede kunder trækker ned. Flere stjerner giver flere kunder.",
 };

@@ -487,4 +487,6 @@ export default {
   "Near the entrance: 10% more customers.": "Lähellä ovea: 10 % enemmän asiakkaita.",
   "Fountain": "Suihkulähde",
   "10% more customers, happier nearby.": "10 % enemmän asiakkaita, iloisempia lähellä.",
+  "Shop rating": "Kaupan arvosana",
+  "Your shop has {0} of 5 stars. Happy customers and hearts raise it. Long queues, empty shelves, old goods and angry customers lower it. More stars bring more customers.": "Kaupallasi on {0}/5 tähteä. Iloiset asiakkaat ja sydämet nostavat arvosanaa. Pitkät jonot, tyhjät hyllyt, vanhat tuotteet ja vihaiset asiakkaat laskevat sitä. Useampi tähti tuo enemmän asiakkaita.",
 };

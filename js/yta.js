@@ -207,3 +207,11 @@ export function lyssna({ tryck, ljud, vacka }) {
   });
   duk.addEventListener('pointercancel', () => { finger.ner = false; finger.yta = null; });
 }
+
+// r2-s3: butikens betyg som fem små stjärnor (5 × 5 bildpunkter, 1 emellan). Tända är gula, släckta mörka.
+const STJ = ['..x..', '.xxx.', 'xxxxx', '.xxx.', '.x.x.'];
+export const STJ_W = 29;
+export function stjarnor(x, y, n) {
+  for (let i = 0; i < 5; i++) for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++)
+    if (STJ[r][c] === 'x') fyll(x + i * 6 + c, y + r, 1, 1, i < n ? (r < 2 ? '#fff0a0' : '#f8c838') : '#5a4a4e');
+}
