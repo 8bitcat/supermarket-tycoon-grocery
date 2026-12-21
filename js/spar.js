@@ -160,6 +160,19 @@ export function utseKop(del, id) {
 }
 export function utseVal(del, id) { if (!utseAger(del, id)) return false; utse().val[del] = id || null; spara(true); return true; }
 
+// ---------- butikens steg (grafiken): 0 Hildas slitna hörnbutik, 1 uppfräschad, 2 riktig butik, 3 stormarknaden ----------
+// Steget följer antalet avdelningar i butiken: 3 (mejeriet) → 1, 5 (charkdisken) → 2, 8 (kaffebaren) → 3. De nya
+// butikerna i andra stadsdelar börjar uppfräschade. B().steg = det steg spelaren har sett avtäckas (main.js firar
+// när stegNu() går förbi det); en gammal sparfil utan fältet hamnar direkt på steget som motsvarar framstegen.
+export const STEG_AVD = [0, 3, 5, 8];
+export function stegFor(b, i) { const n = AVD_ORDNING.filter((d) => b.avd[d]).length; return Math.max(i > 0 ? 1 : 0, n >= STEG_AVD[3] ? 3 : n >= STEG_AVD[2] ? 2 : n >= STEG_AVD[1] ? 1 : 0); }
+export const stegNu = () => stegFor(B(), S.butik);
+const STEG_TVING = /[?&]steg=([0-3])/.exec(location.search)?.[1];
+export function stegSett() { const b = B(); if (b.steg == null || b.steg > stegNu()) b.steg = stegNu(); return STEG_TVING != null ? +STEG_TVING : b.steg; }
+export function stegKlart() { B().steg = stegNu(); spara(true); }
+// så många avdelningar som krävs för nästa steg (null = stormarknaden är nådd)
+export const stegNasta = () => (stegNu() >= 3 ? null : STEG_AVD[stegNu() + 1]);
+
 export const forb = (k) => B().forb[k] || 0;
 export const pris = (d) => Math.round(AVD[d].pris * butikF() * (1 + forb('pris') * 0.1) * (kampanj().avd === d ? KAMPANJ_F : 1));
 export const inkop = (d) => Math.max(1, Math.round(AVD[d].pris * butikF() * INKOP));

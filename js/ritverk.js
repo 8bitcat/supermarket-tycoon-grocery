@@ -624,7 +624,7 @@ export function vagn(sida, farger = [], guld = false, spegel = false) {
 // korg- och vagnstationen vid entrén: en hög röda korgar på ett stålställ med grön skylt, och (med uppgraderingen
 // Kundvagnar) tre vagnar inskjutna i varandra vid ett räcke med blå skylt
 export const STATION_H = 24;
-export const stationW = (vagnar) => (vagnar ? 34 : 16);
+export const stationW = (vagnar) => (vagnar ? 30 : 16);
 export function station(vagnar = false, guld = false) {
   return cache(`station:${vagnar}:${guld}`, stationW(vagnar), STATION_H, (P) => {
     const b = 21, r = rampOf(0xd8303a);
@@ -634,17 +634,17 @@ export function station(vagnar = false, guld = false) {
     P.hl(5, b - 16, 5, STEEL[4]); P.px(4, b - 15, STEEL[2]); P.px(10, b - 15, STEEL[2]);
     P.vl(13, b - 19, 17, STEEL[2]); P.rect(9, b - 20, 6, 4, GREEN); P.hl(9, b - 20, 6, GREEN_HI); P.hl(10, b - 18, 3, 0xffffff); P.px(11, b - 19, 0xffffff);
     if (vagnar) {
-      const S = guld ? [0x6a4a10, 0x9a6a14, 0xd89a1a, 0xf8d838, 0xfff2a0] : STEEL, x0 = 16;
-      for (const x of [x0, x0 + 15]) { P.vl(x, b - 13, 13, STEEL[3]); P.vl(x + 1, b - 13, 13, STEEL[1]); }
-      P.hl(x0, b - 13, 17, STEEL[4]);
+      const S = guld ? [0x6a4a10, 0x9a6a14, 0xd89a1a, 0xf8d838, 0xfff2a0] : STEEL, x0 = 15;
+      for (const x of [x0, x0 + 12]) P.vl(x, b - 13, 13, STEEL[1]);
+      P.hl(x0, b - 13, 13, STEEL[4]);
       for (let i = 0; i < 3; i++) {
-        const x = x0 + 2 + i * 3;
+        const x = x0 + 1 + i * 2;
         for (let y = b - 10; y <= b - 5; y++) { const l = x + Math.round(((y - b + 10) / 5) * 2); for (let xx = l; xx <= x + 8; xx++) P.px(xx, y, xx === l ? S[4] : xx === x + 8 ? S[1] : (xx % 2 === 0 || y % 2 === 0) ? S[2] : mix(S[3], 0xd8dee6, 0.35)); }
         P.hl(x - 1, b - 10, 10, S[4]); P.hl(x + 2, b - 4, 7, S[1]);
         P.rect(x + 2, b - 2, 2, 1, 0x1a1a1e); P.rect(x + 7, b - 2, 2, 1, 0x1a1a1e); P.px(x + 3, b - 3, S[2]); P.px(x + 7, b - 3, S[1]);
         if (i === 2) { P.line(x + 9, b - 10, x + 10, b - 12, S[3]); P.rect(x + 10, b - 14, 2, 2, guld ? RED : GREEN); }
       }
-      const sx = x0 + 9; P.vl(sx + 3, b - 17, 4, STEEL[2]);
+      const sx = x0 + 4; P.vl(sx + 3, b - 17, 4, STEEL[2]);
       P.rect(sx, b - 22, 7, 5, 0x1f5ab0); P.hl(sx, b - 22, 7, 0x4a82d8); P.px(sx + 1, b - 21, 0xffffff); P.hl(sx + 2, b - 20, 4, 0xffffff); P.hl(sx + 2, b - 19, 3, 0xffffff);
     }
     P.outline(OUT, 0.5);

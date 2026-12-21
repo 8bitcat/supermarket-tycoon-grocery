@@ -5,6 +5,7 @@
 import { F, Y, c, fyll, prick1, rita, genom, skriv, markskugga } from './yta.js';
 import { skrivText, bredden } from './typsnitt.js';
 import * as R from './ritverk.js';
+import { Pix, OUT } from './pix.js';
 
 // ---------- stora bokstäver ----------
 const storMinne = new Map();
@@ -18,7 +19,7 @@ export function storText(s, ramp = [F.gul0, F.gul, F.gul3]) {
   const w = bredden(s) + 2, h = 11, tmp = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = tmp.getContext('2d');
   skrivText(g, s, 1, 1, { f: '#000000' });
   const d = g.getImageData(0, 0, w, h).data, pa = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 128;
-  const [l, m, mm] = ramp.map(hex), P = window.ARK.Pix(w * 2 + 2, h * 2 + 2);
+  const [l, m, mm] = ramp.map(hex), P = new Pix(w * 2 + 2, h * 2 + 2);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!pa(x, y)) continue;
     const X = x * 2 + 1, Yy = y * 2 + 1;
@@ -26,8 +27,8 @@ export function storText(s, ramp = [F.gul0, F.gul, F.gul3]) {
     if (!pa(x, y - 1)) P.rect(X, Yy, 2, 1, l);
     if (!pa(x, y + 1)) P.rect(X, Yy + 1, 2, 1, mm);
   }
-  P.kontur();
-  b = P.canvas(); storMinne.set(nyckel, b);
+  P.outline(OUT, 1);
+  b = P.flush(); storMinne.set(nyckel, b);
   return b;
 }
 

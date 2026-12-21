@@ -3,6 +3,7 @@
 // Formspråket är butikens: rutor av kvittopapper med tandad avrivningskant och streckade rader, rubriker på gula
 // prislappar med hål och snöre, och knappar som kassaapparatens tangenter (en tjock framkant som trycks ner).
 import { skrivText, bredden, radbryt, RAD } from './typsnitt.js';
+import { Pix } from './pix.js';
 
 // Konceptets palett (#3a2422 mörk, #8a5a3c brun, #fbeed6 grädde, #e2563a röd, #6fae4a grön) utbyggd till ramper.
 export const F = {
@@ -77,8 +78,8 @@ export function kapa(s, max) {
 const skuggCache = new Map();
 export function markskugga(cx, cy, rx) {
   let b = skuggCache.get(rx);
-  if (!b) { const ry = Math.max(1, Math.round(rx * 0.45)), P = window.ARK.Pix(rx * 2 + 1, ry * 2 + 1); P.ellips(rx, ry, rx, ry, 0x1e1a14); b = P.canvas(); skuggCache.set(rx, b); }
-  genom(0.28, () => c.drawImage(b, Math.round(cx - rx), Math.round(cy - b.height / 2)));
+  if (!b) { const ry = Math.max(1, Math.round(rx * 0.45)), P = new Pix(rx * 2 + 1, ry * 2 + 1); P.ellips(rx, ry, rx, ry, 0x140c1e); b = P.flush(); skuggCache.set(rx, b); }
+  genom(0.3, () => c.drawImage(b, Math.round(cx - rx), Math.round(cy - b.height / 2)));
 }
 
 // ---------- kvittopapper ----------
