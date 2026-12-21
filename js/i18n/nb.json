@@ -473,5 +473,6 @@
  "The shop is bigger: {0} × {1} squares!": "Butikken er større: {0} × {1} ruter!",
  "Place: {0}": "Sett ut: {0}",
  "The shop is full! Expand · {0}": "Butikken er full! Bygg ut · {0}",
- "Expand": "Bygg ut"
+ "Expand": "Bygg ut",
+ "Room to grow": "Her kan butikken vokse"
 }

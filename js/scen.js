@@ -54,7 +54,7 @@ export function ritaButik(t, H) {
   if (!ordnad()) ordna();
   lappar = [];
   // utanför butiken: Hildas oinredda förråd och gatan
-  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top), 0, L.top);
+  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett()), 0, L.top);
   ritaUtbyggnad(t, H);
   // bakgrunden: en färdig bild, eller två under lyftet med randen emellan
   const bh = L.dorrY + DORR_H - L.wy;
@@ -132,10 +132,26 @@ function ritaBana(k) {
   for (let yy = y + 2; yy < y + h - 2; yy += 3) fyll(x + 2, yy, 8, 1, '#30343c');
   fyll(x + 1, y + 1, 10, 1, '#5a5e68');
 }
-// s9: Hildas förråd utanför butiken: den streckade rutan visar nästa utbyggnad och skylten öppnar den
+// r2-u2: butikens namnskylt på husets fasad, centrerad med underkanten på y (hoppas över om den inte får plats).
+// Steg 0 är en gammal träskylt med mörk text, från steg 1 en grön skylt med ljus text och två små lampor.
+function namnSkylt(y) {
+  const s = T(BUTIKER[S.butik].namn), w = Math.min(L.w - 8, bredden(s) + 14), h = 15, x = Math.round(L.w / 2 - w / 2), sy = y - h;
+  if (sy < L.top + 2) return;
+  const tra = stegSett() === 0;
+  fyll(x + 2, sy + 2, w, h, 'rgba(20,10,8,0.45)');
+  fyll(x, sy, w, h, '#221a26');
+  fyll(x + 1, sy + 1, w - 2, h - 2, tra ? '#9a6a3a' : '#229a4a'); fyll(x + 1, sy + 1, w - 2, 1, tra ? '#c4925a' : '#5ad07a'); fyll(x + 1, sy + h - 2, w - 2, 1, tra ? '#6a4424' : '#0e4a24');
+  if (tra) { fyll(x + 3, sy + 3, 1, 1, '#221a26'); fyll(x + w - 4, sy + h - 4, 1, 1, '#221a26'); }                   // spikar
+  else for (const lx of [x + 4, x + w - 7]) { fyll(lx, sy - 3, 3, 3, '#221a26'); fyll(lx + 1, sy - 2, 1, 1, '#f8d838'); }  // lamporna
+  skriv(kapa(s, w - 8), L.w / 2, sy + 4, { mitt: true, f: tra ? F.text : F.blek });
+}
+// s9: den streckade rutan på fasaden visar nästa utbyggnad och skylten öppnar den
 function ritaUtbyggnad(t, H) {
-  const n = nastaYta(); if (!n) return;
+  const n = nastaYta();
+  if (!n) { namnSkylt(L.wy - 6); return; }
   const Rn = ytaRekt(ytaNr() + 1), x0 = rx(Rn.c0) - SIDA, x1 = rx(Rn.c1 + 1) + SIDA, y0 = ry(Rn.r0) - GLIPA - VAGG_H, y1 = L.dorrY;
+  // byggplatsen är lite mörkare än fasaden runt om
+  fyll(x0, y0, x1 - x0, L.wy - y0, 'rgba(20,10,8,0.28)');
   const p = Math.floor(t * 2) % 2 ? '#f8d838' : '#221a26';
   for (let x = x0; x < x1; x += 4) { fyll(x, y0, 2, 1, p); fyll(x + 2, y0, 2, 1, p === '#221a26' ? '#f8d838' : '#221a26'); }
   for (let y = y0; y < y1; y += 4) for (const xx of [x0, x1 - 1]) { fyll(xx, y, 1, 2, p); fyll(xx, y + 2, 1, 2, p === '#221a26' ? '#f8d838' : '#221a26'); }
@@ -143,11 +159,20 @@ function ritaUtbyggnad(t, H) {
   const kan = B().niva >= n.niva, s1 = T(['Expand', 'Bygg ut']), s2 = kan ? tal(ytaKost()) : T(['Level {0}', 'Nivå {0}'], n.niva);
   const ik = R.ikon(kan ? 'mynt' : 'las'), w = Math.max(bredden(s1), bredden(s2) + ik.width + 3) + 10, hh = 24;
   let sx = Math.round(L.sx + L.sw / 2 - w / 2), sy = Math.round((Math.max(L.top, y0) + L.wy) / 2 - hh / 2);
+  let iRutan = true;
   if (L.wy - Math.max(L.top, y0) < hh + 4) {
-    // för trångt i förrådet: skylten står ovanför den streckade rutan, annars bredvid butiken
+    // för trångt i rutan: skylten står ovanför den streckade rutan, annars bredvid butiken
+    iRutan = false;
     if (y0 - 4 - hh >= L.top + 2) sy = y0 - 4 - hh;
     else { sy = L.wy + 4; sx = L.sx - w - 3 >= 2 ? L.sx - w - 3 : L.sx + L.sw + 3; if (sx + w > L.w - 2) return; }
   }
+  // r2-u2: «Här kan butiken växa» i den streckade rutan, och namnskylten högst upp på fasaden
+  const vaxa = T(['Room to grow', 'Här kan butiken växa']), tw = bredden(vaxa);
+  const ty = iRutan ? Math.max(L.top, y0) + 3 : Math.round((y0 + L.wy) / 2) - 4;
+  if (tw <= x1 - x0 - 8 && (iRutan ? sy - ty >= 11 : L.wy - y0 >= 12)) {
+    skriv(vaxa, (x0 + x1) / 2 + 1, ty + 1, { mitt: true, f: F.kant }); skriv(vaxa, (x0 + x1) / 2, ty, { mitt: true, f: F.gul0 });
+  }
+  namnSkylt(Math.min(iRutan ? Math.max(L.top, y0) : sy, y0) - 6);
   fyll(sx + 2, sy + 2, w, hh, 'rgba(20,10,8,0.5)'); fyll(sx, sy, w, hh, '#221a26'); fyll(sx + 1, sy + 1, w - 2, hh - 2, '#c4925a'); fyll(sx + 1, sy + 1, w - 2, 1, '#e2b880');
   skriv(s1, sx + w / 2, sy + 3, { mitt: true, f: F.text });
   const bx = sx + Math.round((w - bredden(s2) - ik.width - 3) / 2); rita(ik, bx, sy + 12); skriv(s2, bx + ik.width + 3, sy + 14, { f: kan && S.mynt >= ytaKost() ? F.text : F.text2 });

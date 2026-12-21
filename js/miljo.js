@@ -332,16 +332,26 @@ export function utsePrev(del, id, steg, butik) {
   return b;
 }
 
-// ---------- s9: det som ligger utanför butiken ----------
-// Butiken är bara en del av huset: resten är Hildas gamla förråd som ännu inte är renoverat (mörka, dammiga golvbrädor
-// i halvmörker), och under fasaden ligger gatan med kullersten. Cachas per storlek.
+// ---------- s9 / r2-u2: det som ligger utanför butiken ----------
+// Butiken är bara en del av huset. Runt och ovanför den syns husets tegelfasad med fönster (r2-u2: förut mörka
+// golvbrädor, som gjorde att den lilla butiken såg ut att sväva i en tom tredjedel av skärmen), och under ligger gatan
+// med kullersten. Fasaden följer butikens steg: steg 0 sotigt tegel med ett par igenspikade fönster, steg 1 rent tegel,
+// steg 2–3 varmare tegel med blomlådor. Fönstren sitter i ett fast rutnät räknat från gatan, så att de står still när
+// butiken byggs ut. Ljuset kommer uppifrån vänster. Cachas per storlek och steg.
+const TEGEL = [
+  [0x2e1a1a, 0x4e2c26, 0x6a3c30, 0x82503c, 0x9a6448],     // steg 0: sotigt
+  [0x3a1c1c, 0x62302a, 0x8a4434, 0xa65a42, 0xc0765a],     // steg 1: rent
+  [0x3e1e1c, 0x6c362a, 0x985036, 0xb66848, 0xd08660],     // steg 2–3: varmt
+];
+const FOG = [0x241a1e, 0x5a4a44, 0x6e5e56];
+const FONSTER_W = 14, FONSTER_H = 18, FONSTER_DX = 30, FONSTER_DY = 38;
 const uteMinne = new Map();
-export function utsida(w, h, gataY) {
-  const nyckel = `${w}:${h}:${gataY}`;
+export function utsida(w, h, gataY, steg = 0) {
+  const nyckel = `${w}:${h}:${gataY}:${steg}`;
   let b = uteMinne.get(nyckel);
   if (b) return b;
-  if (uteMinne.size > 4) uteMinne.clear();
-  const P = new Pix(w, h), MORK = [0x1a1218, 0x2a1e20, 0x3a2a26, 0x4a382e, 0x5a463a];
+  if (uteMinne.size > 6) uteMinne.clear();
+  const P = new Pix(w, h), pal = TEGEL[Math.min(2, steg)], fog = FOG[Math.min(2, steg)];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (y >= gataY) {
       // kullersten: rundade stenar i grått med mörka fogar
@@ -351,10 +361,50 @@ export function utsida(w, h, gataY) {
       P.px(x, y, c);
       continue;
     }
-    let c = plank(x, y, MORK, 31, 0);
-    if (vnoise(x, y, 13, 33) > 0.7) c = mix(c, 0x8a7a66, 0.18);                    // damm
+    // tegel: 8 × 4 bildpunkter i förband, fog nere och till höger, ljus överkant
+    const yy = gataY - 1 - y, rad = Math.floor(yy / 4), off = (rad & 1) * 4, bx = (x + off) % 8, ly = 3 - (yy % 4);
+    const sten = Math.floor((x + off) / 8), v = hash(sten, rad, 41);
+    let c;
+    if (ly === 3 || bx === 7) c = fog;
+    else {
+      const i = v < 0.18 ? 1 : v > 0.86 ? 3 : 2;
+      c = pal[ly === 0 || bx === 0 ? Math.min(4, i + 1) : i];
+      if (steg === 0 && vnoise(x, y, 11, 43) > 0.62) c = mix(c, 0x1a1012, 0.35);                  // sot
+    }
+    if (yy < 3) c = mix(c, 0x1a1012, 0.4 - yy * 0.12);                                              // skugga mot gatan
     P.px(x, y, c);
+  }
+  // fönstren: rader uppåt från gatan, kolumner från vänster
+  for (let rad = 0; ; rad++) {
+    const fy = gataY - 14 - FONSTER_H - rad * FONSTER_DY;
+    if (fy < 2) break;
+    for (let kol = 0; kol * FONSTER_DX + 8 + FONSTER_W <= w; kol++) fonster(P, kol * FONSTER_DX + 8, fy, steg, hash(kol, rad, 47));
   }
   b = P.flush(); uteMinne.set(nyckel, b);
   return b;
+}
+// ett fönster med krämvit karm, spröjs, mörkblått glas med en ljusstrimma uppe till vänster och en fönsterbänk
+function fonster(P, x, y, steg, v) {
+  const W = FONSTER_W, H = FONSTER_H, KARM = [0xa89a86, 0xd8ccb8, 0xf2e8d6];
+  P.rect(x - 1, y - 1, W + 2, H + 2, 0x221a26);
+  P.rect(x, y, W, H, KARM[1]); P.hl(x, y, W, KARM[2]); P.vl(x, y, H, KARM[2]);
+  const gx = x + 2, gy = y + 2, gw = W - 4, gh = H - 4;
+  P.rect(gx, gy, gw, gh, steg === 0 ? 0x26283a : 0x2e3c5e);
+  P.rect(gx, gy + gh - 4, gw, 4, steg === 0 ? 0x1e2030 : 0x26304c);                               // mörkare nertill
+  for (let i = 0; i < 4; i++) P.px(gx + 1 + i, gy + 4 - i, 0x6a86b0, 0.8);                          // ljusstrimma
+  P.vl(x + (W >> 1), gy, gh, KARM[0]); P.hl(gx, y + (H >> 1), gw, KARM[0]);                          // spröjs
+  // fönsterbänken
+  P.rect(x - 2, y + H + 1, W + 4, 2, 0x221a26); P.hl(x - 1, y + H + 1, W + 2, KARM[2]);
+  if (steg === 0 && v > 0.8) {
+    // igenspikat: tre brädor på snedden
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) P.hl(x - 1, y + 3 + i * 5 + j, W + 2, [0x6a4424, 0x9a6a3a, 0x4a2e18][j]);
+    P.px(x + 1, y + 4, 0x221a26); P.px(x + W - 2, y + 9, 0x221a26); P.px(x + 2, y + 14, 0x221a26);  // spikar
+  } else if (steg >= 2 && v > 0.45) {
+    // blomlåda under fönstret
+    P.rect(x - 1, y + H + 3, W + 2, 4, 0x221a26); P.rect(x, y + H + 3, W, 3, 0x6a4424); P.hl(x, y + H + 3, W, 0x9a6a3a);
+    for (let i = 0; i < W; i += 2) { P.px(x + i, y + H + 1, i % 4 ? 0x5ad07a : 0x229a4a); P.px(x + i + 1, y + H + 2, 0x229a4a); if (i % 6 === 2) P.px(x + i, y + H, i % 12 === 2 ? 0xe0303a : 0xf8d838); }
+  } else if (v < 0.25) {
+    // varm lampa inne i ett av fönstren
+    P.rect(gx + 1, gy + 1, gw - 2, gh - 6, steg === 0 ? 0x5a4a30 : 0x8a7040); P.vl(x + (W >> 1), gy, gh, KARM[0]); P.hl(gx, y + (H >> 1), gw, KARM[0]);
+  }
 }

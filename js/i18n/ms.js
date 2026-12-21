@@ -474,5 +474,6 @@ export default {
   "The shop is bigger: {0} × {1} squares!": "Kedai lebih besar: {0} × {1} petak!",
   "Place: {0}": "Letak: {0}",
   "The shop is full! Expand · {0}": "Kedai penuh! Besarkan · {0}",
-  "Expand": "Besarkan"
+  "Expand": "Besarkan",
+  "Room to grow": "Kedai boleh berkembang di sini"
 };

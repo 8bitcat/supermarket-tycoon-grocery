@@ -474,5 +474,6 @@ export default {
   "The shop is bigger: {0} × {1} squares!": "Sklep jest większy: {0} × {1} pól!",
   "Place: {0}": "Postaw: {0}",
   "The shop is full! Expand · {0}": "Sklep jest pełny! Rozbuduj · {0}",
-  "Expand": "Rozbuduj"
+  "Expand": "Rozbuduj",
+  "Room to grow": "Tu sklep może urosnąć"
 };

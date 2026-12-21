@@ -474,5 +474,6 @@ export default {
   "The shop is bigger: {0} × {1} squares!": "Kauppa on isompi: {0} × {1} ruutua!",
   "Place: {0}": "Aseta: {0}",
   "The shop is full! Expand · {0}": "Kauppa on täynnä! Laajenna · {0}",
-  "Expand": "Laajenna"
+  "Expand": "Laajenna",
+  "Room to grow": "Tähän kauppa voi kasvaa"
 };
