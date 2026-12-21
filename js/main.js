@@ -349,6 +349,7 @@ function kopt(k) {
 // ---------- kvittonas knappar ----------
 kvittoHandelser({
   ljud: (n) => ljud.spela(n),
+  rutaFel: (n) => st8('ruta_fel_' + n),
   visad: (namn) => {
     st8('ruta_' + namn); guideHandelse('ruta_' + namn);
     // p1: butik_oppnad med varifrån (mynt, gem, nav, meny, lager, bygget) och erbjudandena som egna platser

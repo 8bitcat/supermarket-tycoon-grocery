@@ -618,5 +618,8 @@ export function ritaKvitto(t) {
   if (!D.namn) return;
   const f = RUTOR[D.namn];
   if (!f) { D.namn = null; return; }
-  f(t);
+  // r2-u1: ett fel i en ruta får aldrig låsa spelet (rutan ritades om varje bild och kastade samma fel, så inget gick
+  // att trycka på). Rutan stängs och felet loggas en gång.
+  try { f(t); }
+  catch (e) { const n = D.namn; D.namn = null; console.error('ruta ' + n + ': ' + (e?.message || e)); H.rutaFel?.(n, e); }
 }

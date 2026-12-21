@@ -260,9 +260,24 @@ export function raknaKund(varor) {
 function slump(seed) { let s = seed | 0; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
 export function uppdragIdag() {
   const d = idag();
-  if (S.mal.dag === d && S.mal.butik === S.butik && S.mal.lista.length) return S.mal.lista;
-  const r = slump(dagNr(d) * 31 + S.butik * 7), oppna = oppnaAvd(), lista = [];
-  const typer = UPPDRAG_TYPER.slice().sort(() => r() - 0.5).slice(0, 3);
+  const oppna = oppnaAvd();
+  if (S.mal.dag === d && S.mal.butik === S.butik && S.mal.lista.length) {
+    // r2-u1: ett säljuppdrag som lottades när butiken var tom (eller vars avdelning är borta) får en öppen avdelning,
+    // eller blir ett kunduppdrag. Annars kraschade Mål och låste spelet.
+    for (const u of S.mal.lista) if (u.typ === 'salj' && !oppna.includes(u.avd)) {
+      if (oppna.length && !u.har) u.avd = oppna[0];
+      else if (!oppna.length && !u.har) {
+        // den typ som inte redan finns i listan (det finns alltid en, eftersom listan har tre av fyra typer)
+        const typ = UPPDRAG_TYPER.find((t) => t !== 'salj' && !S.mal.lista.some((x) => x.typ === t)) || 'kunder', nv = B().niva;
+        u.typ = typ; delete u.avd;
+        u.n = typ === 'kunder' ? 20 + nv * 4 : typ === 'fyll' ? 6 + Math.floor(nv / 2) * 2 : Math.round((300 + nv * nv * 90) * butikF() / 50) * 50;
+      }
+    }
+    return S.mal.lista;
+  }
+  const r = slump(dagNr(d) * 31 + S.butik * 7), lista = [];
+  // säljuppdraget lottas bara när det finns en öppen avdelning att sälja från
+  const typer = UPPDRAG_TYPER.filter((t) => t !== 'salj' || oppna.length).sort(() => r() - 0.5).slice(0, 3);
   const nv = B().niva, f = butikF();
   typer.forEach((typ, i) => {
     const stam = Math.floor(r() * STAM.length), gem = UPPDRAG_GEM[i];
