@@ -12,7 +12,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
   staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
-import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg } from './scen.js';
+import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
 import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal } from './rutnat.js';
 import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K } from './data.js';
@@ -377,8 +377,11 @@ kvittoHandelser({
   stall: (id) => startStall(id),
   flytta: () => { stang(); G.bygg = { lage: 'flytta', vald: null }; st8('flytta'); },
   byggUt: () => {
+    // r2-a1: de gamla måtten sparas så att väggarna kan glida ut från dem
+    const fran = L.R ? { sx: L.sx, sw: L.sw, wy: L.wy, R: L.R } : null;
     if (!byggUt()) { const n = nastaYta(); if (n && B().niva < n.niva) lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], n.niva), F.gul0); else saknas(); return; }
     stang(); ordna(); omdirigera(); ljud.spela('hurra'); st8('utbygg_' + B().yta);
+    if (fran) startUtbygg(fran, performance.now() / 1000);
     const y = YTOR[B().yta]; lapp(T(['The shop is bigger: {0} × {1} squares!', 'Butiken är större: {0} × {1} rutor!'], y.k, y.r), F.gul0, { d: 3.5 });
   },
   anstall: (n) => { if (anstall(n)) { ljud.spela('hurra'); st8('anstalld_' + n); lapp(T(['{0} is hired!', '{0} är anställd!'], FOLK[n].namn), F.gul0); } else saknas(); },
@@ -773,6 +776,7 @@ function ritaAllt(t, nu) {
   if (!L.klar || L.top !== top || L.w !== Y.b || L.h !== h) planera(top, Y.b, h);
   fyll(0, 0, Y.b, Y.h, F.mork);
   ritaButik(t, scenH);
+  ritaUtbyggAnim(t);
   ritaBygg(G.bygg, t, scenH);
   ritaDamm(t);
   G.flyt = G.flyt.filter((f) => { f.t += 1 / 60; skriv(f.s, f.x, Math.round(f.y - f.t * 14), { mitt: true, f: f.f, ram: F.kant }); return f.t < 1.3; });
@@ -851,7 +855,7 @@ window.__visa = visa; window.__stang = stang; window.__Y = Y; window.__yta = yta
 // med stora bokstäver och konfetti. Väntar tills inget annat pågår, så att avtäckningen av avdelningen syns först.
 const STEG_TEXT = [null, ['Fresh paint!', 'Nymålat!'], ['A real shop!', 'En riktig butik!'], ['Supermarket!', 'Stormarknad!']];
 function kollaSteg() {
-  if (SIM.lyft || oppen() || guideAktiv() || packaAktiv() || SIM.avtack || G.fest || G.lada) return;
+  if (SIM.lyft || utbyggPagar() || oppen() || guideAktiv() || packaAktiv() || SIM.avtack || G.fest || G.lada) return;
   const n = stegNytt(); if (!n) return;
   const t0 = performance.now() / 1000;
   SIM.lyft = { t0, fran: n.fran, till: n.till };

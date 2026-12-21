@@ -3,7 +3,7 @@
 // Allt som står på golvet ritas i ordning efter fötternas höjd, så att den som står längre ner hamnar framför.
 import { F, c, fyll, prick1, rita, genom, skriv, bredden, kapa, radbryt, markskugga, prislapp, lampa, yta, tangent, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK } from './oversatt.js';
-import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND } from './data.js';
+import { AVD, AVD_ORDNING, DAG_SEK, BUTIKER, FOLK, KAMPANJ_F, STAND, RUTA } from './data.js';
 import { S, B, avdOppen, nastaAvd, avdKost, byggKvar, gammal, kap, kassorna, kampanj, gavaKlar, harFolk, folkNiva, standOppen, standLage, julPynt, utseNu, veckaForra, stegSett, forb, ager,
   korgar, nastaYta, ytaRekt, ytaNr, ytaKost, kanByggaUt } from './spar.js';
 import { L, planera, ordna, ordnad, rx, ry, VAGG_H, DORR_H, GLIPA, SIDA } from './plan.js';
@@ -56,7 +56,7 @@ export function ritaButik(t, H) {
   lappar = [];
   // utanför butiken: Hildas oinredda förråd och gatan
   c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett()), 0, L.top);
-  ritaUtbyggnad(t, H);
+  if (!utb) ritaUtbyggnad(t, H); else namnSkylt(L.wy - 6);   // r2-a1: skylten för nästa utbyggnad kommer när den här är klar
   // bakgrunden: en färdig bild, eller två under lyftet med randen emellan
   const bh = L.dorrY + DORR_H - L.wy;
   if (SIM.lyft) {
@@ -71,6 +71,7 @@ export function ritaButik(t, H) {
   for (const x of [L.sx, L.sx + L.sw - SIDA]) { fyll(x, L.wy, SIDA, L.dorrY - L.wy + DORR_H, sf[1]); fyll(x + (x === L.sx ? SIDA - 1 : 0), L.fy, 1, L.dorrY - L.fy, sf[2]); fyll(x + (x === L.sx ? 0 : SIDA - 1), L.wy, 1, L.dorrY - L.wy + DORR_H, '#221a26'); }
   fyll(L.sx, L.wy - 1, L.sw, 1, '#221a26');
   ritaVagg(t, H);
+  ritaUtbyggGolv(t);
   const lista = [];
   // det som står ute (s9)
   for (const o of L.saker) {
@@ -147,6 +148,81 @@ function namnSkylt(y) {
   skriv(kapa(s, w - 8), L.w / 2, sy + 4, { mitt: true, f: tra ? F.text : F.blek });
 }
 // s9: den streckade rutan på fasaden visar nästa utbyggnad och skylten öppnar den
+// ---------- r2-a1: utbyggnaden ----------
+// Butiken har redan sina nya mått när animationen börjar. Väggarna glider ut på 1 s från de gamla måtten med en
+// byggställning utanpå och damm vid foten; fasaden utanför ritas över det som inte är butik än. Sedan läggs det nya
+// golvet rad för rad nerifrån, ruta för ruta från vänster, med ett dammpuff där plattan hamnar.
+const UTB_VAGG = 1.0, UTB_RAD = 0.14, UTB_PUFF = 0.3;
+let utb = null;
+export function startUtbygg(fran, t0) { utb = { ...fran, R: { ...fran.R }, t0 }; }
+export const utbyggPagar = () => !!utb;
+const brus = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+function utbLage(t) {
+  const a = t - utb.t0, N = L.R, G0 = utb.R;
+  const ny = (cc, r) => !(cc >= G0.c0 && cc < G0.c0 + G0.k && r >= G0.r0 && r < G0.r0 + G0.r);
+  const rader = [];
+  for (let r = N.r0 + N.r - 1; r >= N.r0; r--) for (let cc = N.c0; cc < N.c0 + N.k; cc++) if (ny(cc, r)) { rader.push(r); break; }
+  if (a > UTB_VAGG + rader.length * UTB_RAD + UTB_PUFF) return null;
+  const e0 = Math.max(0, Math.min(1, a / UTB_VAGG)), e = e0 * e0 * (3 - 2 * e0), lerp = (p, q) => Math.round(p + (q - p) * e);
+  return { a, N, ny, rader, e0, e, x0: lerp(utb.sx, L.sx), x1: lerp(utb.sx + utb.sw, L.sx + L.sw), wy: lerp(utb.wy, L.wy), bot: L.dorrY + DORR_H };
+}
+// golvet ritas i ritaButik under hyllorna och figurerna
+function ritaUtbyggGolv(t) {
+  if (!utb || !L.R) return;
+  const u = utbLage(t); if (!u) { utb = null; return; }
+  const { a, N, ny, rader } = u;
+  // 1) golvet som inte är lagt: grå betong med fogar; rutan läggs när svepet når den
+  rader.forEach((r, i) => {
+    for (let cc = N.c0; cc < N.c0 + N.k; cc++) {
+      if (!ny(cc, r)) continue;
+      const x = rx(cc), y = ry(r), lagd = a - UTB_VAGG - i * UTB_RAD - ((cc - N.c0) / N.k) * UTB_RAD;
+      if (lagd < 0) {
+        fyll(x, y, RUTA, RUTA, '#6e625a'); fyll(x, y, RUTA, 1, '#544842'); fyll(x, y, 1, RUTA, '#544842');
+        if (brus(cc, r) > 0.55) fyll(x + 4 + Math.floor(brus(r, cc) * 7), y + 5 + Math.floor(brus(cc + 3, r) * 7), 3, 1, '#827468');
+      } else if (lagd < UTB_PUFF) {
+        const k = lagd / UTB_PUFF;
+        for (let j = 0; j < 6; j++) {
+          const v = brus(cc * 7 + j, r), sida = j % 2 ? 1 : -1, st = k < 0.4 ? 2 : 1;
+          fyll(Math.round(x + 8 + sida * (3 + 9 * v * k)), Math.round(y + 12 - 6 * k * (0.5 + v)), st, st, j % 3 ? '#e4dfd2' : '#c8c0b4');
+        }
+      }
+    }
+  });
+}
+// väggarna, fasaden, ställningen och dammet ritas ovanpå allt (main.js efter ritaButik)
+export function ritaUtbyggAnim(t) {
+  if (!utb || !L.R) return;
+  const u = utbLage(t); if (!u) return;
+  const { a, e0, e, x0, x1, wy, bot } = u;
+  if (e0 >= 1 && a > UTB_VAGG + 0.25) return;
+  // 2) fasaden utanför väggarna som inte har nått ut än
+  const ut = utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett());
+  const klipp = (x, y, w, h) => { if (w > 0 && h > 0) c.drawImage(ut, x, y - L.top, w, h, x, y, w, h); };
+  if (e < 1) {
+    klipp(L.sx, L.wy, x0 - L.sx, bot - L.wy); klipp(x1, L.wy, L.sx + L.sw - x1, bot - L.wy); klipp(x0, L.wy, x1 - x0, wy - L.wy);
+    // väggarna på väg ut
+    const sf = SIDFARG[stegSett()] || SIDFARG[0];
+    for (const x of [x0, x1 - SIDA]) { fyll(x, wy, SIDA, bot - wy, sf[1]); fyll(x + (x === x0 ? SIDA - 1 : 0), wy, 1, bot - wy, sf[2]); fyll(x + (x === x0 ? 0 : SIDA - 1), wy, 1, bot - wy, '#221a26'); }
+    fyll(x0, wy - 1, x1 - x0, 1, '#221a26'); fyll(x0, wy, x1 - x0, 2, sf[1]);
+  }
+  // 3) byggställningen: stolpar, plankor och kryss utanför väggarna, sedan tak-plankan; den följer med väggen
+  const tra = '#b08850', traM = '#7a5a34', ror = '#9aa0aa';
+  const stallning = (x, dir) => {
+    const ux = x + dir * 2, yx = x + dir * 7;
+    for (let y = wy - 4; y < bot; y += 1) { fyll(ux, y, 1, 1, ror); fyll(yx, y, 1, 1, ror); }
+    for (let y = wy + 2, n = 0; y < bot - 2; y += 11, n++) {
+      fyll(Math.min(ux, yx) - 1, y, 8, 2, tra); fyll(Math.min(ux, yx) - 1, y + 2, 8, 1, traM);
+      for (let s = 0; s < 9 && y + 3 + s < bot; s++) fyll((n % 2 ? ux + dir * Math.round(s * 5 / 9) : yx - dir * Math.round(s * 5 / 9)), y + 3 + s, 1, 1, '#6a7078');
+    }
+  };
+  stallning(x0, -1); stallning(x1 - 1, 1);
+  for (let x = x0 - 8; x < x1 + 8; x += 1) fyll(x, wy - 5, 1, 1, (x & 3) === 0 ? traM : tra);
+  // 4) damm vid väggarnas fot och längs taket medan de rör sig
+  if (e0 < 1) for (let j = 0; j < 14; j++) {
+    const v = brus(j, Math.floor(a * 12)), fas = (a * 3 + j * 0.13) % 1, st = fas < 0.4 ? 2 : 1, fx = j % 2 ? x1 + 2 + v * 10 : x0 - 3 - v * 10;
+    fyll(Math.round(j < 10 ? fx : x0 + (x1 - x0) * v), Math.round(j < 10 ? bot - 2 - fas * 10 : wy - 2 - fas * 6), st, st, j % 3 ? '#e4dfd2' : '#c4c8d0');
+  }
+}
 function ritaUtbyggnad(t, H) {
   const n = nastaYta();
   if (!n) { namnSkylt(L.wy - 6); return; }

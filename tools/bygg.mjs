@@ -164,7 +164,7 @@ if (ska('utbygg')) {
   await vanta(p, 800); await bild(p, '11-fore-utbyggnad');
   await tryck(p, 'utbygg'); await vanta(p, 400);
   await bild(p, '12-utbygg-ruta');
-  await tryck(p, 'utbygg_kop'); await vanta(p, 3500);
+  await tryck(p, 'utbygg_kop'); for (const n of ['a', 'b', 'c', 'd', 'e', 'f']) { await bild(p, '12' + n + '-utbygger'); await vanta(p, 150); } await vanta(p, 2500);
   await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
   for (let i = 0; i < 6; i++) { await vanta(p, 1000); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
   console.log('yta efter', await p.evaluate(() => window.__S.b[0].yta));
