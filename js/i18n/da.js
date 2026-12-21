@@ -479,4 +479,12 @@ export default {
   "Good spot! Now tap Place.": "Godt sted! Tryk nu på Stil op.",
   "Sale": "Tilbud",
   "Neighbours! {0} and {1} sell for 10% more side by side.": "Naboer! {0} og {1} sælger for 10 % mere side om side.",
+  "Potted plant": "Potteplante",
+  "Customers at shelves nearby are happier.": "Kunderne ved hylderne tæt på er gladere.",
+  "Bench": "Bænk",
+  "Queues at tills nearby wait longer.": "Køen ved kasserne tæt på venter længere.",
+  "Mannequin": "Udstillingsdukke",
+  "Near the entrance: 10% more customers.": "Tæt på indgangen: 10 % flere kunder.",
+  "Fountain": "Springvand",
+  "10% more customers, happier nearby.": "10 % flere kunder, gladere tæt på.",
 };

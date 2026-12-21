@@ -479,4 +479,12 @@ export default {
   "Good spot! Now tap Place.": "Tempat bagus! Sekarang ketuk Taruh.",
   "Sale": "Promo",
   "Neighbours! {0} and {1} sell for 10% more side by side.": "Tetangga! {0} dan {1} terjual 10% lebih mahal berdampingan.",
+  "Potted plant": "Tanaman pot",
+  "Customers at shelves nearby are happier.": "Pelanggan di rak dekatnya lebih senang.",
+  "Bench": "Bangku",
+  "Queues at tills nearby wait longer.": "Antrean di kasir dekatnya sabar lebih lama.",
+  "Mannequin": "Manekin",
+  "Near the entrance: 10% more customers.": "Dekat pintu masuk: 10% pelanggan lebih banyak.",
+  "Fountain": "Air mancur",
+  "10% more customers, happier nearby.": "10% pelanggan lebih banyak, lebih senang di dekatnya.",
 };

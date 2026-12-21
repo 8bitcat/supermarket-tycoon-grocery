@@ -59,7 +59,17 @@ export const YTOR = [
 ];
 // det som ställs ut: bredd × höjd i rutor. Hyllorna och diskarna har en framsida (raden under) där kunderna plockar.
 // Kassan är två rutor bred: banan till vänster (där kön står och kunden betalar) och disken till höger.
-export const SAKER = { avd: { w: 2, h: 1, fram: true }, kassa: { w: 2, h: 2 }, station: { w: 2, h: 1 }, stand: { w: 2, h: 1, fram: true } };
+export const SAKER = { avd: { w: 2, h: 1, fram: true }, kassa: { w: 2, h: 2 }, station: { w: 2, h: 1 }, stand: { w: 2, h: 1, fram: true }, dekor: { w: 1, h: 1 } };
+// r2-s2: inredning på en ruta, en av varje. Verkar inom DEKOR_NARA rutor: glad = kunderna vid hyllorna blir oftare
+// glada, talamod = kön vid kassorna tappar tålamod långsammare, kunder = fler kunder (dockan nära entrén, fontänen
+// var som helst)
+export const DEKOR = {
+  vaxt: { namn: ['Potted plant', 'Krukväxt'], mynt: 300, niva: 2, glad: true, text: ['Customers at shelves nearby are happier.', 'Kunderna vid hyllorna intill blir gladare.'] },
+  bank: { namn: ['Bench', 'Bänk'], mynt: 1200, niva: 3, talamod: true, text: ['Queues at tills nearby wait longer.', 'Kön vid kassorna intill väntar längre.'] },
+  docka: { namn: ['Mannequin', 'Skyltdocka'], gem: 8, niva: 4, kunder: 'dorr', text: ['Near the entrance: 10% more customers.', 'Nära entrén: 10 % fler kunder.'] },
+  fontan: { namn: ['Fountain', 'Fontän'], gem: 25, niva: 6, kunder: 'alla', glad: true, text: ['10% more customers, happier nearby.', '10 % fler kunder, gladare intill.'] },
+};
+export const DEKOR_ORDNING = ['vaxt', 'bank', 'docka', 'fontan'], DEKOR_NARA = 2, DEKOR_TALAMOD = 0.7, DEKOR_KUNDER = 0.1;
 export const STATION_KOST = 60;      // korgstationen vid entrén: med korgar köper kunderna en vara till
 // kunder som försöker smita: andelen av kunderna (aldrig första dagen eller under guiden) och hur långsamt de smyger
 export const SMIT = { andel: 0.06, fart: 0.62 };

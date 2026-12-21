@@ -479,4 +479,12 @@ export default {
   "Good spot! Now tap Place.": "Goede plek! Tik nu op Plaatsen.",
   "Sale": "Actie",
   "Neighbours! {0} and {1} sell for 10% more side by side.": "Buren! {0} en {1} verkopen naast elkaar voor 10% meer.",
+  "Potted plant": "Kamerplant",
+  "Customers at shelves nearby are happier.": "Klanten bij schappen in de buurt zijn vrolijker.",
+  "Bench": "Bankje",
+  "Queues at tills nearby wait longer.": "Rijen bij kassa's in de buurt wachten langer.",
+  "Mannequin": "Etalagepop",
+  "Near the entrance: 10% more customers.": "Bij de ingang: 10% meer klanten.",
+  "Fountain": "Fontein",
+  "10% more customers, happier nearby.": "10% meer klanten, vrolijker in de buurt.",
 };

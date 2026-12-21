@@ -201,6 +201,30 @@ if (ska('granne')) {
   if (langt.par.length !== 0 || Math.round(nara.brod / langt.brod * 100) !== 110) fel.push('granne: priset ändrades inte med 10 %');
   await p.close();
 }
+// r2-s2: inredningen köps i Bygg för mynt eller gem och ställs ut på en ruta
+if (ska('dekor')) {
+  const lay = [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 5, r: 6 }, { id: 'kassa:0', c: 7, r: 8 }];
+  const s = spar({ avd: ['frukt', 'brod'], niva: 7, yta: 2, lay, station: false, mynt: 5000 });
+  s.gem = 40;
+  const p = await sida('dekor', s);
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
+  await vanta(p, 800);
+  await tryck(p, 'nav_bygg'); await vanta(p, 500);
+  // rulla ner till inredningen
+  for (let i = 0; i < 6 && !(await p.evaluate(() => { const z = window.__yta('stall_dekor:vaxt'); return z && z.y + z.h < window.__Y.h - 60; })); i++) { await p.mouse.move(195, 600); await p.mouse.down(); await p.mouse.move(195, 380, { steps: 6 }); await p.mouse.up(); await vanta(p, 300); }
+  await bild(p, '16-dekor-lista');
+  const fore = await p.evaluate(() => ({ mynt: window.__S.mynt, gem: window.__S.gem }));
+  await tryck(p, 'stall_dekor:vaxt'); await vanta(p, 300);
+  await p.evaluate(() => { const g = window.__bygg.G(); g.c = 4; g.r = 8; }); await vanta(p, 200); await bild(p, '16b-dekor-stall');
+  await p.evaluate(() => window.__bygg.ok()); await vanta(p, 500);
+  await p.evaluate(() => { window.__bygg.start('dekor:fontan'); const g = window.__bygg.G(); g.c = 1; g.r = 9; window.__bygg.ok(); }); await vanta(p, 600);
+  const efter = await p.evaluate(() => ({ mynt: window.__S.mynt, gem: window.__S.gem, dekor: window.__S.b[0].dekor, lay: window.__S.b[0].lay.filter((x) => x.id.startsWith('dekor')) }));
+  console.log('dekor', JSON.stringify(fore), '→', JSON.stringify(efter));
+  if (fore.mynt - efter.mynt !== 300 || fore.gem - efter.gem !== 25 || efter.lay.length !== 2) fel.push('dekor: köpet eller utställningen blev fel');
+  for (let i = 0; i < 6; i++) { await vanta(p, 700); await p.evaluate(() => { for (let i = 0; i < 3; i++) window.__stang(); window.__nyKund?.(); }); }
+  await bild(p, '16c-dekor-butik');
+  await p.close();
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

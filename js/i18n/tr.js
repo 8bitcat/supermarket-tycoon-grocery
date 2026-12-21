@@ -479,4 +479,12 @@ export default {
   "Good spot! Now tap Place.": "Güzel yer! Şimdi Yerleştir'e dokun.",
   "Sale": "Kampanya",
   "Neighbours! {0} and {1} sell for 10% more side by side.": "Komşular! {0} ve {1} yan yana %10 daha pahalıya satar.",
+  "Potted plant": "Saksı bitkisi",
+  "Customers at shelves nearby are happier.": "Yakındaki raflardaki müşteriler daha mutlu olur.",
+  "Bench": "Bank",
+  "Queues at tills nearby wait longer.": "Yakındaki kasalardaki kuyruk daha uzun bekler.",
+  "Mannequin": "Manken",
+  "Near the entrance: 10% more customers.": "Girişe yakın: %10 daha fazla müşteri.",
+  "Fountain": "Çeşme",
+  "10% more customers, happier nearby.": "%10 daha fazla müşteri, yakında daha mutlu.",
 };

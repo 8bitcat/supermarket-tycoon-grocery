@@ -10,12 +10,12 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
   uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
-  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris } from './spar.js';
+  staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
 import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal } from './rutnat.js';
-import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K } from './data.js';
+import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K, DEKOR } from './data.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, ritaTipsHand, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
 import * as R from './ritverk.js';
@@ -215,6 +215,7 @@ function sakNamn(id) {
   if (t === 'avd') return T(AVD[a].namn);
   if (t === 'kassa') return a === '3' ? T(KOP.extrakassa.namn) : T(['Till {0}', 'Kassa {0}'], +a + 1);
   if (t === 'station') return T(['Basket stand', 'Korgstation']);
+  if (t === 'dekor') return T(DEKOR[a].namn);
   return T(['This week\'s stall', 'Veckans stånd']);
 }
 // vad saken kostar att ställa ut: 0 = den finns redan (förrådet eller en flytt), null = går inte att köpa än
@@ -224,6 +225,7 @@ function sakKost(id) {
   if (t === 'avd') return avdKost(a);
   if (t === 'kassa') return +a === B().kassor && kanKopaKassa() ? kassaKost(+a) : null;
   if (t === 'station') return stationKost();
+  if (t === 'dekor') return DEKOR[a]?.mynt || 0;   // r2-s2: gem-inredningen kostar gem (G.bygg.gem)
   return null;
 }
 function startStall(id) {
@@ -234,11 +236,15 @@ function startStall(id) {
     if (B().niva < AVD[d].niva) { lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], AVD[d].niva), F.gul0); return; }
     if (B().bygge) { lapp(T(['The builders are busy with another department.', 'Byggarna håller på med en annan avdelning.']), F.gul0); return; }
   }
+  // r2-s2: inredningen kräver sin nivå, och de dyra kostar gem
+  const gem = sakTyp(id) === 'dekor' && !agerSak(id) ? DEKOR[sakArg(id)].gem || 0 : 0;
+  if (sakTyp(id) === 'dekor' && !agerSak(id) && B().niva < DEKOR[sakArg(id)].niva) { lapp(T(['Needs shop level {0}.', 'Kräver butiksnivå {0}.'], DEKOR[sakArg(id)].niva), F.gul0); return; }
+  if (gem > S.gem) { visa('kop', { plats: 'gem' }); return; }
   if (kost > S.mynt) { saknas(); return; }
   const p = staller(id) || hittaPlats(id) || { c: ytaRekt().c0, r: ytaRekt().r0 };
   if (!staller(id) && !hittaPlats(id)) lapp(T(['The shop is full. Expand it to make room!', 'Butiken är full. Bygg ut den så får det plats!']), F.gul0, { d: 4 });
   if (oppen()) stang();
-  G.bygg = { lage: 'stall', id, c: p.c, r: p.r, kost, flytt: !!staller(id) };
+  G.bygg = { lage: 'stall', id, c: p.c, r: p.r, kost, gem, flytt: !!staller(id) };
   G.bygg.ok = kanStalla(id, p.c, p.r);
   ljud.spela('tap'); guideHandelse('stall_start_' + id);
 }
@@ -263,6 +269,7 @@ function byggBekrafta() {
     if (t === 'avd') { if (!kanBygga(a)) { saknas(); return; } byggAvd(a); st8('bygg_' + a); }
     else if (t === 'kassa') { if (!byggKassa()) { saknas(); return; } st8('kassa_' + B().kassor); }
     else if (t === 'station') { if (!kopStation()) { saknas(); return; } st8('station'); }
+    else if (t === 'dekor') { if (!kopDekor(a)) { if (g.gem && S.gem < g.gem) visa('kop', { plats: 'gem' }); else saknas(); return; } st8('dekor_' + a); }
   }
   stallUt(id, g.c, g.r); ordna(); omdirigera();
   G.bygg = null;
@@ -275,6 +282,8 @@ function byggBekrafta() {
   else if (t === 'avd' && ny) lapp(T(['The builders start on the {0}. Ready in {1}.', 'Byggarna börjar på {0}. Klar om {1}.'], T(AVD[a].namn).toLowerCase(), langTid(byggKvar())), F.gul0);
   if (t === 'kassa' && ny && +a > 0 && +a < 3) lapp(T(['Till {0} is built! Hire a cashier to open it.', 'Kassa {0} är byggd! Anställ en kassör så öppnar den.'], +a + 1), F.gul0);
   if (t === 'station' && ny) lapp(T(['Customers take a basket and buy more!', 'Kunderna tar en korg och köper mer!']), F.gul0);
+  if (t === 'dekor' && ny) lapp(T(DEKOR[a].text), F.gul0, { d: 4 });
+  if (ny && g.gem) flyttext(G.damm.x + 8, G.damm.y - 26, '-' + g.gem, F.bla0);
   guideHandelse('stallt_' + id);
   if (t === 'avd') setTimeout(kollaGrannar, 900);
   if (t === 'avd' && ny && byggKvar() > 3600 && !S.erbj.gemsack) { S.erbj.gemsack = true; spara(); setTimeout(() => erbjud('gemsack', T(['The builders need {0}. Gems finish it right away.', 'Byggarna behöver {0}. Med gem blir det klart direkt.'], langTid(byggKvar()))), 500); }
@@ -301,11 +310,11 @@ function ritaByggList(t, y) {
     tangent('flytta_klar', Y.b - 4 - bw, y + 18, bw, 22, T(['Done', 'Klar']), () => { G.bygg = null; }, { farg: 'gron' });
     return;
   }
-  const kost = g.kost ? `${sakNamn(g.id)} · ${tal(g.kost)}` : `${sakNamn(g.id)} · ${T(['Free', 'Gratis'])}`;
+  const kost = g.gem ? `${sakNamn(g.id)} · ${g.gem}` : g.kost ? `${sakNamn(g.id)} · ${tal(g.kost)}` : `${sakNamn(g.id)} · ${T(['Free', 'Gratis'])}`;
   skriv(kapa(kost, Y.b - 12), Y.b / 2, y + 5, { mitt: true, f: F.blek });
   skriv(kapa(g.ok === 'ok' ? T(['Tap the floor to move it.', 'Tryck på golvet för att flytta.']) : T(VARFOR[g.ok]), Y.b - 12), Y.b / 2, y + 15, { mitt: true, f: g.ok === 'ok' ? F.gron0 : F.rod0 });
   if (!guideAktiv()) tangent('bygg_avbryt', 4, y + 26, bw, 22, T(['Cancel', 'Avbryt']), () => { G.bygg = null; ljud.spela('stang'); }, { farg: 'gradde' });
-  tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' && !(guideAktiv() && !g.rord) ? 'gron' : 'gradde', ikon: g.kost ? R.ikon('mynt') : null });
+  tangent('bygg_ok', Y.b - 8 - 2 * bw, y + 26, 2 * bw + 4, 22, T(['Place', 'Ställ ut']), () => byggBekrafta(), { farg: g.ok === 'ok' && !(guideAktiv() && !g.rord) ? 'gron' : 'gradde', ikon: g.gem ? R.ikon('gem') : g.kost ? R.ikon('mynt') : null });
 }
 window.__granne = { par: () => grannPar(), pris: (d) => varaPris(d) };
 window.__bygg = { start: startStall, flytta: (x, y) => byggFlytta(x, y), ok: () => byggBekrafta(), G: () => G.bygg, plats: (id) => hittaPlats(id) };

@@ -479,4 +479,12 @@ export default {
   "Good spot! Now tap Place.": "¡Buen sitio! Ahora toca Colocar.",
   "Sale": "Oferta",
   "Neighbours! {0} and {1} sell for 10% more side by side.": "¡Vecinos! {0} y {1} venden un 10 % más juntos.",
+  "Potted plant": "Planta en maceta",
+  "Customers at shelves nearby are happier.": "Los clientes en los estantes cercanos están más contentos.",
+  "Bench": "Banco",
+  "Queues at tills nearby wait longer.": "Las colas en las cajas cercanas esperan más.",
+  "Mannequin": "Maniquí",
+  "Near the entrance: 10% more customers.": "Cerca de la entrada: 10 % más clientes.",
+  "Fountain": "Fuente",
+  "10% more customers, happier nearby.": "10 % más clientes, más contentos cerca.",
 };

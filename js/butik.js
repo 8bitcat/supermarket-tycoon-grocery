@@ -1,8 +1,9 @@
 // Supermarket Tycoon – det som händer i butiken varje bildruta: kunderna kommer in med en inköpslista, plockar varor
 // ur hyllorna, ställer sig i kön och betalar; personalen scannar, fyller på och byter ut gamla färskvaror.
 // Simuleringen ritar ingenting (scen.js ritar) och pratar med main.js genom händelserna.
-import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, MAX_K, RUTA } from './data.js';
-import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen, korgar } from './spar.js';
+import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND, ONSKA_ANDEL, SMIT, MAX_K, RUTA, DEKOR_TALAMOD } from './data.js';
+import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen, korgar,
+  dekorNara, dekorKunder, staller } from './spar.js';
 import { L, vagMellan, vidHyllan, punkt, ry } from './plan.js';
 import { gangKarta, gar, ruta, dorrRuta } from './rutnat.js';
 import { utseende } from './folk.js';
@@ -66,6 +67,11 @@ export function nyKund(o = {}) {
   return k;
 }
 function gaTill(k, p) { k.vag = vagMellan(k, p); }
+// r2-s2: inredningens närhet, räknad om bara när butiken ställs om
+const dekorMinne = { ver: '', hylla: {}, kassa: {} };
+function dekorFrisk() { const v = JSON.stringify(B().lay || []); if (dekorMinne.ver !== v) { dekorMinne.ver = v; dekorMinne.hylla = {}; dekorMinne.kassa = {}; } }
+function dekorNaraHylla(d) { dekorFrisk(); if (!(d in dekorMinne.hylla)) { const s = staller(d === 'stand' ? 'stand' : 'avd:' + d); dekorMinne.hylla[d] = !!s && dekorNara('glad', s.c, s.r, 2, 1); } return dekorMinne.hylla[d]; }
+function dekorNaraKassa(i) { dekorFrisk(); if (!(i in dekorMinne.kassa)) { const s = staller('kassa:' + i); dekorMinne.kassa[i] = !!s && dekorNara('talamod', s.c, s.r, 2, 2); } return dekorMinne.kassa[i]; }
 // r2-a5: hur många kunder som står vid (eller är på väg till) en hylla och en ruta framför den
 const vidHylla = (d, utom) => SIM.kunder.filter((o) => o !== utom && o.mal === d && (o.fas === 'handla' || o.fas === 'plocka')).length;
 // straff för att stå nära någon annan som handlar: 0 på 12 bildpunkters avstånd, 120 på samma plats
@@ -297,7 +303,7 @@ export function uppdatera(dt) {
   const skylt = S.skylt > Date.now() ? 2 : 1, rus = rusning();
   if (rus && !SIM.rus) H.rusning?.();
   SIM.rus = rus;
-  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt / (rus ? 2 : 1);
+  const intervall = KUND_SEK / (1 + 0.16 * (oppna.length - 1)) / (1 + forb('skylt') * 0.15) / skylt / (rus ? 2 : 1) / (1 + dekorKunder());
   const max = rus ? Math.min(24, Math.round((4 + oppna.length * 2) * 1.5)) : Math.min(18, 4 + oppna.length * 2);
   // s9: kunder kommer bara när det finns en avdelning och en kassa i butiken
   if (!SIM.paus && !SIM.ingaNya && dagOppen() && oppna.length && oppnaKassor().length) {
@@ -342,7 +348,8 @@ export function uppdatera(dt) {
         k.korg.push({ d, p: gml ? Math.round(pris(d) * 0.5) : pris(d), gml });
         if (gml) { k.ledsen++; k.bubbla = { typ: 'fy', t: 0 }; H.gammalt?.(k, d); }
         else if (d === k.onska) k.onskaOk = true;   // s2: önskan uppfylld (färsk vara på hyllan)
-        else if (!k.bubbla && Math.random() < 0.35) k.bubbla = { typ: 'glad', t: 0 };   // s9: glad när varan finns
+        // s9: glad när varan finns; r2-s2: dubbelt så ofta med en krukväxt eller fontän intill hyllan
+        else if (!k.bubbla && Math.random() < (dekorNaraHylla(d) ? 0.7 : 0.35)) k.bubbla = { typ: 'glad', t: 0 };
         H.plockat?.(k, d);
       } else { k.ledsen++; k.bubbla = { typ: 'tom', t: 0 }; H.tom?.(k, d); }
       // a4: stamkunden stannar vid hyllan medan hon pratar, så att bubblan står still där den inte täcker något
@@ -359,8 +366,10 @@ export function uppdatera(dt) {
     if (k.fas === 'ko') {
       const q = SIM.ko[k.kassa], n = q.indexOf(k);
       if (rorelse(k, dt, GA) && n === 0 && !k.framme) { k.framme = true; k.rikt = 3; H.framme?.(k); }
-      if (!k.framme && n > 0 && !SIM.paus && dagOppen()) { k.talamod -= dt; if (k.talamod <= 0) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } }
-      if (k.framme && !SIM.paus && dagOppen()) { k.talamod -= dt * 0.35; if (k.talamod <= -10) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } }
+      // r2-s2: en bänk intill kassan gör att kön tappar tålamod långsammare
+      const tf = dekorNaraKassa(k.kassa) ? DEKOR_TALAMOD : 1;
+      if (!k.framme && n > 0 && !SIM.paus && dagOppen()) { k.talamod -= dt * tf; if (k.talamod <= 0) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } }
+      if (k.framme && !SIM.paus && dagOppen()) { k.talamod -= dt * 0.35 * tf; if (k.talamod <= -10) { k.bubbla = { typ: 'arg', t: 0 }; tappa(k); } }
       continue;
     }
     if (k.fas === 'ut') { if (rorelse(k, dt, GA * 1.1)) k.borta = true; }

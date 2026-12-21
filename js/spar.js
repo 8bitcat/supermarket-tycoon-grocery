@@ -1,7 +1,8 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F } from './data.js';
+  KOP, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
+  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 // s9: en ny butik är tom. Frukt-och-grönt-disken och första kassan finns i förrådet och ställs ut av spelaren
@@ -357,6 +358,7 @@ export function agerSak(id) {
   if (t === 'kassa') return +a < 3 ? +a < B().kassor : ager('extrakassa');
   if (t === 'station') return !!B().station;
   if (t === 'stand') return !!B().avd.brod;
+  if (t === 'dekor') return !!B().dekor?.includes(a);
   return false;
 }
 // det som spelaren äger men som inte står ute (förrådet): ställs ut gratis från Bygg
@@ -366,11 +368,38 @@ export function iForradet() {
   for (let i = 0; i < 4; i++) if (agerSak('kassa:' + i) && !staller('kassa:' + i)) ut.push('kassa:' + i);
   if (agerSak('station') && !staller('station')) ut.push('station');
   if (agerSak('stand') && !staller('stand')) ut.push('stand');
+  for (const x of DEKOR_ORDNING) if (agerSak('dekor:' + x) && !staller('dekor:' + x)) ut.push('dekor:' + x);
   return ut;
 }
 export function stallUt(id, c, r) { const s = staller(id); if (s) { s.c = c; s.r = r; } else lay().push({ id, c, r }); layAndrad(); }
 export function taBort(id) { const b = B(); b.lay = lay().filter((s) => s.id !== id); layAndrad(); }
 export const stationKost = () => Math.round(STATION_KOST * butikF());
+// ---------- r2-s2: inredningen ----------
+export const dekorKost = (x) => ({ mynt: DEKOR[x].mynt || 0, gem: DEKOR[x].gem || 0 });
+export function kopDekor(x) {
+  const d = DEKOR[x], k = dekorKost(x), b = B();
+  if (!d || b.dekor?.includes(x) || b.niva < d.niva || S.mynt < k.mynt || S.gem < k.gem) return false;
+  S.mynt -= k.mynt; S.gem -= k.gem; (b.dekor || (b.dekor = [])).push(x); spara(true); return true;
+}
+// står en inredning med egenskapen (glad, talamod, kunder) inom DEKOR_NARA rutor från rektangeln (c, r, w, h)?
+export function dekorNara(eg, c, r, w = 1, h = 1) {
+  for (const s of lay()) {
+    if (sakTyp(s.id) !== 'dekor' || !DEKOR[sakArg(s.id)]?.[eg]) continue;
+    const dx = Math.max(0, c - s.c, s.c - (c + w - 1)), dy = Math.max(0, r - s.r, s.r - (r + h - 1));
+    if (Math.max(dx, dy) <= DEKOR_NARA) return true;
+  }
+  return false;
+}
+// fler kunder: skyltdockan nära entrén och fontänen var som helst (+10 % var)
+export function dekorKunder() {
+  let f = 0; const R = ytaRekt(), dc = R.c1, dr = R.r1;
+  for (const s of lay()) {
+    if (sakTyp(s.id) !== 'dekor') continue;
+    const k = DEKOR[sakArg(s.id)]?.kunder;
+    if (k === 'alla' || (k === 'dorr' && Math.max(Math.abs(s.c - dc), Math.abs(s.r - dr)) <= DEKOR_NARA)) f += DEKOR_KUNDER;
+  }
+  return f;
+}
 export function kopStation() { if (B().station || S.mynt < stationKost()) return false; S.mynt -= stationKost(); B().station = true; spara(true); return true; }
 // korgar: kunderna bär korg när stationen står ute, och kör vagn med uppgraderingen Kundvagnar
 export const korgar = () => !!staller('station');

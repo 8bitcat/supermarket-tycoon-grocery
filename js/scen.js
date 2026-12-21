@@ -85,6 +85,10 @@ export function ritaButik(t, H) {
     } else if (typ === 'stand') {
       if (standOppen()) { const p = o; lista.push({ y: p.y + R.HYLLA_H - 2, f: () => ritaStand(p, t, H) }); lappar.push(() => ritaStandLapp(p)); }
       else lista.push({ y: o.bot - 2, f: () => { rita(R.stand(kampanj().avd), o.x - 1, o.bot - R.STAND_H - 2); genom(0.45, () => fyll(o.x, o.bot - R.STAND_H, o.w, R.STAND_H, '#221a26')); } });
+    } else if (typ === 'dekor') {
+      // r2-s2: inredningen står på sin ruta med markskugga; fontänen porlar
+      const dx = o.x, dy = o.bot - R.DEKOR_H + 1;
+      lista.push({ y: o.bot - 3, f: () => { markskugga(dx + 8, o.bot - 2, 6); rita(R.dekor(arg), dx, dy); if (arg === 'fontan') ritaFontan(dx, dy, t); } });
     } else if (typ === 'station') {
       const sv = forb('vagn') > 0, sw = R.stationW(sv), sx = o.x + Math.round((o.w - sw) / 2), sy = o.bot - R.STATION_H + 1;
       lista.push({ y: o.bot - 3, f: () => { rita(R.station(sv, ager('startkorg')), sx, sy); yta('station', sx, sy, sw, R.STATION_H, () => H.station?.(), { marg: 1 }); } });
@@ -680,6 +684,7 @@ export function sakBild(id, steg = stegSett()) {
   if (typ === 'avd') return R.hylla(AVD[arg].typ, 32, steg);
   if (typ === 'kassa') return R.kassaBana(true, arg === '3', utseNu('kassa'), steg, S.butik);
   if (typ === 'station') return R.station(forb('vagn') > 0, ager('startkorg'));
+  if (typ === 'dekor') return R.dekor(arg);
   return R.stand(kampanj().avd);
 }
 export function ritaBygg(G, t, H) {
@@ -706,7 +711,7 @@ export function ritaBygg(G, t, H) {
     for (const o of L.saker) {
       const vald = G.vald === o.id, f = vald ? (Math.floor(t * 4) % 2 ? '#f8d838' : '#ffffff') : '#f8d838';
       ram(rx(o.c), ry(o.r), (o.w > 16 ? 2 : 1) * 16, o.rh, f, vald ? 1 : 0.6);
-      yta('valj_' + o.id, rx(o.c), o.bot - Math.max(o.rh, 24), 32, Math.max(o.rh, 24), () => H.valj?.(o.id), { marg: 0 });
+      yta('valj_' + o.id, rx(o.c), o.bot - Math.max(o.rh, 24), o.w > 16 ? 32 : 16, Math.max(o.rh, 24), () => H.valj?.(o.id), { marg: 0 });
     }
     return;
   }
@@ -714,7 +719,9 @@ export function ritaBygg(G, t, H) {
   yta('bygg_golv', rx(Rr.c0), ry(Rr.r0) - 10, Rr.k * 16, Rr.r * 16 + 10, () => {}, { ljud: null, marg: 0, slapp: (x, y) => H.byggFlytta?.(x, y) });
   // r2-u4: saken följer fingret medan det dras över golvet (släppet räknas som ett tryck på golvet)
   if (finger.ner && finger.drog && finger.yta?.id === 'bygg_golv') H.byggFlytta?.(finger.x, finger.y, true);
-  const [typ] = G.id.split(':'), sk = { avd: [2, 1], kassa: [2, 2], station: [2, 1], stand: [2, 1] }[typ], x = rx(G.c), y = ry(G.r), w = sk[0] * 16, h = sk[1] * 16;
+  // r2-s2: inredningen verkar inom två rutor: rutorna lyser svagt grönt
+  if (G.id.startsWith('dekor:')) genom(0.16, () => { for (let c = Math.max(Rr.c0, G.c - 2); c <= Math.min(Rr.c1, G.c + 2); c++) for (let r = Math.max(Rr.r0, G.r - 2); r <= Math.min(Rr.r1, G.r + 2); r++) fyll(rx(c) + 1, ry(r) + 1, 15, 15, '#5ad07a'); });
+  const [typ] = G.id.split(':'), sk = { avd: [2, 1], kassa: [2, 2], station: [2, 1], stand: [2, 1], dekor: [1, 1] }[typ], x = rx(G.c), y = ry(G.r), w = sk[0] * 16, h = sk[1] * 16;
   const farg = G.ok === 'ok' ? '#5ad07a' : '#f0504a';
   genom(0.35, () => fyll(x, y, w, h, farg));
   const b = sakBild(G.id), bx = typ === 'kassa' ? x + 16 : x + Math.round((w - b.width) / 2), by = y + h - b.height + (typ === 'station' ? 1 : typ === 'stand' ? -1 : 0);
@@ -735,6 +742,12 @@ export function ritaBygg(G, t, H) {
       fyll(mx, my, sw, 11, F.kant); fyll(mx + 1, my + 1, sw - 2, 9, '#5ad07a'); skriv(s, mx + 3, my + 2, { f: '#1e3a24' });
     }
   }
+}
+// r2-s2: fontänens vatten: en stråle upp ur den lilla skålen och droppar som faller ner i den stora
+function ritaFontan(x, y, t) {
+  const b = R.DEKOR_H - 2, f = (t * 2) % 1;
+  fyll(x + 7, y + b - 19, 2, 3, '#7cc0f0'); fyll(x + 7, y + b - 20 - Math.round(f * 2), 2, 1, '#e6f4ff');
+  for (let i = 0; i < 4; i++) { const a = (f + i / 4) % 1, sida = i % 2 ? 1 : -1; fyll(x + 8 + sida * (2 + Math.round(a * 4)) - (sida < 0 ? 1 : 0), y + b - 16 + Math.round(a * a * 10), 1, 1, a < 0.5 ? '#e6f4ff' : '#7cc0f0'); }
 }
 // r2-s1: två gröna ringar i varandra, med mörk kant
 function lankMarke(x, y) {

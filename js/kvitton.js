@@ -4,7 +4,7 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING } from './data.js';
 import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
   utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa } from './spar.js';
@@ -195,12 +195,13 @@ function utseLista(r, y) {
 
 // s9: Bygg → Ställ ut. Det som står i förrådet först (gratis), sedan nästa avdelning, kassor, korgstationen och
 // utbyggnaden. Ett tryck stänger kvittot och spelaren väljer rutan i butiken. → höjden
-const SAK_IKON = (id) => sakTyp(id) === 'avd' ? R.vara(sakArg(id), 1) : R.ikon({ kassa: 'kassa', station: 'korg', stand: 'stand' }[sakTyp(id)]);
+const SAK_IKON = (id) => sakTyp(id) === 'avd' ? R.vara(sakArg(id), 1) : sakTyp(id) === 'dekor' ? R.dekor(sakArg(id)) : R.ikon({ kassa: 'kassa', station: 'korg', stand: 'stand' }[sakTyp(id)]);
 const SAK_NAMN = (id) => {
   const t = sakTyp(id), a = sakArg(id);
   if (t === 'avd') return T(AVD[a].namn);
   if (t === 'kassa') return a === '3' ? T(KOP.extrakassa.namn) : T(['Till {0}', 'Kassa {0}'], +a + 1);
   if (t === 'station') return T(['Basket stand', 'Korgstation']);
+  if (t === 'dekor') return T(DEKOR[a].namn);
   return T(['This week\'s stall', 'Veckans stånd']);
 };
 function stallLista(r, y) {
@@ -229,6 +230,17 @@ function stallLista(r, y) {
   }
   // korgstationen
   if (!b.station) y += rad(r, y, { ikon: R.ikon('korg'), titel: T(['Basket stand', 'Korgstation']), text: T(['Customers take a basket and buy more.', 'Kunderna tar en korg och köper mer.']), id: 'stall_station', knapp: tal(stationKost()), kikon: R.ikon('mynt'), ocksaAv: true, gor: () => H.stall('station'), lampa: S.mynt >= stationKost() && b.niva >= 2 });
+  // r2-s2: inredningen, en av varje, för mynt eller gem
+  const dekor = DEKOR_ORDNING.filter((x) => !agerSak('dekor:' + x));
+  if (dekor.length) {
+    skriv(T(['Decor', 'Inredning']), r.ix, y + 2, { f: F.rod2 }); y += 14;
+    for (const x of dekor) {
+      const d = DEKOR[x], kan = b.niva >= d.niva, gem = !!d.gem;
+      y += rad(r, y, { ikon: R.dekor(x), ikonY: -4, titel: T(d.namn), text: kan ? T(d.text) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], d.niva),
+        id: 'stall_dekor:' + x, knapp: kan ? (gem ? String(d.gem) : tal(d.mynt)) : T(['Lv {0}', 'Nv {0}'], d.niva), kikon: kan ? R.ikon(gem ? 'gem' : 'mynt') : null, farg: gem ? 'bla' : undefined, av: !kan, ocksaAv: true, gor: () => H.stall('dekor:' + x),
+        lampa: kan && !gem && S.mynt >= d.mynt * 2 });
+    }
+  }
   // utbyggnaden
   const n = nastaYta();
   if (n) {

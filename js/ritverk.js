@@ -801,3 +801,46 @@ export function utseRuta(nyckel, w, h, rita) {
   minne.set(nyckel, b);
   return b;
 }
+
+// ---------- r2-s2: inredningen (16 × 26, står på en ruta med foten i nedersta raden) ----------
+// Ljuset uppifrån vänster: ljus kant till vänster och överst, mörk till höger och nertill.
+export const DEKOR_H = 26;
+export function dekor(x) {
+  return cache('dekor:' + x, 16, DEKOR_H, (P) => {
+    const b = DEKOR_H - 2;
+    if (x === 'vaxt') {
+      // terrakottakruka med kant, och en rund buske med blad i tre toner
+      const k = rampOf(0xc8643a), g = [0x14401e, 0x1e6a2c, 0x2e8e3a, 0x52b24a, 0x9ad86a];
+      P.rect(4, b - 6, 8, 6, k[2]); P.vl(4, b - 6, 6, k[3]); P.vl(11, b - 6, 6, k[1]); P.hl(5, b - 1, 6, k[1]);
+      P.rect(3, b - 8, 10, 2, k[3]); P.hl(3, b - 8, 10, k[4]); P.px(12, b - 7, k[1]);
+      const blad = [[8, 3, 4], [5, 7, 4], [11, 7, 4], [8, 9, 5], [4, 12, 3], [12, 12, 3], [8, 14, 4]];
+      for (const [cx, cy, r] of blad) for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) P.px(cx + xx, cy + yy, (xx + yy < -r / 2) ? g[3] : (xx + yy > r / 2) ? g[1] : g[2]);
+      for (const [px, py] of [[6, 4], [9, 6], [4, 10], [11, 9], [7, 12]]) { P.px(px, py, g[4]); P.px(px + 1, py, g[3]); }
+      for (const [px, py] of [[10, 15], [5, 14], [12, 13]]) P.px(px, py, g[0]);
+    } else if (x === 'bank') {
+      // trädgårdsbänk från sidan: ryggstöd, sits och två ben i järn
+      const w = WOOD, j = [0x2a2a30, 0x3e3e48, 0x5a5a66];
+      P.rect(1, b - 15, 14, 3, w[2]); P.hl(1, b - 15, 14, w[4]); P.hl(1, b - 13, 14, w[1]);
+      P.rect(1, b - 11, 14, 2, w[2]); P.hl(1, b - 11, 14, w[3]);
+      P.rect(0, b - 7, 16, 3, w[2]); P.hl(0, b - 7, 16, w[4]); P.hl(0, b - 5, 16, w[1]);
+      for (const lx of [2, 12]) { P.vl(lx, b - 16, 12, j[1]); P.vl(lx + 1, b - 16, 12, j[0]); P.rect(lx - 1, b - 4, 4, 4, j[1]); P.hl(lx - 1, b - 4, 4, j[2]); P.hl(lx - 1, b - 1, 4, j[0]); }
+    } else if (x === 'docka') {
+      // skyltdocka på en fot, i en röd klänning med gul skärp och en hatt
+      const r = rampOf(0xd8303a), hy = [0xc89a78, 0xe8c4a0, 0xf8dcc0];
+      P.rect(5, b - 2, 6, 2, STEEL[1]); P.hl(5, b - 2, 6, STEEL[3]); P.vl(8, b - 6, 4, STEEL[2]);
+      for (let yy = 0; yy < 10; yy++) { const ww = 4 + Math.floor(yy / 2); const x0 = 8 - Math.ceil(ww / 2); for (let xx = 0; xx < ww; xx++) P.px(x0 + xx, b - 16 + yy, xx === 0 ? r[3] : xx === ww - 1 ? r[1] : r[2]); }
+      P.hl(5, b - 13, 6, 0xf8d838); P.px(10, b - 13, 0xc89a20);
+      P.rect(6, b - 18, 4, 2, hy[1]); P.px(6, b - 18, hy[2]);
+      P.rect(6, b - 23, 4, 5, hy[1]); P.vl(6, b - 23, 5, hy[2]); P.vl(9, b - 23, 5, hy[0]);
+      P.rect(4, b - 24, 8, 1, 0x3a2a5a); P.rect(5, b - 26 + 1, 6, 2, 0x4a3a7a); P.hl(5, b - 25, 6, 0x6a5aa0);
+    } else {
+      // fontän i sten: skål, pelare och en liten skål överst (vattnet ritas i scen.js)
+      const s = [0x5a5e6a, 0x7e8490, 0xa4aab4, 0xc8ced6, 0xe8ecf0], v = [0x2a6ab0, 0x3e8ad0, 0x7cc0f0];
+      P.rect(0, b - 6, 16, 6, s[2]); P.hl(0, b - 6, 16, s[4]); P.hl(1, b - 5, 14, s[3]); P.hl(0, b - 1, 16, s[0]); P.vl(15, b - 5, 4, s[1]);
+      P.rect(2, b - 5, 12, 2, v[1]); P.hl(2, b - 5, 12, v[2]);
+      P.rect(7, b - 14, 2, 9, s[2]); P.vl(7, b - 14, 9, s[3]); P.vl(8, b - 14, 9, s[1]);
+      P.rect(4, b - 16, 8, 2, s[2]); P.hl(4, b - 16, 8, s[4]); P.hl(5, b - 15, 6, v[1]);
+    }
+    P.outline(OUT, 0.6);
+  });
+}

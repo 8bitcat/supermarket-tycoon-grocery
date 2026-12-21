@@ -479,4 +479,12 @@ export default {
   "Good spot! Now tap Place.": "Hyvä paikka! Napauta nyt Aseta.",
   "Sale": "Tarjous",
   "Neighbours! {0} and {1} sell for 10% more side by side.": "Naapurit! {0} ja {1} myyvät vierekkäin 10 % kalliimmalla.",
+  "Potted plant": "Ruukkukasvi",
+  "Customers at shelves nearby are happier.": "Lähellä olevien hyllyjen asiakkaat ovat iloisempia.",
+  "Bench": "Penkki",
+  "Queues at tills nearby wait longer.": "Lähellä olevien kassojen jonot jaksavat odottaa pidempään.",
+  "Mannequin": "Mallinukke",
+  "Near the entrance: 10% more customers.": "Lähellä ovea: 10 % enemmän asiakkaita.",
+  "Fountain": "Suihkulähde",
+  "10% more customers, happier nearby.": "10 % enemmän asiakkaita, iloisempia lähellä.",
 };
