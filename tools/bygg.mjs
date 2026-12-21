@@ -116,6 +116,21 @@ if (ska('tips')) {
     await p.close();
   }
 }
+// r2-m3: mätaren nämner Veckans stånd först från dag 2, när bageriet är öppet
+if (ska('stand')) {
+  for (const dag of [1, 2]) {
+    const s = spar({ avd: ['frukt', 'brod'], niva: 3, yta: 0, lay: [{ id: 'avd:frukt', c: 2, r: 6 }, { id: 'avd:brod', c: 4, r: 6 }, { id: 'kassa:0', c: 6, r: 8 }], station: false });
+    s.b[0].avd.brod.lager = 5; s.b[0].dag.n = dag;
+    const p = await sida('stand' + dag, s);
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); window.__SIM.ko[0].length = 0; });
+    await vanta(p, 400); await tryck(p, 'matare'); await vanta(p, 400);
+    const id = await p.evaluate(() => window.__bygg.G()?.id ?? window.__D.namn);
+    console.log('stånd dag', dag, '→ mätaren öppnar', id);
+    if (dag === 1 && id === 'stand') fel.push('stand: mätaren pekade på ståndet dag 1');
+    if (dag === 2 && id !== 'stand') fel.push('stand: mätaren pekade inte på ståndet dag 2');
+    await p.close();
+  }
+}
 if (ska('kanslor')) {
   const lay = [{ id: 'avd:frukt', c: 2, r: 5 }, { id: 'avd:brod', c: 5, r: 5 }, { id: 'avd:mejeri', c: 2, r: 7 }, { id: 'avd:frys', c: 5, r: 7 }, { id: 'kassa:0', c: 7, r: 8 }, { id: 'station', c: 7, r: 5 }];
   const p = await sida('kanslor', spar({ lay }));

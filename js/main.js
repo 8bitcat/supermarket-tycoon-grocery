@@ -694,6 +694,10 @@ function ritaMatare(t, y) {
   const d = nastaAvd(), b = B();
   let s, andel, lamp = false, gor = () => visa('bygg', { flik: 0 }), pu = null, fm = null;
   const iKo = SIM.ko[0].length;
+  // r2-m3: Veckans stånd säljer bara när bageriet och veckans kampanjavdelning är öppna, så mätaren nämner det först då
+  // och tidigast dag 2. Förut stod «Ställ ut: Veckans stånd» där samma minut som bageriet öppnade första dagen. I Bygg
+  // finns ståndet hela tiden.
+  const forr = iForradet().filter((id) => id !== 'stand' || (avdOppen('brod') && avdOppen(kampanj().avd) && b.dag.n >= 2));
   // u2: står det folk i kön och ingen kassör finns är kassan det enda som ger mynt, så mätaren pekar dit först
   if (!dagOppen() && sistaUtanKassor()) {
     s = T(['Closed! Serve the last customers.', 'Stängt! Ta betalt av de sista.']); andel = 1; lamp = true; pu = R.ikon('kassa');
@@ -701,9 +705,9 @@ function ritaMatare(t, y) {
   } else if (iKo && !kassorna()[0] && !guideAktiv()) {
     s = T(['Tap the till! {0} in line', 'Tryck på kassan! {0} i kö'], iKo); andel = 1; lamp = true; pu = R.ikon('kassa');
     fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => scenH.kassa(0);
-  } else if (iForradet().length && !guideAktiv()) {
+  } else if (forr.length && !guideAktiv()) {
     // s9: något som spelaren äger står inte ute (efter «Hoppa över», en ny butik eller ett köp)
-    const id = iForradet()[0]; s = T(['Place: {0}', 'Ställ ut: {0}'], sakNamn(id)); andel = 1; lamp = true; fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => startStall(id);
+    const id = forr[0]; s = T(['Place: {0}', 'Ställ ut: {0}'], sakNamn(id)); andel = 1; lamp = true; fm = Math.floor(t * 3) % 2 ? F.gul : F.gul2; gor = () => startStall(id);
   } else if (b.bygge) { s = T(['Building {0}: {1}', 'Bygger {0}: {1}'], T(AVD[b.bygge.avd].namn), langTid(byggKvar())); andel = 1 - byggKvar() / b.bygge.tid; gor = () => visa('bygget', { avd: b.bygge.avd }); }
   else if (d) {
     const st = STAM[AVD[d].stam]; pu = portratt(utseende(st.seed, { gammal: !!st.gammal, barn: !!st.barn, lang: !!st.lang, keps: !!st.keps }));
