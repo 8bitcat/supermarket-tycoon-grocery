@@ -75,11 +75,17 @@ if (process.argv[2] === 'borta') {
 if (process.argv[2] === 'dubbla') {
   const ruta = () => pg.evaluate(() => window.__D.namn);
   const rad = (p) => pg.evaluate((p) => !!window.__yta('dubbla_' + p), p);
-  await pg.evaluate(() => { window.__S.borta = Date.now() - 2 * 3600e3; document.dispatchEvent(new Event('visibilitychange')); }); await vanta(1200);
+  // r2-u6: raden i Medan du var borta visas från tredje speldagen (eller från 500 mynt)
+  await pg.evaluate(() => { window.__S.dagar = ['2026-01-01', '2026-01-02', '2026-01-03']; window.__S.borta = Date.now() - 2 * 3600e3; document.dispatchEvent(new Event('visibilitychange')); }); await vanta(1200);
   console.log('borta:', await ruta(), '· raden', await rad('borta')); await pg.screenshot({ path: 'shots/p4-borta.png' });
   await pg.evaluate(() => { window.__kopSvar = 'cancel'; }); await tryck('dubbla_borta'); await vanta(400);
   console.log('efter avbrutet köp:', await ruta(), '· raden', await rad('borta'));
   await stang(); await vanta(600);
+  // r2-u6: dag 1 med en liten summa har ingen Dubbla-rad, dag 1 med minst 500 mynt har den
+  await pg.evaluate(() => window.__visa('kvitto', { n: 1, kunder: 6, varor: 12, tappade: 0, salt: 80, bonus: 9, rad: '' })); await vanta(1200);
+  console.log('kvitto dag 1, 89 mynt · raden', await rad('kvitto')); await pg.screenshot({ path: 'shots/p4-kvitto-dag1.png' }); await stang(); await vanta(500);
+  await pg.evaluate(() => window.__visa('kvitto', { n: 1, kunder: 30, varor: 60, tappade: 0, salt: 480, bonus: 48, rad: '' })); await vanta(1200);
+  console.log('kvitto dag 1, 528 mynt · raden', await rad('kvitto')); await stang(); await vanta(500);
   await pg.evaluate(() => window.__visa('kvitto', { n: 4, kunder: 120, varor: 300, tappade: 0, salt: 9740, bonus: 974, rad: '', sedan: () => { window.__sedan = true; } })); await vanta(1400);
   console.log('kvitto:', await ruta(), '· raden', await rad('kvitto')); await pg.screenshot({ path: 'shots/p4-kvitto.png' });
   await pg.evaluate(() => { window.__kopSvar = 'ok'; }); await tryck('dubbla_kvitto'); await vanta(900);

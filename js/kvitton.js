@@ -5,7 +5,7 @@ import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, k
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
   GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR } from './data.js';
-import { S, B, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
+import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta,
   utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa } from './spar.js';
 import { utsePrev } from './miljo.js';
@@ -96,8 +96,12 @@ function rad(r, y, o) {
 }
 // p4: en blå rad som visar vad Dubbla intäkter hade gett (dagens kvitto och Medan du var borta). Ett tryck öppnar köpet
 // direkt; ingen ruta stoppar spelaren. Raden bryts på två rader när texten inte ryms. → höjden
-function dubblaRad(r, y, extra, plats) {
+// r2-u6: raden visas först när den är värd något: minst 500 mynt, eller från dag 3 (förut «+89 mynt» redan första
+// dagen, spelets svagaste läge att visa köpet). Dag 1 och 2 slutar med dagens egen rad och nästa mål.
+export const DUBBLA_MIN = 500, DUBBLA_DAG = 3;
+function dubblaRad(r, y, extra, plats, dag) {
   if (ager('dubbla') || !(extra > 0)) return 0;
+  if (extra < DUBBLA_MIN && dag < DUBBLA_DAG) return 0;
   const id = 'dubbla_' + plats, s = T(['With Double Takings: +{0} coins', 'Med Dubbla: +{0} mynt'], tal(extra)), rader = radbryt(s, r.iw - 10), h = rader.length > 1 ? 28 : 18;
   tangent(id, r.ix, y, r.iw, h, '', () => H.kop('dubbla', plats), { farg: 'bla' });
   const nere = finger.ner && finger.yta?.id === id ? 2 : 0, ty = y + nere + Math.round((h - 3 - (rader.length * 10 - 3)) / 2) - 1;
@@ -417,7 +421,7 @@ const RUTOR = {
       post(T(['Closing bonus', 'Bonus vid stängning']), '+' + tal(d.bonus), F.gron3);
       streck(r.ix, y, r.iw); y += 5;
       skriv(T(['TOTAL', 'SUMMA']), r.ix, y, { f: F.text }); skriv(tal(d.salt + d.bonus), r.ix + r.iw, y, { hoger: true, f: F.text }); y += 14;
-      y += dubblaRad(r, y, d.salt + d.bonus, 'kvitto');
+      y += dubblaRad(r, y, d.salt + d.bonus, 'kvitto', d.n);
       // streckkoden
       for (let i = 0; i < r.iw - 20; i++) if ((i * 7 + d.n * 13) % 5 < 2 || i % 9 === 0) fyll(r.ix + 10 + i, y, 1, 12, F.text);
       y += 16;
@@ -463,7 +467,7 @@ const RUTOR = {
       if (d.kedja) y += textblock(T(['Your other shops earned {0} coins.', 'Dina andra butiker tjänade {0} mynt.'], tal(d.kedja)), r.ix, y, r.iw, { f: F.gron3, lh: 10 }) + 4;
       if (d.summa && !d.olle) y += textblock(T(['Only what stood on the shelves was sold. Olle refills them while you are away.', 'Bara det som stod på hyllorna såldes. Olle fyller på medan du är borta.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
       y += textblock(T(['The shop sells for at most {0} hours.', 'Butiken säljer i högst {0} timmar.'], BORTA_MAX_H), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 4;
-      y += dubblaRad(r, y, d.summa + d.kedja, 'borta');
+      y += dubblaRad(r, y, d.summa + d.kedja, 'borta', speldagar());
       // m15: det som såldes togs från hyllorna, så en knapp hämtar mynten och fyller alla hyllor direkt (samma pris och
       // logik som «Fyll alla hyllor» i Lagret). Den vanliga «Hämta» står kvar under, som grå knapp.
       const fyll = AVD_ORDNING.filter((a) => avdOppen(a)).reduce((s, a) => s + fyllKost(a), 0);
