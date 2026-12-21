@@ -45,9 +45,10 @@ if (cmd === 'ut') {
   const l = samla();
   let fel = 0;
   for (const k of SPRAK) {
-    const f = path.join(JS, 'i18n', `${k}.js`);
-    if (!fs.existsSync(f)) { console.log(`✗ ${k}: js/i18n/${k}.js saknas`); fel++; continue; }
-    const ord = (await import('file:///' + f.replace(/\\/g, '/') + '?t=' + Date.now())).default;
+    // norskan ligger som JSON (Defender raderade nb.js som falsklarm), de andra som js
+    const fj = path.join(JS, 'i18n', `${k}.json`), f = path.join(JS, 'i18n', `${k}.js`);
+    if (!fs.existsSync(fj) && !fs.existsSync(f)) { console.log(`✗ ${k}: js/i18n/${k}.js saknas`); fel++; continue; }
+    const ord = fs.existsSync(fj) ? JSON.parse(fs.readFileSync(fj, 'utf8')) : (await import('file:///' + f.replace(/\\/g, '/') + '?t=' + Date.now())).default;
     const saknas = l.filter((x) => !(x.en in ord));
     const plats = l.filter((x) => x.en in ord && (x.en.match(/\{\d\}/g) || []).sort().join() !== (String(ord[x.en]).match(/\{\d\}/g) || []).sort().join());
     const tecken = new Set();

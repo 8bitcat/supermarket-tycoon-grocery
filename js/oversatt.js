@@ -22,8 +22,10 @@ function hitta() {
 }
 export const SPRAK = hitta();
 let bok = {};
+export const SPRAK_JSON = ['nb'];
 if (SPRAK !== 'en' && SPRAK !== 'sv') {
-  try { bok = (await import(`./i18n/${SPRAK}.js`)).default || {}; } catch (e) { console.warn('ingen ordbok för', SPRAK); }
+  // norskan ligger som JSON: Windows Defender tog nb.js som «ObfusScript» (falsklarm) och raderade den gång på gång
+  try { bok = SPRAK_JSON.includes(SPRAK) ? await (await fetch(new URL(`./i18n/${SPRAK}.json`, import.meta.url))).json() : (await import(`./i18n/${SPRAK}.js`)).default || {}; } catch (e) { console.warn('ingen ordbok för', SPRAK); }
 }
 export function T(par, ...v) {
   let s = Array.isArray(par) ? (SPRAK === 'en' ? par[0] : SPRAK === 'sv' ? par[1] : bok[par[0]] ?? par[0]) : String(par ?? '');

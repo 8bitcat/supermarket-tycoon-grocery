@@ -4,6 +4,12 @@ import fs from 'node:fs';
 const nya = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const SPRAK = ['de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 for (const k of SPRAK) {
+  // norskan ligger som JSON (Defender raderade nb.js som falsklarm)
+  if (fs.existsSync(`js/i18n/${k}.json`)) {
+    const fj = `js/i18n/${k}.json`, o = JSON.parse(fs.readFileSync(fj, 'utf8')); let n = 0;
+    for (const [en, tr] of Object.entries(nya)) { if (!tr[k]) { console.log(`✗ ${k} saknar «${en}»`); continue; } o[en] = tr[k]; n++; }
+    fs.writeFileSync(fj, JSON.stringify(o, null, 1) + '\n'); console.log(`✓ ${k}: ${n}`); continue;
+  }
   const f = `js/i18n/${k}.js`; let s = fs.readFileSync(f, 'utf8');
   let n = 0;
   for (const [en, tr] of Object.entries(nya)) {
