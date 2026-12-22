@@ -8,6 +8,7 @@
 - **Händelsen Bygg ut-veckan** (6850386509) är inskickad (`b1068c84`). Rapport 2: 26/26.
 
 ## Nästa steg
+0. Inget arbete är mitt i (22 dec kväll, tornet flyttas). Inga byggen eller uppladdningar körs. Omritningen är klar och KLAR är skickat till «Mapp för implementerade rapporter».
 1. När 1.2 är godkänd går den ut själv (AFTER_APPROVAL). Under granskningen går ingen självuppdatering ut.
 2. Nästa självuppdatering måste vara högre än 1.2.0 (`js/config.js`).
 3. Kolla att Vinterpaketet går att köpa i TestFlight-sandlådan.
