@@ -8,6 +8,7 @@
 //   node app/tools/asc-app.mjs pris        gratis (basland Sverige), alla länder utom Kina
 //   node app/tools/asc-app.mjs bygge       koppla senaste VALID-bygget till versionen
 //   node app/tools/asc-app.mjs inskick     bara läsning: inskicken till App Review
+//   node app/tools/asc-app.mjs krascher    bara läsning: kraschrapporter från TestFlight (skicka stoppar om bygget har några)
 //   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
 //   --bundle <id>   annan app – bara för koll
 // App Privacy: stats-server/tools/privacy-statistik.rb io.eightbitcat.supermarkettycoongrocery lagg-till + app/tools/apple-privacy.rb.
@@ -274,10 +275,38 @@ async function bygge() {
   console.log(`✓ bygge ${b.attributes.version} (${b.attributes.uploadedDate?.slice(0, 10)}) kopplat till ${v.attributes.versionString}`);
   return true;
 }
+// kraschrapporter som testare skickat från TestFlight för ett bygge (betaFeedbackCrashSubmissions, mobilfabriken 2bc103a)
+async function kraschRapporter(appId, buildId) {
+  const ut = [];
+  let nasta = `/v1/apps/${appId}/betaFeedbackCrashSubmissions?include=build&limit=200`;
+  while (nasta) {
+    const j = await call('GET', nasta);
+    for (const k of j.data || []) if (!buildId || k.relationships?.build?.data?.id === buildId) ut.push(k);
+    nasta = j.links?.next || null;
+  }
+  return ut;
+}
+// bara läsning: kraschrapporterna för det bygge som är kopplat till versionen som går att ändra (eller ligger i granskning)
+async function krascher() {
+  const app = await appen(), v = await versionAv(app);
+  const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
+  const alla = await kraschRapporter(app.id, null), egna = b?.data ? alla.filter((k) => k.relationships?.build?.data?.id === b.data.id) : [];
+  for (const k of alla) console.log(`  krasch ${k.attributes.createdDate?.slice(0, 16)} bygge-id ${k.relationships?.build?.data?.id?.slice(0, 8)} ${k.attributes.deviceModel} iOS ${k.attributes.osVersion}: ${(k.attributes.comment || '').trim()}`);
+  console.log(`${v.attributes.versionString} bygge ${b?.data?.attributes?.version ?? '-'}: ${egna.length} kraschrapport(er), hela appen ${alla.length}`);
+}
 async function skicka() {
   const app = await appen(), v = await versionAv(app);
   const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
   if (!b?.data) throw new Error('inget bygge kopplat – kör bygge först');
+  // 0. startprov (22 dec, från mobilfabriken 2bc103a): Nap Maximizer 1.0.3 bygge 13 kraschade vid varje start men
+  //    skickades ändå in, fast en testare hade skickat en kraschrapport från TestFlight. Kraschrapporter för det
+  //    kopplade bygget stoppar inskicket (--trots-krasch om de gäller något som redan är rättat).
+  const krascher = await kraschRapporter(app.id, b.data.id);
+  if (krascher.length && !args.includes('--trots-krasch')) {
+    for (const k of krascher) console.log(`  krasch ${k.attributes.createdDate?.slice(0, 16)} ${k.attributes.deviceModel} iOS ${k.attributes.osVersion}: ${(k.attributes.comment || '').trim()}`);
+    throw new Error(`bygge ${b.data.attributes.version} har ${krascher.length} kraschrapport(er) i TestFlight – rätta först (--trots-krasch om de gäller något redan rättat)`);
+  }
+  console.log(`✓ startprov: inga kraschrapporter i TestFlight för bygge ${b.data.attributes.version}`);
   // 1. ett utkast till inskick (återanvänd ett osänt, så att omförsök inte lämnar nya utkast efter sig)
   //    Efter ett avslag ligger versionen kvar i det gamla inskicket (UNRESOLVED_ISSUES) och kan inte läggas i ett nytt
   //    (ITEM_PART_OF_ANOTHER_SUBMISSION) – då skickas det gamla om, och tomma utkast städas bort (Console Empire 1.1, 13 dec).
@@ -417,6 +446,6 @@ async function asn() {
   console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);
 }
 
-const K = { asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+const K = { asn, krascher, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

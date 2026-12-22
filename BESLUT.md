@@ -158,3 +158,4 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - **r2-p4:** undertitel och nyckelord om att bygga låg redan i version 1.1 (koll: «Build & design your own shop» m.fl.). Inga prisord i texterna.
 - **Inskick `bece9aac`:** 1.1 bygge 5 + `vinter`, AFTER_APPROVAL. Likhetskoll före: högst 3 % (`shots/likhet5.txt`).
 - **r2-p5 väntar:** App Store-läget: händelsen skickas bara in om innehållet finns i appen som är ute. Dubbel erfarenhet kom först i 1.1, så `asc-event.mjs skicka byggut` körs när 1.1 är READY_FOR_SALE (`framsteg --vantar r2-p5`). Händelsen syns från 4 jan; ett godkännande före dess räcker.
+- **22 dec – startprovet:** `asc-app.mjs skicka` stoppar nu om det kopplade bygget har kraschrapporter i TestFlight (från mobilfabriken 2bc103a, efter Nap Maximizer). `asc-app.mjs krascher` läser dem. Bygge 5 (i granskning): 0 rapporter, hela appen 0.
