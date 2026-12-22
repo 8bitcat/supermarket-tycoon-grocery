@@ -4,7 +4,7 @@
 - **1.1 är ute** (godkänd, READY_FOR_DISTRIBUTION). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
 - **Självuppdatering 1.2.0 är ute** (22 dec): omritningen med Opus 5.6 och ingången, utgången och kassorna som flyttas.
   Före och efter: https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-grocery-omritning/
-- **Version 1.2** har den nya appikonen och nya App Store-bilder på 15 språk. SLAPP12
+- **Version 1.2** har den nya appikonen och nya App Store-bilder på 15 språk. Bygge 6 är VALID och IN_BETA_TESTING, Carl INSTALLED. **Inskickad 22 dec** (`3e2bc4c9`, AFTER_APPROVAL).
 - **Händelsen Bygg ut-veckan** (6850386509) är inskickad (`b1068c84`). Rapport 2: 26/26.
 
 ## Nästa steg
@@ -29,6 +29,7 @@
   - `node tools/i18n.mjs koll`: alla ✓.
   - Likhetskollen: högst 2 % mot cafe/burger/car-wash/hotel/hospital/fitness/airport.
 - **Bygge 4:** job-000368, VALID, IN_BETA_TESTING, Carl INSTALLED.
+- **Bygge 6 (1.2):** job-000422, `shots/bygg12.log`. Bilder: `shots/bilder12a.log` och `bilder12b.log`, 270 st COMPLETE. Likhetskollen: högst 1 %. Inskickskollen: 0 fel.
 - **Bygge 5:** job-000377, `shots/bygg5.log`. Bilder: `shots/storebilder5.log`, uppladdning `shots/bilder-upp5.log`. Likhet: `shots/likhet5.txt` (högst 3 %).
 
 ## Var saker ligger

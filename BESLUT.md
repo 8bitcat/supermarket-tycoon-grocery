@@ -163,3 +163,4 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - **22 dec – ute som 1.2.0:** 1.1 var godkänd när omritningen var klar, så den gick ut som självuppdatering. Val: ny appversion 1.2 direkt, eftersom ikonen och App Store-bilderna visade den gamla grafiken.
 - **22 dec – ingång och utgång:** dörrarna och kassorna går att flytta, och kassorna och larmbågen stoppar smitare (Carls önskan). Ingår i 1.2.0.
 - **22 dec – Bygg ut-veckan** inskickad för sig (`b1068c84`) när 1.1 var ute.
+- **22 dec – inskick `3e2bc4c9`:** 1.2 bygge 6 med ny ikon och 270 nya App Store-bilder, AFTER_APPROVAL. App Store Connects timkvot (3 600 anrop, delas av alla sessioner) tog slut mitt i uppladdningen. Bygget hade ändå gått fram, så kolla alltid med `asc-testflight.mjs` innan en uppladdning görs om.
