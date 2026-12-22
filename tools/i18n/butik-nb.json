@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Bygg og innred din egen butikk",
-  "promo": "Bygg butikken rute for rute: sett ut hyller, kasser og pynt, og gjør bestemor Hildas hjørnebutikk til byens koseligste supermarked.",
-  "keywords": "matbutikk,supermarked,kasse,kasserer,idle,sjef,handel,kjøpmann,koselig,simulator,interiør,utvide",
-  "description": "Velkommen til Plumbrook! Bestemor Hilda har latt deg få den bitte lille hjørnebutikken sin i hovedgata: fire ruter med bart gulv, en fruktkasse og en kasse. Bygg den opp rute for rute, sett ut hver hylle selv og gjør den til byens koseligste supermarked.\n\nBYGG DIN EGEN BUTIKK\nButikken er et rutenett. Sett fruktdisken, hyllene, kassene og kurvstativet der du vil, flytt dem rundt og se kundenes veier før du bestemmer deg. Naboavdelinger som bakeri og meieri selger mer side om side. Bygg ut butikken fem ganger, fra 7 × 4 ruter til et stort supermarked, og den gamle hjørnebutikken får et nytt utseende for hvert steg. Trykk på Rydd når du bare vil ha det ryddig, og lagre opptil tre oppsett.\n\nPYNT\nPotteplanter gjør kundene glade, en benk gjør køen mer tålmodig, og en utstillingsdukke og en fontene lokker flere inn døra.\n\nSKANN I KASSEN\nKundene fyller kurvene og stiller seg i kø ved kassen. Trykk på kassen for å skanne hver eneste vare, pip for pip. Kundene viser hvordan de har det, og noen prøver å snike seg ut uten å betale: trykk på dem før de når døra.\n\nHOLD HYLLENE FULLE OG FERSKE\nTi avdelinger med hver sin hylle: frukt og grønt, bakeri, meieri, fryser, slakter, godterier, blomster, kaffebar, helsekost og delikatesser. Ferskvarer blir gamle etter en stund og fluene begynner å surre, så bytt ut varene før stamkundene merker det.\n\nSTJERNER, ANSATTE OG FIRE BUTIKKER\nFornøyde kunder hever butikkens vurdering, og flere stjerner gir flere kunder. Mira og Tove tar kassene, Olle fyller opp hyllene og Greta rydder ut gamle varer. Åpne deretter Havnemarkedet, Torvhallen og Stasjonsvaruhuset. De gamle butikkene dine fortsetter å tjene penger til deg.\n\nSTAMKUNDER OG HENDELSER\nÅtte stamkunder titter innom med sladder, ønsker og daglige oppdrag. Hver dag skjer det noe i butikken, hver uke pryder en ny kampanje vinduet, og en gang i måneden er det Butikktyvuka.\n\nSTENGETID\nKlokken 20 blir lyset varmt, og kassen skriver ut dagens kvittering med salget ditt og en stengebonus. Butikken fortsetter å selge mens du er borte, i opptil 8 timer.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode på oppslagstavla, besøk hverandres butikker, gi et hjerte én gang om dagen og se hvem sin butikk som betjener flest kunder denne uka. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst, en jazzy butikkmelodi og korte økter som passer til kaffepausen. Ingen reklame, ingen energitimere og ingen sporing. Alt kan tjenes med mynter fra kassen; kjøp gjør bare veien kortere. Valgfrie kjøp: Startkurven, Vinterpakken, Lommer, Poser og Kister med edelstener, Selvbetjent kasse, Doble inntekter og Butikksjefpakken.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
-  "whatsNew": "Bygg din egen butikk! Sett ut hyller, kasser, et kurvstativ og pynt på gulvet selv, og bygg ut butikken steg for steg fra en bitte liten hjørnebutikk til et supermarked.\n\nOgså nytt: et helt nytt utseende, kveldslys ved stengetid, butikkens vurdering i stjerner, Rydd og tre lagrede oppsett, besøk i vennenes butikker med et hjerte om dagen, Butikktyvuka, hendelser i butikken, ukas toppliste med pokaler og Vinterpakken."
- },
- "iap": {
-  "startkorg": [
-   "Startkurv",
-   "5 000 mynter, 30 edelstener, gyldne vognen"
-  ],
-  "gemficka": [
-   "Lomme med edelstener",
-   "25 edelstener"
-  ],
-  "gemsack": [
-   "Pose med edelstener",
-   "120 edelstener for raskere bygging"
-  ],
-  "extrakassa": [
-   "Selvbetjent kasse",
-   "En kasse som scanner selv, i alle butikker"
-  ],
-  "dubbla": [
-   "Doble inntekter",
-   "Hvert salg gir dobbelt, for alltid"
-  ],
-  "chef": [
-   "Butikksjefpakke",
-   "Doble inntekter, selvbetjent, 300 edelstener"
-  ],
-  "gemkista": [
-   "Kiste med edelstener",
-   "1 000 edelstener"
-  ],
-  "vinter": [
-   "Vinterpakke",
-   "Snøgulv, frostvegger, mynter og edelstener"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Bygg og innred din egen butikk",
+    "promo": "Bygg butikken rute for rute: sett ut hyller, kasser og pynt, og gjør bestemor Hildas hjørnebutikk til byens koseligste supermarked.",
+    "keywords": "matbutikk,supermarked,kasse,kasserer,idle,sjef,handel,kjøpmann,koselig,simulator,interiør,utvide",
+    "description": "Velkommen til Plumbrook! Bestemor Hilda har latt deg få den bitte lille hjørnebutikken sin i hovedgata: fire ruter med bart gulv, en fruktkasse og en kasse. Bygg den opp rute for rute, sett ut hver hylle selv og gjør den til byens koseligste supermarked.\n\nBYGG DIN EGEN BUTIKK\nButikken er et rutenett. Sett fruktdisken, hyllene, kassene og kurvstativet der du vil, flytt dem rundt og se kundenes veier før du bestemmer deg. Naboavdelinger som bakeri og meieri selger mer side om side. Bygg ut butikken fem ganger, fra 7 × 4 ruter til et stort supermarked, og den gamle hjørnebutikken får et nytt utseende for hvert steg. Trykk på Rydd når du bare vil ha det ryddig, og lagre opptil tre oppsett.\n\nPYNT\nPotteplanter gjør kundene glade, en benk gjør køen mer tålmodig, og en utstillingsdukke og en fontene lokker flere inn døra.\n\nSKANN I KASSEN\nKundene fyller kurvene og stiller seg i kø ved kassen. Trykk på kassen for å skanne hver eneste vare, pip for pip. Kundene viser hvordan de har det, og noen prøver å snike seg ut uten å betale: trykk på dem før de når døra.\n\nHOLD HYLLENE FULLE OG FERSKE\nTi avdelinger med hver sin hylle: frukt og grønt, bakeri, meieri, fryser, slakter, godterier, blomster, kaffebar, helsekost og delikatesser. Ferskvarer blir gamle etter en stund og fluene begynner å surre, så bytt ut varene før stamkundene merker det.\n\nSTJERNER, ANSATTE OG FIRE BUTIKKER\nFornøyde kunder hever butikkens vurdering, og flere stjerner gir flere kunder. Mira og Tove tar kassene, Olle fyller opp hyllene og Greta rydder ut gamle varer. Åpne deretter Havnemarkedet, Torvhallen og Stasjonsvaruhuset. De gamle butikkene dine fortsetter å tjene penger til deg.\n\nSTAMKUNDER OG HENDELSER\nÅtte stamkunder titter innom med sladder, ønsker og daglige oppdrag. Hver dag skjer det noe i butikken, hver uke pryder en ny kampanje vinduet, og en gang i måneden er det Butikktyvuka.\n\nSTENGETID\nKlokken 20 blir lyset varmt, og kassen skriver ut dagens kvittering med salget ditt og en stengebonus. Butikken fortsetter å selge mens du er borte, i opptil 8 timer.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode på oppslagstavla, besøk hverandres butikker, gi et hjerte én gang om dagen og se hvem sin butikk som betjener flest kunder denne uka. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst, en jazzy butikkmelodi og korte økter som passer til kaffepausen. Ingen reklame, ingen energitimere og ingen sporing. Alt kan tjenes med mynter fra kassen; kjøp gjør bare veien kortere. Valgfrie kjøp: Startkurven, Vinterpakken, Lommer, Poser og Kister med edelstener, Selvbetjent kasse, Doble inntekter og Butikksjefpakken.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
+    "whatsNew": "Hele butikken er tegnet på nytt, helt ned til hvert eple i hylla: nye kunder og nye ansatte, nye hyller, kasser, gulv og vegger, biler, trær og menyer.\n\nOgså nytt: flytt inngangen og utgangen dit du vil, og la kassene og alarmen stoppe butikktyver."
+  },
+  "iap": {
+    "startkorg": [
+      "Startkurv",
+      "5 000 mynter, 30 edelstener, gyldne vognen"
+    ],
+    "gemficka": [
+      "Lomme med edelstener",
+      "25 edelstener"
+    ],
+    "gemsack": [
+      "Pose med edelstener",
+      "120 edelstener for raskere bygging"
+    ],
+    "extrakassa": [
+      "Selvbetjent kasse",
+      "En kasse som scanner selv, i alle butikker"
+    ],
+    "dubbla": [
+      "Doble inntekter",
+      "Hvert salg gir dobbelt, for alltid"
+    ],
+    "chef": [
+      "Butikksjefpakke",
+      "Doble inntekter, selvbetjent, 300 edelstener"
+    ],
+    "gemkista": [
+      "Kiste med edelstener",
+      "1 000 edelstener"
+    ],
+    "vinter": [
+      "Vinterpakke",
+      "Snøgulv, frostvegger, mynter og edelstener"
+    ]
+  }
 }

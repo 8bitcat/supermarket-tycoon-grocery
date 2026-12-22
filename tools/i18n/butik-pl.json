@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Zbuduj i urządź własny sklep",
-  "promo": "Buduj sklep pole po polu: ustawiaj półki, kasy i dekoracje, a mały sklepik babci Hildy zmień w najprzytulniejszy supermarket w mieście.",
-  "keywords": "spożywczy,market,kasjer,kasa,idle,kierownik,biznes,zakupy,przytulny,symulator,wystrój,rozbudowa",
-  "description": "Witaj w Plumbrook! Babcia Hilda zostawiła ci swój malutki sklepik na głównej ulicy: cztery pola gołej podłogi, skrzynkę owoców i kasę. Rozbudowuj go pole po polu, sam ustawiaj każdą półkę i zmień go w najprzytulniejszy supermarket w mieście.\n\nZBUDUJ WŁASNY SKLEP\nSklep to siatka pól. Ustaw ladę z owocami, półki, kasy i stojak na koszyki tam, gdzie chcesz, przesuwaj je i zobacz trasy klientów, zanim zdecydujesz. Sąsiednie działy, jak piekarnia i nabiał, sprzedają więcej obok siebie. Rozbuduj sklep pięć razy, od 7 × 4 pól do dużego supermarketu, a stary sklepik na każdym etapie zmienia wygląd. Dotknij Uporządkuj, gdy chcesz po prostu porządku, i zapisz do trzech układów.\n\nUDEKORUJ\nRośliny w doniczkach cieszą klientów, ławka sprawia, że kolejka jest cierpliwsza, a manekin i fontanna przyciągają więcej ludzi.\n\nSKANUJ PRZY KASIE\nKlienci napełniają koszyki i ustawiają się w kolejce do kasy. Dotykaj kasy, by zeskanować każdy towar, pik po piku. Klienci pokazują, jak się czują, a niektórzy próbują wymknąć się bez płacenia: dotknij ich, zanim dojdą do drzwi.\n\nDBAJ O PEŁNE I ŚWIEŻE PÓŁKI\nDziesięć działów, każdy z własną półką: owoce i warzywa, piekarnia, nabiał, mrożonki, rzeźnik, słodycze, kwiaty, kawiarenka, zdrowa żywność i delikatesy. Świeże towary z czasem się starzeją i zlatują się muchy, więc wymieniaj je, zanim stali klienci zauważą.\n\nGWIAZDKI, ZESPÓŁ I CZTERY SKLEPY\nZadowoleni klienci podnoszą ocenę sklepu, a więcej gwiazdek przyciąga więcej klientów. Mira i Tove obsługują kasy, Olle uzupełnia półki, a Greta wymienia stare towary. Potem otwórz Targ Portowy, Halę Targową i Hipermarket Dworcowy. Twoje stare sklepy dalej na ciebie zarabiają.\n\nSTALI KLIENCI I WYDARZENIA\nOśmioro stałych klientów wpada z plotkami, życzeniami i codziennymi zadaniami. Codziennie w sklepie coś się dzieje, co tydzień nowa kampania zdobi witrynę, a raz w miesiącu przychodzi Tydzień złodziei.\n\nGODZINA ZAMKNIĘCIA\nO 20:00 światło robi się ciepłe, a kasa drukuje paragon dnia ze sprzedażą i premią zamknięcia. Sklep sprzedaje dalej pod twoją nieobecność, do 8 godzin.\n\nGRAJ ZE ZNAJOMYMI\nWymieńcie się sześciocyfrowym kodem znajomego na tablicy ogłoszeń, odwiedzajcie swoje sklepy, dawaj serduszko raz dziennie i zobaczcie, czyj sklep obsłuży w tym tygodniu najwięcej klientów. Bez kont, bez czatu.\n\nCiepła, ręcznie rysowana pikselartowa grafika, jazzowa melodia sklepu i krótkie sesje w sam raz na przerwę na kawę. Bez reklam, bez liczników energii i bez śledzenia. Wszystko można zdobyć za monety z kasy; zakupy tylko skracają drogę. Opcjonalne zakupy: Koszyk startowy, Pakiet zimowy, Kieszenie, Woreczki i Skrzynie klejnotów, Kasa samoobsługowa, Podwójny utarg i Pakiet kierownika.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
-  "whatsNew": "Zbuduj własny sklep! Sam ustawiaj na podłodze półki, kasy, stojak na koszyki i dekoracje, a potem rozbudowuj sklep krok po kroku, od malutkiego sklepiku do supermarketu.\n\nPoza tym nowość: zupełnie nowy wygląd, wieczorne światło przy zamknięciu, ocena sklepu w gwiazdkach, Uporządkuj i trzy zapisane układy, odwiedziny w sklepach znajomych z serduszkiem raz dziennie, Tydzień złodziei, wydarzenia w sklepie, tygodniowy ranking z pucharami i Pakiet zimowy."
- },
- "iap": {
-  "startkorg": [
-   "Koszyk startowy",
-   "5000 monet, 30 klejnotów, Złoty Wózek"
-  ],
-  "gemficka": [
-   "Kieszeń klejnotów",
-   "25 klejnotów"
-  ],
-  "gemsack": [
-   "Woreczek klejnotów",
-   "120 klejnotów na szybszą budowę"
-  ],
-  "extrakassa": [
-   "Kasa samoobsługowa",
-   "Kasa skanująca sama, w każdym sklepie"
-  ],
-  "dubbla": [
-   "Podwójny utarg",
-   "Każda sprzedaż daje podwójnie, na zawsze"
-  ],
-  "chef": [
-   "Pakiet kierownika",
-   "Podwójny utarg, kasa samoobsł., 300 klejnotów"
-  ],
-  "gemkista": [
-   "Skrzynia klejnotów",
-   "1000 klejnotów"
-  ],
-  "vinter": [
-   "Pakiet zimowy",
-   "Śnieżna podłoga, szron, monety i klejnoty"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Zbuduj i urządź własny sklep",
+    "promo": "Buduj sklep pole po polu: ustawiaj półki, kasy i dekoracje, a mały sklepik babci Hildy zmień w najprzytulniejszy supermarket w mieście.",
+    "keywords": "spożywczy,market,kasjer,kasa,idle,kierownik,biznes,zakupy,przytulny,symulator,wystrój,rozbudowa",
+    "description": "Witaj w Plumbrook! Babcia Hilda zostawiła ci swój malutki sklepik na głównej ulicy: cztery pola gołej podłogi, skrzynkę owoców i kasę. Rozbudowuj go pole po polu, sam ustawiaj każdą półkę i zmień go w najprzytulniejszy supermarket w mieście.\n\nZBUDUJ WŁASNY SKLEP\nSklep to siatka pól. Ustaw ladę z owocami, półki, kasy i stojak na koszyki tam, gdzie chcesz, przesuwaj je i zobacz trasy klientów, zanim zdecydujesz. Sąsiednie działy, jak piekarnia i nabiał, sprzedają więcej obok siebie. Rozbuduj sklep pięć razy, od 7 × 4 pól do dużego supermarketu, a stary sklepik na każdym etapie zmienia wygląd. Dotknij Uporządkuj, gdy chcesz po prostu porządku, i zapisz do trzech układów.\n\nUDEKORUJ\nRośliny w doniczkach cieszą klientów, ławka sprawia, że kolejka jest cierpliwsza, a manekin i fontanna przyciągają więcej ludzi.\n\nSKANUJ PRZY KASIE\nKlienci napełniają koszyki i ustawiają się w kolejce do kasy. Dotykaj kasy, by zeskanować każdy towar, pik po piku. Klienci pokazują, jak się czują, a niektórzy próbują wymknąć się bez płacenia: dotknij ich, zanim dojdą do drzwi.\n\nDBAJ O PEŁNE I ŚWIEŻE PÓŁKI\nDziesięć działów, każdy z własną półką: owoce i warzywa, piekarnia, nabiał, mrożonki, rzeźnik, słodycze, kwiaty, kawiarenka, zdrowa żywność i delikatesy. Świeże towary z czasem się starzeją i zlatują się muchy, więc wymieniaj je, zanim stali klienci zauważą.\n\nGWIAZDKI, ZESPÓŁ I CZTERY SKLEPY\nZadowoleni klienci podnoszą ocenę sklepu, a więcej gwiazdek przyciąga więcej klientów. Mira i Tove obsługują kasy, Olle uzupełnia półki, a Greta wymienia stare towary. Potem otwórz Targ Portowy, Halę Targową i Hipermarket Dworcowy. Twoje stare sklepy dalej na ciebie zarabiają.\n\nSTALI KLIENCI I WYDARZENIA\nOśmioro stałych klientów wpada z plotkami, życzeniami i codziennymi zadaniami. Codziennie w sklepie coś się dzieje, co tydzień nowa kampania zdobi witrynę, a raz w miesiącu przychodzi Tydzień złodziei.\n\nGODZINA ZAMKNIĘCIA\nO 20:00 światło robi się ciepłe, a kasa drukuje paragon dnia ze sprzedażą i premią zamknięcia. Sklep sprzedaje dalej pod twoją nieobecność, do 8 godzin.\n\nGRAJ ZE ZNAJOMYMI\nWymieńcie się sześciocyfrowym kodem znajomego na tablicy ogłoszeń, odwiedzajcie swoje sklepy, dawaj serduszko raz dziennie i zobaczcie, czyj sklep obsłuży w tym tygodniu najwięcej klientów. Bez kont, bez czatu.\n\nCiepła, ręcznie rysowana pikselartowa grafika, jazzowa melodia sklepu i krótkie sesje w sam raz na przerwę na kawę. Bez reklam, bez liczników energii i bez śledzenia. Wszystko można zdobyć za monety z kasy; zakupy tylko skracają drogę. Opcjonalne zakupy: Koszyk startowy, Pakiet zimowy, Kieszenie, Woreczki i Skrzynie klejnotów, Kasa samoobsługowa, Podwójny utarg i Pakiet kierownika.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
+    "whatsNew": "Cały sklep został narysowany od nowa, aż po każde jabłko na półce: nowi klienci i pracownicy, nowe półki, kasy, podłogi i ściany, samochody, drzewa i menu.\n\nNowością jest też przenoszenie wejścia i wyjścia w dowolne miejsce, a kasy i alarm zatrzymują złodziei."
+  },
+  "iap": {
+    "startkorg": [
+      "Koszyk startowy",
+      "5000 monet, 30 klejnotów, Złoty Wózek"
+    ],
+    "gemficka": [
+      "Kieszeń klejnotów",
+      "25 klejnotów"
+    ],
+    "gemsack": [
+      "Woreczek klejnotów",
+      "120 klejnotów na szybszą budowę"
+    ],
+    "extrakassa": [
+      "Kasa samoobsługowa",
+      "Kasa skanująca sama, w każdym sklepie"
+    ],
+    "dubbla": [
+      "Podwójny utarg",
+      "Każda sprzedaż daje podwójnie, na zawsze"
+    ],
+    "chef": [
+      "Pakiet kierownika",
+      "Podwójny utarg, kasa samoobsł., 300 klejnotów"
+    ],
+    "gemkista": [
+      "Skrzynia klejnotów",
+      "1000 klejnotów"
+    ],
+    "vinter": [
+      "Pakiet zimowy",
+      "Śnieżna podłoga, szron, monety i klejnoty"
+    ]
+  }
 }

@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Bangun & desain tokomu sendiri",
-  "promo": "Bangun tokomu petak demi petak: taruh rak, kasa, dan dekorasi, lalu ubah toko sudut Nenek Hilda jadi supermarket paling hangat di kota.",
-  "keywords": "kelontong,minimarket,kasir,belanja,bisnis,pasar,manajer,santai,simulator,dekorasi,mal,warung,idle",
-  "whatsNew": "Bangun tokomu sendiri! Taruh sendiri rak, kasa, rak keranjang, dan dekorasi di lantai, lalu perluas toko selangkah demi selangkah dari toko sudut mungil hingga supermarket.\n\nJuga baru: tampilan yang serba baru, cahaya senja saat tutup, penilaian toko dengan bintang, Rapikan dan tiga tata letak tersimpan, kunjungan ke toko teman dengan satu hati sehari, Minggu Pencuri, peristiwa di toko, peringkat mingguan dengan piala, dan Paket Musim Dingin.",
-  "description": "Selamat datang di Plumbrook! Nenek Hilda mewariskan toko sudutnya yang mungil di jalan utama: empat petak lantai kosong, satu peti buah, dan satu kasa. Bangun petak demi petak, taruh sendiri setiap rak, dan kembangkan jadi supermarket paling hangat di kota.\n\nBANGUN TOKOMU SENDIRI\nToko ini berupa petak-petak. Taruh meja buah, rak, kasa, dan rak keranjang di mana pun kamu mau, geser-geser, dan lihat jalur pelanggan sebelum memutuskan. Bagian yang bertetangga seperti toko roti dan susu & keju lebih laris jika berdampingan. Perluas toko lima kali, dari 7 × 4 petak hingga supermarket besar, dan toko sudut lama tampil baru di setiap tahap. Ketuk Rapikan saat kamu hanya ingin semuanya rapi, dan simpan hingga tiga tata letak.\n\nHIAS\nTanaman pot membuat pelanggan senang, bangku membuat antrean lebih sabar, serta manekin dan air mancur menarik lebih banyak orang masuk.\n\nPINDAI DI KASA\nPelanggan mengisi keranjang dan mengantre di kasa. Ketuk kasa untuk memindai setiap barang, bip demi bip. Pelanggan menunjukkan perasaan mereka, dan ada yang mencoba menyelinap keluar tanpa membayar: ketuk mereka sebelum sampai di pintu.\n\nJAGA RAK TETAP PENUH DAN SEGAR\nSepuluh bagian, masing-masing dengan raknya sendiri: buah & sayur, toko roti, susu & keju, beku, tukang daging, permen, bunga, kedai kopi, makanan sehat, dan deli. Barang segar jadi lama setelah beberapa waktu dan lalat mulai berdengung, jadi ganti dengan stok segar sebelum para langganan sadar.\n\nBINTANG, TIM, DAN EMPAT TOKO\nPelanggan yang senang menaikkan penilaian toko, dan makin banyak bintang mendatangkan makin banyak pelanggan. Mira dan Tove menjaga kasa, Olle mengisi rak, dan Greta menyingkirkan barang lama. Lalu buka Pasar Pelabuhan, Aula Makan Alun-alun, dan Supermarket Stasiun. Toko lamamu tetap menghasilkan uang untukmu.\n\nLANGGANAN DAN PERISTIWA\nDelapan langganan datang membawa gosip, permintaan, dan tugas harian. Setiap hari ada kejadian di toko, setiap pekan kampanye baru mengisi etalase, dan sebulan sekali tiba Minggu Pencuri.\n\nWAKTU TUTUP\nPukul 8 malam lampu berubah hangat dan kasa mencetak struk hari itu berisi penjualan dan bonus tutup. Toko terus berjualan saat kamu pergi, hingga 8 jam.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit di papan pengumuman, kunjungi toko satu sama lain, beri hati sekali sehari, dan lihat toko siapa yang melayani paling banyak pelanggan pekan ini. Tanpa akun, tanpa chat.\n\nPixel art buatan tangan yang hangat, musik toko yang riang, dan sesi singkat yang pas untuk jeda kopi. Tanpa iklan, tanpa timer energi, tanpa pelacakan. Semuanya bisa didapat dengan koin dari kasa; pembelian hanya mempersingkat jalan. Pembelian opsional: Keranjang Pemula, Paket Musim Dingin, Saku, Tas, dan Peti Permata, Kasa Swalayan, Pendapatan Ganda, dan Paket Manajer.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu."
- },
- "iap": {
-  "startkorg": [
-   "Keranjang Pemula",
-   "5.000 koin, 30 permata, Kereta Emas"
-  ],
-  "gemficka": [
-   "Saku Permata",
-   "25 permata"
-  ],
-  "gemsack": [
-   "Tas Permata",
-   "120 permata untuk mempercepat pembangunan"
-  ],
-  "extrakassa": [
-   "Kasa Swalayan",
-   "Kasa yang memindai sendiri, di semua toko"
-  ],
-  "dubbla": [
-   "Pendapatan Ganda",
-   "Setiap penjualan bayar dua kali lipat, abadi"
-  ],
-  "chef": [
-   "Paket Manajer",
-   "Pendapatan Ganda, Kasa Swalayan, 300 permata"
-  ],
-  "gemkista": [
-   "Peti Permata",
-   "1.000 permata"
-  ],
-  "vinter": [
-   "Paket Musim Dingin",
-   "Lantai salju, dinding beku, koin dan permata"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Bangun & desain tokomu sendiri",
+    "promo": "Bangun tokomu petak demi petak: taruh rak, kasa, dan dekorasi, lalu ubah toko sudut Nenek Hilda jadi supermarket paling hangat di kota.",
+    "keywords": "kelontong,minimarket,kasir,belanja,bisnis,pasar,manajer,santai,simulator,dekorasi,mal,warung,idle",
+    "whatsNew": "Seluruh toko digambar ulang, sampai setiap apel di rak: pelanggan dan staf baru, rak, kasir, lantai, dan dinding baru, mobil, pohon, dan menu.\n\nJuga baru: pindahkan pintu masuk dan pintu keluar ke mana pun kamu mau, dan biarkan kasir serta alarm toko menghentikan pengutil.",
+    "description": "Selamat datang di Plumbrook! Nenek Hilda mewariskan toko sudutnya yang mungil di jalan utama: empat petak lantai kosong, satu peti buah, dan satu kasa. Bangun petak demi petak, taruh sendiri setiap rak, dan kembangkan jadi supermarket paling hangat di kota.\n\nBANGUN TOKOMU SENDIRI\nToko ini berupa petak-petak. Taruh meja buah, rak, kasa, dan rak keranjang di mana pun kamu mau, geser-geser, dan lihat jalur pelanggan sebelum memutuskan. Bagian yang bertetangga seperti toko roti dan susu & keju lebih laris jika berdampingan. Perluas toko lima kali, dari 7 × 4 petak hingga supermarket besar, dan toko sudut lama tampil baru di setiap tahap. Ketuk Rapikan saat kamu hanya ingin semuanya rapi, dan simpan hingga tiga tata letak.\n\nHIAS\nTanaman pot membuat pelanggan senang, bangku membuat antrean lebih sabar, serta manekin dan air mancur menarik lebih banyak orang masuk.\n\nPINDAI DI KASA\nPelanggan mengisi keranjang dan mengantre di kasa. Ketuk kasa untuk memindai setiap barang, bip demi bip. Pelanggan menunjukkan perasaan mereka, dan ada yang mencoba menyelinap keluar tanpa membayar: ketuk mereka sebelum sampai di pintu.\n\nJAGA RAK TETAP PENUH DAN SEGAR\nSepuluh bagian, masing-masing dengan raknya sendiri: buah & sayur, toko roti, susu & keju, beku, tukang daging, permen, bunga, kedai kopi, makanan sehat, dan deli. Barang segar jadi lama setelah beberapa waktu dan lalat mulai berdengung, jadi ganti dengan stok segar sebelum para langganan sadar.\n\nBINTANG, TIM, DAN EMPAT TOKO\nPelanggan yang senang menaikkan penilaian toko, dan makin banyak bintang mendatangkan makin banyak pelanggan. Mira dan Tove menjaga kasa, Olle mengisi rak, dan Greta menyingkirkan barang lama. Lalu buka Pasar Pelabuhan, Aula Makan Alun-alun, dan Supermarket Stasiun. Toko lamamu tetap menghasilkan uang untukmu.\n\nLANGGANAN DAN PERISTIWA\nDelapan langganan datang membawa gosip, permintaan, dan tugas harian. Setiap hari ada kejadian di toko, setiap pekan kampanye baru mengisi etalase, dan sebulan sekali tiba Minggu Pencuri.\n\nWAKTU TUTUP\nPukul 8 malam lampu berubah hangat dan kasa mencetak struk hari itu berisi penjualan dan bonus tutup. Toko terus berjualan saat kamu pergi, hingga 8 jam.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit di papan pengumuman, kunjungi toko satu sama lain, beri hati sekali sehari, dan lihat toko siapa yang melayani paling banyak pelanggan pekan ini. Tanpa akun, tanpa chat.\n\nPixel art buatan tangan yang hangat, musik toko yang riang, dan sesi singkat yang pas untuk jeda kopi. Tanpa iklan, tanpa timer energi, tanpa pelacakan. Semuanya bisa didapat dengan koin dari kasa; pembelian hanya mempersingkat jalan. Pembelian opsional: Keranjang Pemula, Paket Musim Dingin, Saku, Tas, dan Peti Permata, Kasa Swalayan, Pendapatan Ganda, dan Paket Manajer.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu."
+  },
+  "iap": {
+    "startkorg": [
+      "Keranjang Pemula",
+      "5.000 koin, 30 permata, Kereta Emas"
+    ],
+    "gemficka": [
+      "Saku Permata",
+      "25 permata"
+    ],
+    "gemsack": [
+      "Tas Permata",
+      "120 permata untuk mempercepat pembangunan"
+    ],
+    "extrakassa": [
+      "Kasa Swalayan",
+      "Kasa yang memindai sendiri, di semua toko"
+    ],
+    "dubbla": [
+      "Pendapatan Ganda",
+      "Setiap penjualan bayar dua kali lipat, abadi"
+    ],
+    "chef": [
+      "Paket Manajer",
+      "Pendapatan Ganda, Kasa Swalayan, 300 permata"
+    ],
+    "gemkista": [
+      "Peti Permata",
+      "1.000 permata"
+    ],
+    "vinter": [
+      "Paket Musim Dingin",
+      "Lantai salju, dinding beku, koin dan permata"
+    ]
+  }
 }

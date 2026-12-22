@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Construa e decore sua loja",
-  "promo": "Construa sua loja quadrado por quadrado: coloque prateleiras, caixas e decoração e transforme a mercearia da vovó Hilda no supermercado mais aconchegante da cidade.",
-  "description": "Bem-vindo a Plumbrook! A vovó Hilda deixou para você sua pequenina mercearia de esquina na rua principal: quatro quadrados de chão vazio, um caixote de frutas e um caixa. Construa quadrado por quadrado, coloque cada prateleira você mesmo e transforme tudo no supermercado mais aconchegante da cidade.\n\nCONSTRUA SUA PRÓPRIA LOJA\nA loja é uma grade. Coloque o balcão de frutas, as prateleiras, os caixas e o suporte de cestas onde quiser, arraste tudo e veja o caminho dos clientes antes de decidir. Seções vizinhas, como padaria e laticínios, vendem mais lado a lado. Amplie a loja cinco vezes, de 7 × 4 quadrados até um grande supermercado, e a velha mercearia ganha um visual novo a cada etapa. Toque em Arrumar quando quiser tudo em ordem e salve até três planos.\n\nDECORE\nPlantas em vaso deixam os clientes felizes, um banco deixa a fila mais paciente, e um manequim e uma fonte trazem mais gente pela porta.\n\nESCANEIE NO CAIXA\nOs clientes enchem as cestas e entram na fila do caixa. Toque no caixa para escanear cada item, bipe por bipe. Os clientes mostram como se sentem, e alguns tentam sair de fininho sem pagar: toque neles antes que cheguem à porta.\n\nMANTENHA AS PRATELEIRAS CHEIAS E FRESCAS\nDez seções, cada uma com sua prateleira: frutas e verduras, padaria, laticínios, congelados, açougue, doces, floricultura, café, naturais e empório. Produtos frescos envelhecem com o tempo e as moscas aparecem, então troque por estoque novo antes que os clientes fiéis percebam.\n\nESTRELAS, EQUIPE E QUATRO LOJAS\nClientes felizes aumentam a avaliação da loja, e mais estrelas trazem mais clientes. Mira e Tove cuidam dos caixas, Olle repõe as prateleiras e Greta tira os produtos velhos. Depois abra o Mercado do Porto, a Galeria da Praça e a Superloja da Estação. Suas lojas antigas continuam rendendo para você.\n\nCLIENTES FIÉIS E EVENTOS\nOito clientes fiéis aparecem com fofocas, desejos e tarefas diárias. Todo dia acontece algo na loja, toda semana uma nova campanha enche a vitrine e uma vez por mês chega a Semana dos ladrões.\n\nHORA DE FECHAR\nÀs 20h a luz fica quentinha e o caixa imprime o recibo do dia com suas vendas e um bônus de fechamento. A loja continua vendendo enquanto você está fora, por até 8 horas.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos no mural de avisos, visite as lojas dos amigos, dê um coração uma vez por dia e veja quem atende mais clientes esta semana. Sem contas, sem chat.\n\nPixel art feita à mão e cheia de charme, uma musiquinha de jazz na loja e partidas curtas que cabem numa pausa para o café. Sem anúncios, sem temporizadores de energia e sem rastreamento. Tudo pode ser conquistado com as moedas do caixa; as compras só encurtam o caminho. Compras opcionais: a Cesta Inicial, o Pacote de Inverno, Bolsos, Sacolas e Baús de Gemas, o Autoatendimento, os Ganhos em Dobro e o Pacote Gerente.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio.",
-  "keywords": "mercado,supermercado,caixa,gerente,negócio,varejo,aconchegante,simulador,decoração,expandir,idle",
-  "whatsNew": "Construa sua própria loja! Coloque você mesmo prateleiras, caixas, um suporte de cestas e decoração no chão e amplie a loja passo a passo, de uma mercearia pequenina até um supermercado.\n\nTambém novo: um visual totalmente novo, luz de fim de tarde na hora de fechar, a avaliação da loja em estrelas, Arrumar e três planos salvos, visitas às lojas dos amigos com um coração por dia, a Semana dos ladrões, eventos na loja, um ranking semanal com troféus e o Pacote de Inverno."
- },
- "iap": {
-  "startkorg": [
-   "Cesta Inicial",
-   "5.000 moedas, 30 gemas, Carrinho Dourado"
-  ],
-  "gemficka": [
-   "Bolso de Gemas",
-   "25 gemas"
-  ],
-  "gemsack": [
-   "Sacola de Gemas",
-   "120 gemas para construir mais rápido"
-  ],
-  "extrakassa": [
-   "Autoatendimento",
-   "Um caixa que escaneia sozinho, em toda loja"
-  ],
-  "dubbla": [
-   "Ganhos em Dobro",
-   "Cada venda paga em dobro, para sempre"
-  ],
-  "chef": [
-   "Pacote Gerente",
-   "Ganhos em Dobro, Autoatendimento, 300 gemas"
-  ],
-  "gemkista": [
-   "Baú de Gemas",
-   "1.000 gemas"
-  ],
-  "vinter": [
-   "Pacote de Inverno",
-   "Piso de neve, paredes geladas, 2.000 moedas"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Construa e decore sua loja",
+    "promo": "Construa sua loja quadrado por quadrado: coloque prateleiras, caixas e decoração e transforme a mercearia da vovó Hilda no supermercado mais aconchegante da cidade.",
+    "description": "Bem-vindo a Plumbrook! A vovó Hilda deixou para você sua pequenina mercearia de esquina na rua principal: quatro quadrados de chão vazio, um caixote de frutas e um caixa. Construa quadrado por quadrado, coloque cada prateleira você mesmo e transforme tudo no supermercado mais aconchegante da cidade.\n\nCONSTRUA SUA PRÓPRIA LOJA\nA loja é uma grade. Coloque o balcão de frutas, as prateleiras, os caixas e o suporte de cestas onde quiser, arraste tudo e veja o caminho dos clientes antes de decidir. Seções vizinhas, como padaria e laticínios, vendem mais lado a lado. Amplie a loja cinco vezes, de 7 × 4 quadrados até um grande supermercado, e a velha mercearia ganha um visual novo a cada etapa. Toque em Arrumar quando quiser tudo em ordem e salve até três planos.\n\nDECORE\nPlantas em vaso deixam os clientes felizes, um banco deixa a fila mais paciente, e um manequim e uma fonte trazem mais gente pela porta.\n\nESCANEIE NO CAIXA\nOs clientes enchem as cestas e entram na fila do caixa. Toque no caixa para escanear cada item, bipe por bipe. Os clientes mostram como se sentem, e alguns tentam sair de fininho sem pagar: toque neles antes que cheguem à porta.\n\nMANTENHA AS PRATELEIRAS CHEIAS E FRESCAS\nDez seções, cada uma com sua prateleira: frutas e verduras, padaria, laticínios, congelados, açougue, doces, floricultura, café, naturais e empório. Produtos frescos envelhecem com o tempo e as moscas aparecem, então troque por estoque novo antes que os clientes fiéis percebam.\n\nESTRELAS, EQUIPE E QUATRO LOJAS\nClientes felizes aumentam a avaliação da loja, e mais estrelas trazem mais clientes. Mira e Tove cuidam dos caixas, Olle repõe as prateleiras e Greta tira os produtos velhos. Depois abra o Mercado do Porto, a Galeria da Praça e a Superloja da Estação. Suas lojas antigas continuam rendendo para você.\n\nCLIENTES FIÉIS E EVENTOS\nOito clientes fiéis aparecem com fofocas, desejos e tarefas diárias. Todo dia acontece algo na loja, toda semana uma nova campanha enche a vitrine e uma vez por mês chega a Semana dos ladrões.\n\nHORA DE FECHAR\nÀs 20h a luz fica quentinha e o caixa imprime o recibo do dia com suas vendas e um bônus de fechamento. A loja continua vendendo enquanto você está fora, por até 8 horas.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos no mural de avisos, visite as lojas dos amigos, dê um coração uma vez por dia e veja quem atende mais clientes esta semana. Sem contas, sem chat.\n\nPixel art feita à mão e cheia de charme, uma musiquinha de jazz na loja e partidas curtas que cabem numa pausa para o café. Sem anúncios, sem temporizadores de energia e sem rastreamento. Tudo pode ser conquistado com as moedas do caixa; as compras só encurtam o caminho. Compras opcionais: a Cesta Inicial, o Pacote de Inverno, Bolsos, Sacolas e Baús de Gemas, o Autoatendimento, os Ganhos em Dobro e o Pacote Gerente.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio.",
+    "keywords": "mercado,supermercado,caixa,gerente,negócio,varejo,aconchegante,simulador,decoração,expandir,idle",
+    "whatsNew": "A loja inteira foi redesenhada, até a última maçã da prateleira: novos clientes e funcionários, novas prateleiras, caixas, pisos e paredes, carros, árvores e menus.\n\nTambém é novidade: mova a entrada e a saída para onde quiser e deixe os caixas e o alarme pegarem os ladrões."
+  },
+  "iap": {
+    "startkorg": [
+      "Cesta Inicial",
+      "5.000 moedas, 30 gemas, Carrinho Dourado"
+    ],
+    "gemficka": [
+      "Bolso de Gemas",
+      "25 gemas"
+    ],
+    "gemsack": [
+      "Sacola de Gemas",
+      "120 gemas para construir mais rápido"
+    ],
+    "extrakassa": [
+      "Autoatendimento",
+      "Um caixa que escaneia sozinho, em toda loja"
+    ],
+    "dubbla": [
+      "Ganhos em Dobro",
+      "Cada venda paga em dobro, para sempre"
+    ],
+    "chef": [
+      "Pacote Gerente",
+      "Ganhos em Dobro, Autoatendimento, 300 gemas"
+    ],
+    "gemkista": [
+      "Baú de Gemas",
+      "1.000 gemas"
+    ],
+    "vinter": [
+      "Pacote de Inverno",
+      "Piso de neve, paredes geladas, 2.000 moedas"
+    ]
+  }
 }

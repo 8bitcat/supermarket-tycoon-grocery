@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Rakenna ja sisusta kauppasi",
-  "promo": "Rakenna kauppasi ruutu ruudulta: aseta hyllyt, kassat ja koristeet ja kasvata mummo Hildan kulmakauppa kaupungin viihtyisimmäksi supermarketiksi.",
-  "keywords": "ruokakauppa,kauppapeli,kassa,idle,johtaja,yrittäjä,kauppias,rento,simulaattori,sisustus,laajenna",
-  "description": "Tervetuloa Plumbrookiin! Mummo Hilda on jättänyt sinulle pikkuruisen kulmakauppansa pääkadun varrelta: neljä ruutua paljasta lattiaa, hedelmälaatikko ja kassa. Rakenna sitä ruutu ruudulta, aseta jokainen hylly itse ja kasvata siitä kaupungin viihtyisin supermarket.\n\nRAKENNA OMA KAUPPASI\nKauppa on ruudukko. Aseta hedelmätiski, hyllyt, kassat ja koriteline minne haluat, siirtele niitä ja katso asiakkaiden reitit ennen kuin päätät. Vierekkäiset osastot, kuten leipomo ja maitotuotteet, myyvät enemmän rinnakkain. Laajenna kauppaa viisi kertaa, 7 × 4 ruudusta isoksi supermarketiksi, ja vanha kulmakauppa saa uuden ilmeen joka vaiheessa. Napauta Järjestä, kun haluat vain siistiä, ja tallenna jopa kolme asettelua.\n\nSISUSTA\nRuukkukasvit ilahduttavat asiakkaita, penkki tekee jonosta kärsivällisemmän, ja mallinukke ja suihkulähde houkuttelevat enemmän väkeä sisään.\n\nSKANNAA KASSALLA\nAsiakkaat täyttävät korinsa ja asettuvat jonoon kassalle. Napauta kassaa skannataksesi jokaisen tuotteen, piippaus kerrallaan. Asiakkaat näyttävät, miltä heistä tuntuu, ja jotkut yrittävät livahtaa ulos maksamatta: napauta heitä ennen kuin he ehtivät ovelle.\n\nPIDÄ HYLLYT TÄYNNÄ JA TUOREINA\nKymmenen osastoa, joilla kullakin on oma hyllynsä: hedelmät & vihannekset, leipomo, maitotuotteet, pakasteet, lihatiski, makeiset, kukat, kahvibaari, luontaistuotteet ja herkkutiski. Tuoretuotteet vanhenevat ajan myötä ja kärpäset alkavat surista, joten vaihda tuotteet ennen kuin kanta-asiakkaat huomaavat.\n\nTÄHTIÄ, HENKILÖKUNTA JA NELJÄ KAUPPAA\nTyytyväiset asiakkaat nostavat kaupan arvosanaa, ja lisää tähtiä tuo lisää asiakkaita. Mira ja Tove hoitavat kassat, Olle täyttää hyllyt ja Greta siivoaa vanhat tuotteet pois. Avaa sitten Satamatori, Kauppahalli ja Asemamarket. Vanhat kauppasi tuottavat sinulle rahaa edelleen.\n\nKANTA-ASIAKKAAT JA TAPAHTUMAT\nKahdeksan kanta-asiakasta pistäytyy juorujen, toiveiden ja päivittäisten tehtävien kanssa. Kaupassa tapahtuu jotain joka päivä, uusi kampanja täyttää näyteikkunan joka viikko, ja kerran kuukaudessa on Myymälävarkausviikko.\n\nSULKEMISAIKA\nKello 20 valo muuttuu lämpimäksi ja kassa tulostaa päivän kuitin myynteinesi ja sulkemisbonuksen. Kauppa jatkaa myymistä poissaollessasi jopa 8 tuntia.\n\nPELAA KAVEREIDEN KANSSA\nVaihda kuusinumeroinen kaverikoodi ilmoitustaululla, käy toistenne kaupoissa, anna sydän kerran päivässä ja katso, kenen kauppa palvelee eniten asiakkaita tällä viikolla. Ei tilejä, ei chattia.\n\nLämmintä käsintehtyä pikselitaidetta, svengaava kauppasävelmä ja lyhyitä pelihetkiä, jotka sopivat kahvitaukoon. Ei mainoksia, ei energiaajastimia eikä seurantaa. Kaiken voi ansaita kassan kolikoilla; ostokset vain lyhentävät matkaa. Valinnaiset ostokset: Aloituskori, Talvipaketti, jalokivitaskut, -pussit ja -arkut, Itsepalvelukassa, Tuplatulot ja Kauppiaan paketti.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
-  "whatsNew": "Rakenna oma kauppasi! Aseta hyllyt, kassat, koriteline ja koristeet itse lattialle ja laajenna kauppaa vaihe vaiheelta pikkuruisesta kulmakaupasta supermarketiksi.\n\nLisäksi uutta: täysin uusi ilme, iltavalo sulkemisaikaan, kaupan arvosana tähtinä, Järjestä ja kolme tallennettua asettelua, vierailut kavereiden kaupoissa ja sydän joka päivä, Myymälävarkausviikko, tapahtumat kaupassa, viikon kärkilista pokaaleineen ja Talvipaketti."
- },
- "iap": {
-  "startkorg": [
-   "Aloituskori",
-   "5 000 kolikkoa, 30 jalokiveä, Kultakärryt"
-  ],
-  "gemficka": [
-   "Taskullinen jalokiviä",
-   "25 jalokiveä"
-  ],
-  "gemsack": [
-   "Pussillinen jalokiviä",
-   "120 jalokiveä rakentamisen nopeuttamiseen"
-  ],
-  "extrakassa": [
-   "Itsepalvelukassa",
-   "Kassa, joka skannaa itse, joka kaupassa"
-  ],
-  "dubbla": [
-   "Tuplatulot",
-   "Jokainen myynti tuottaa tuplasti, ikuisesti"
-  ],
-  "chef": [
-   "Kauppiaan paketti",
-   "Tuplatulot, itsepalvelukassa, 300 jalokiveä"
-  ],
-  "gemkista": [
-   "Jalokiviarkku",
-   "1 000 jalokiveä"
-  ],
-  "vinter": [
-   "Talvipaketti",
-   "Lumilattia, huurreseinät, kolikot, jalokivet"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Rakenna ja sisusta kauppasi",
+    "promo": "Rakenna kauppasi ruutu ruudulta: aseta hyllyt, kassat ja koristeet ja kasvata mummo Hildan kulmakauppa kaupungin viihtyisimmäksi supermarketiksi.",
+    "keywords": "ruokakauppa,kauppapeli,kassa,idle,johtaja,yrittäjä,kauppias,rento,simulaattori,sisustus,laajenna",
+    "description": "Tervetuloa Plumbrookiin! Mummo Hilda on jättänyt sinulle pikkuruisen kulmakauppansa pääkadun varrelta: neljä ruutua paljasta lattiaa, hedelmälaatikko ja kassa. Rakenna sitä ruutu ruudulta, aseta jokainen hylly itse ja kasvata siitä kaupungin viihtyisin supermarket.\n\nRAKENNA OMA KAUPPASI\nKauppa on ruudukko. Aseta hedelmätiski, hyllyt, kassat ja koriteline minne haluat, siirtele niitä ja katso asiakkaiden reitit ennen kuin päätät. Vierekkäiset osastot, kuten leipomo ja maitotuotteet, myyvät enemmän rinnakkain. Laajenna kauppaa viisi kertaa, 7 × 4 ruudusta isoksi supermarketiksi, ja vanha kulmakauppa saa uuden ilmeen joka vaiheessa. Napauta Järjestä, kun haluat vain siistiä, ja tallenna jopa kolme asettelua.\n\nSISUSTA\nRuukkukasvit ilahduttavat asiakkaita, penkki tekee jonosta kärsivällisemmän, ja mallinukke ja suihkulähde houkuttelevat enemmän väkeä sisään.\n\nSKANNAA KASSALLA\nAsiakkaat täyttävät korinsa ja asettuvat jonoon kassalle. Napauta kassaa skannataksesi jokaisen tuotteen, piippaus kerrallaan. Asiakkaat näyttävät, miltä heistä tuntuu, ja jotkut yrittävät livahtaa ulos maksamatta: napauta heitä ennen kuin he ehtivät ovelle.\n\nPIDÄ HYLLYT TÄYNNÄ JA TUOREINA\nKymmenen osastoa, joilla kullakin on oma hyllynsä: hedelmät & vihannekset, leipomo, maitotuotteet, pakasteet, lihatiski, makeiset, kukat, kahvibaari, luontaistuotteet ja herkkutiski. Tuoretuotteet vanhenevat ajan myötä ja kärpäset alkavat surista, joten vaihda tuotteet ennen kuin kanta-asiakkaat huomaavat.\n\nTÄHTIÄ, HENKILÖKUNTA JA NELJÄ KAUPPAA\nTyytyväiset asiakkaat nostavat kaupan arvosanaa, ja lisää tähtiä tuo lisää asiakkaita. Mira ja Tove hoitavat kassat, Olle täyttää hyllyt ja Greta siivoaa vanhat tuotteet pois. Avaa sitten Satamatori, Kauppahalli ja Asemamarket. Vanhat kauppasi tuottavat sinulle rahaa edelleen.\n\nKANTA-ASIAKKAAT JA TAPAHTUMAT\nKahdeksan kanta-asiakasta pistäytyy juorujen, toiveiden ja päivittäisten tehtävien kanssa. Kaupassa tapahtuu jotain joka päivä, uusi kampanja täyttää näyteikkunan joka viikko, ja kerran kuukaudessa on Myymälävarkausviikko.\n\nSULKEMISAIKA\nKello 20 valo muuttuu lämpimäksi ja kassa tulostaa päivän kuitin myynteinesi ja sulkemisbonuksen. Kauppa jatkaa myymistä poissaollessasi jopa 8 tuntia.\n\nPELAA KAVEREIDEN KANSSA\nVaihda kuusinumeroinen kaverikoodi ilmoitustaululla, käy toistenne kaupoissa, anna sydän kerran päivässä ja katso, kenen kauppa palvelee eniten asiakkaita tällä viikolla. Ei tilejä, ei chattia.\n\nLämmintä käsintehtyä pikselitaidetta, svengaava kauppasävelmä ja lyhyitä pelihetkiä, jotka sopivat kahvitaukoon. Ei mainoksia, ei energiaajastimia eikä seurantaa. Kaiken voi ansaita kassan kolikoilla; ostokset vain lyhentävät matkaa. Valinnaiset ostokset: Aloituskori, Talvipaketti, jalokivitaskut, -pussit ja -arkut, Itsepalvelukassa, Tuplatulot ja Kauppiaan paketti.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
+    "whatsNew": "Koko kauppa on piirretty uudelleen hyllyn viimeistä omenaa myöten: uudet asiakkaat ja työntekijät, uudet hyllyt, kassat, lattiat ja seinät, autot, puut ja valikot.\n\nLisäksi uutta: siirrä sisäänkäynti ja uloskäynti minne haluat ja anna kassojen ja hälyttimen pysäyttää myymälävarkaat."
+  },
+  "iap": {
+    "startkorg": [
+      "Aloituskori",
+      "5 000 kolikkoa, 30 jalokiveä, Kultakärryt"
+    ],
+    "gemficka": [
+      "Taskullinen jalokiviä",
+      "25 jalokiveä"
+    ],
+    "gemsack": [
+      "Pussillinen jalokiviä",
+      "120 jalokiveä rakentamisen nopeuttamiseen"
+    ],
+    "extrakassa": [
+      "Itsepalvelukassa",
+      "Kassa, joka skannaa itse, joka kaupassa"
+    ],
+    "dubbla": [
+      "Tuplatulot",
+      "Jokainen myynti tuottaa tuplasti, ikuisesti"
+    ],
+    "chef": [
+      "Kauppiaan paketti",
+      "Tuplatulot, itsepalvelukassa, 300 jalokiveä"
+    ],
+    "gemkista": [
+      "Jalokiviarkku",
+      "1 000 jalokiveä"
+    ],
+    "vinter": [
+      "Talvipaketti",
+      "Lumilattia, huurreseinät, kolikot, jalokivet"
+    ]
+  }
 }

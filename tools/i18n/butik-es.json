@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Construye y diseña tu tienda",
-  "promo": "Construye tu tienda casilla a casilla: coloca estantes, cajas y decoración, y convierte la tienda de la abuela Hilda en el supermercado más acogedor del pueblo.",
-  "description": "¡Bienvenido a Plumbrook! La abuela Hilda te ha dejado su diminuta tienda de la calle mayor: cuatro casillas de suelo vacío, una caja de fruta y una caja registradora. Amplíala casilla a casilla, coloca tú mismo cada estante y conviértela en el supermercado más acogedor del pueblo.\n\nCONSTRUYE TU PROPIA TIENDA\nLa tienda es una cuadrícula. Coloca el mostrador de fruta, los estantes, las cajas y el puesto de cestas donde quieras, muévelos y mira el recorrido de los clientes antes de decidir. Las secciones vecinas, como la panadería y los lácteos, venden más juntas. Amplía la tienda cinco veces, de 7 × 4 casillas a un gran supermercado, y la vieja tienda cambia de aspecto en cada paso. Toca Ordenar cuando solo quieras que quede todo en su sitio, y guarda hasta tres diseños.\n\nDECORA\nLas plantas en maceta alegran a los clientes, un banco hace que la cola tenga más paciencia, y un maniquí y una fuente atraen a más gente.\n\nESCANEA EN LA CAJA\nLos clientes llenan sus cestas y hacen cola en la caja. Toca la caja para escanear cada artículo, pitido a pitido. Los clientes muestran cómo se sienten, y algunos intentan escabullirse sin pagar: tócalos antes de que lleguen a la puerta.\n\nMANTÉN LOS ESTANTES LLENOS Y FRESCOS\nDiez secciones, cada una con su estante: frutas y verduras, panadería, lácteos, congelados, carnicería, golosinas, flores, cafetería, dietética y charcutería. Lo fresco envejece y llegan las moscas, así que cámbialo antes de que los habituales lo noten.\n\nESTRELLAS, EQUIPO Y CUATRO TIENDAS\nLos clientes contentos suben la valoración de la tienda, y más estrellas traen más clientes. Mira y Tove atienden las cajas, Olle repone los estantes y Greta retira lo viejo. Después abre el Mercado del puerto, la Plaza gourmet y el Súper de la estación. Tus tiendas anteriores siguen ganando dinero para ti.\n\nHABITUALES Y SUCESOS\nOcho habituales pasan con cotilleos, deseos y encargos diarios. Cada día pasa algo en la tienda, cada semana una campaña nueva llena el escaparate y una vez al mes llega la Semana de los ladrones.\n\nHORA DE CERRAR\nA las 8 de la tarde la luz se vuelve cálida y la caja imprime el ticket del día con tus ventas y un bono de cierre. La tienda sigue vendiendo mientras no estás, hasta 8 horas.\n\nJUEGA CON AMIGOS\nIntercambia un código de amigo de seis cifras en el tablón, visita las tiendas de tus amigos, da un corazón una vez al día y mira qué tienda atiende a más clientes esta semana. Sin cuentas, sin chat.\n\nPixel art cálido hecho a mano, una melodía jazzy y partidas cortas que caben en una pausa para el café. Sin anuncios, sin temporizadores de energía y sin rastreo. Todo se consigue con las monedas de la caja; las compras solo acortan el camino. Compras opcionales: la Cesta de inicio, el Pack Invierno, los Bolsillos, Sacos y Cofres de gemas, la Autocaja, los Ingresos dobles y el Pack Gerente.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
-  "keywords": "supermercado,cajero,caja,idle,gerente,negocio,comercio,acogedor,simulador,decoración,ampliar",
-  "whatsNew": "¡Construye tu propia tienda! Coloca tú mismo estantes, cajas, un puesto de cestas y decoración, y amplía la tienda paso a paso, de una tiendita diminuta a un supermercado.\n\nAdemás: un aspecto totalmente nuevo, luz de tarde a la hora de cerrar, la valoración de la tienda con estrellas, Ordenar y tres diseños guardados, visitas a las tiendas de tus amigos con un corazón al día, la Semana de los ladrones, sucesos en la tienda, un ranking semanal con trofeos y el Pack Invierno."
- },
- "iap": {
-  "startkorg": [
-   "Cesta de inicio",
-   "5000 monedas, 30 gemas, Carrito Dorado"
-  ],
-  "gemficka": [
-   "Bolsillo de gemas",
-   "25 gemas"
-  ],
-  "gemsack": [
-   "Saco de gemas",
-   "120 gemas para construir más rápido"
-  ],
-  "extrakassa": [
-   "Autocaja",
-   "Una caja que escanea sola, en todas"
-  ],
-  "dubbla": [
-   "Ingresos dobles",
-   "Cada venta paga el doble, para siempre"
-  ],
-  "chef": [
-   "Pack Gerente",
-   "Ingresos dobles, autocaja, 300 gemas"
-  ],
-  "gemkista": [
-   "Cofre de gemas",
-   "1000 gemas"
-  ],
-  "vinter": [
-   "Pack Invierno",
-   "Suelo nevado, paredes heladas, 2.000 monedas"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Construye y diseña tu tienda",
+    "promo": "Construye tu tienda casilla a casilla: coloca estantes, cajas y decoración, y convierte la tienda de la abuela Hilda en el supermercado más acogedor del pueblo.",
+    "description": "¡Bienvenido a Plumbrook! La abuela Hilda te ha dejado su diminuta tienda de la calle mayor: cuatro casillas de suelo vacío, una caja de fruta y una caja registradora. Amplíala casilla a casilla, coloca tú mismo cada estante y conviértela en el supermercado más acogedor del pueblo.\n\nCONSTRUYE TU PROPIA TIENDA\nLa tienda es una cuadrícula. Coloca el mostrador de fruta, los estantes, las cajas y el puesto de cestas donde quieras, muévelos y mira el recorrido de los clientes antes de decidir. Las secciones vecinas, como la panadería y los lácteos, venden más juntas. Amplía la tienda cinco veces, de 7 × 4 casillas a un gran supermercado, y la vieja tienda cambia de aspecto en cada paso. Toca Ordenar cuando solo quieras que quede todo en su sitio, y guarda hasta tres diseños.\n\nDECORA\nLas plantas en maceta alegran a los clientes, un banco hace que la cola tenga más paciencia, y un maniquí y una fuente atraen a más gente.\n\nESCANEA EN LA CAJA\nLos clientes llenan sus cestas y hacen cola en la caja. Toca la caja para escanear cada artículo, pitido a pitido. Los clientes muestran cómo se sienten, y algunos intentan escabullirse sin pagar: tócalos antes de que lleguen a la puerta.\n\nMANTÉN LOS ESTANTES LLENOS Y FRESCOS\nDiez secciones, cada una con su estante: frutas y verduras, panadería, lácteos, congelados, carnicería, golosinas, flores, cafetería, dietética y charcutería. Lo fresco envejece y llegan las moscas, así que cámbialo antes de que los habituales lo noten.\n\nESTRELLAS, EQUIPO Y CUATRO TIENDAS\nLos clientes contentos suben la valoración de la tienda, y más estrellas traen más clientes. Mira y Tove atienden las cajas, Olle repone los estantes y Greta retira lo viejo. Después abre el Mercado del puerto, la Plaza gourmet y el Súper de la estación. Tus tiendas anteriores siguen ganando dinero para ti.\n\nHABITUALES Y SUCESOS\nOcho habituales pasan con cotilleos, deseos y encargos diarios. Cada día pasa algo en la tienda, cada semana una campaña nueva llena el escaparate y una vez al mes llega la Semana de los ladrones.\n\nHORA DE CERRAR\nA las 8 de la tarde la luz se vuelve cálida y la caja imprime el ticket del día con tus ventas y un bono de cierre. La tienda sigue vendiendo mientras no estás, hasta 8 horas.\n\nJUEGA CON AMIGOS\nIntercambia un código de amigo de seis cifras en el tablón, visita las tiendas de tus amigos, da un corazón una vez al día y mira qué tienda atiende a más clientes esta semana. Sin cuentas, sin chat.\n\nPixel art cálido hecho a mano, una melodía jazzy y partidas cortas que caben en una pausa para el café. Sin anuncios, sin temporizadores de energía y sin rastreo. Todo se consigue con las monedas de la caja; las compras solo acortan el camino. Compras opcionales: la Cesta de inicio, el Pack Invierno, los Bolsillos, Sacos y Cofres de gemas, la Autocaja, los Ingresos dobles y el Pack Gerente.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
+    "keywords": "supermercado,cajero,caja,idle,gerente,negocio,comercio,acogedor,simulador,decoración,ampliar",
+    "whatsNew": "Toda la tienda está redibujada, hasta la última manzana del estante: nuevos clientes y personal, nuevos estantes, cajas, suelos y paredes, coches, árboles y menús.\n\nTambién nuevo: mueve la entrada y la salida a donde quieras y deja que las cajas y la alarma detengan a los ladrones."
+  },
+  "iap": {
+    "startkorg": [
+      "Cesta de inicio",
+      "5000 monedas, 30 gemas, Carrito Dorado"
+    ],
+    "gemficka": [
+      "Bolsillo de gemas",
+      "25 gemas"
+    ],
+    "gemsack": [
+      "Saco de gemas",
+      "120 gemas para construir más rápido"
+    ],
+    "extrakassa": [
+      "Autocaja",
+      "Una caja que escanea sola, en todas"
+    ],
+    "dubbla": [
+      "Ingresos dobles",
+      "Cada venta paga el doble, para siempre"
+    ],
+    "chef": [
+      "Pack Gerente",
+      "Ingresos dobles, autocaja, 300 gemas"
+    ],
+    "gemkista": [
+      "Cofre de gemas",
+      "1000 gemas"
+    ],
+    "vinter": [
+      "Pack Invierno",
+      "Suelo nevado, paredes heladas, 2.000 monedas"
+    ]
+  }
 }

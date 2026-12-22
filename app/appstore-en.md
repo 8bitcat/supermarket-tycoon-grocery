@@ -58,9 +58,9 @@ store,market,cashier,idle,manager,business,retail,checkout,cozy,simulator,layout
 
 **What's New**
 ```
-Build your own shop! Place shelves, tills, a basket stand and decor on the floor yourself, and expand the shop step by step from a tiny corner shop to a supermarket.
+The whole shop has been redrawn, down to every apple on the shelf: new customers and staff, new shelves, tills, floors and walls, cars, trees and menus.
 
-Also new: a whole new look, evening light at closing time, the shop's star rating, Tidy up and three saved layouts, visits to friends' shops with a daily heart, Shoplifter Week, events in the shop, a weekly top with trophies and the Winter Pack.
+Also new: move the entrance and the exit wherever you like, and let the tills and the shop alarm stop shoplifters.
 ```
 
 **Support URL**

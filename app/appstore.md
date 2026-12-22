@@ -57,9 +57,9 @@ mataffär,matbutik,affär,kassa,livsmedel,stormarknad,handla,idle,tycoon,simulat
 
 **What's New**
 ```
-Bygg din egen butik! Ställ själv ut hyllor, kassor, korgstationen och inredning på golvet, och bygg ut butiken steg för steg från en liten hörnbutik till en stormarknad.
+Hela butiken är omritad, ända ner till varje äpple på hyllan: nya kunder och ny personal, nya hyllor, kassor, golv och väggar, bilar, träd och menyer.
 
-Dessutom nytt: helt ny grafik, kvällsljus vid stängning, butikens betyg i stjärnor, Ordna och tre sparade upplägg, besök i kompisarnas butiker med ett hjärta om dagen, Snattarveckan, händelser i butiken, veckans topp med pokaler och Vinterpaketet.
+Dessutom nytt: flytta ingången och utgången dit du vill, och låt kassorna och larmbågen stoppa snattare.
 ```
 
 **Support URL**

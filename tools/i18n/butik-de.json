@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Bau und gestalte deinen Laden",
-  "promo": "Bau deinen Laden Feld für Feld: Stell Regale, Kassen und Deko auf und mach aus Oma Hildas Tante-Emma-Laden den gemütlichsten Supermarkt der Stadt.",
-  "description": "Willkommen in Plumbrook! Oma Hilda hat dir ihren winzigen Tante-Emma-Laden in der Hauptstraße hinterlassen: vier Felder nackter Boden, eine Obstkiste und eine Kasse. Bau ihn Feld für Feld aus, stell jedes Regal selbst auf und mach daraus den gemütlichsten Supermarkt der Stadt.\n\nBAU DEINEN EIGENEN LADEN\nDer Laden ist ein Raster. Stell die Obsttheke, Regale, Kassen und den Korbständer auf, wo du willst, verschieb sie und sieh dir die Wege der Kunden an, bevor du dich entscheidest. Benachbarte Abteilungen wie Bäckerei und Molkerei verkaufen nebeneinander mehr. Bau den Laden fünfmal aus, von 7 × 4 Feldern bis zum großen Supermarkt, und der alte Tante-Emma-Laden bekommt bei jedem Schritt ein neues Aussehen. Tippe auf Aufräumen, wenn es einfach ordentlich sein soll, und speichere bis zu drei Pläne.\n\nDEKORIEREN\nTopfpflanzen machen die Kunden fröhlich, eine Bank macht die Schlange geduldiger, und eine Schaufensterpuppe und ein Brunnen locken mehr Leute durch die Tür.\n\nAN DER KASSE SCANNEN\nKunden füllen ihre Körbe und stellen sich an der Kasse an. Tipp die Kasse an, um jeden Artikel zu scannen, Piep für Piep. Die Kunden zeigen, wie es ihnen geht, und manche versuchen, sich ohne zu zahlen davonzuschleichen: Tipp sie an, bevor sie die Tür erreichen.\n\nREGALE VOLL UND FRISCH HALTEN\nZehn Abteilungen mit jeweils eigenem Regal: Obst & Gemüse, Bäckerei, Molkerei, Tiefkühl, Metzgerei, Süßwaren, Blumen, Kaffeebar, Reformhaus und Feinkost. Frische Ware wird mit der Zeit alt und die Fliegen summen, also tausch sie gegen frische aus, bevor es die Stammkunden merken.\n\nSTERNE, TEAM UND VIER LÄDEN\nZufriedene Kunden heben die Bewertung des Ladens, und mehr Sterne bringen mehr Kunden. Mira und Tove arbeiten an den Kassen, Olle füllt die Regale auf und Greta räumt alte Ware weg. Danach eröffnest du den Hafenmarkt, die Markthalle und den Bahnhofs-Markt. Deine alten Läden verdienen weiter Geld für dich.\n\nSTAMMKUNDEN UND EREIGNISSE\nAcht Stammkunden kommen mit Klatsch, Wünschen und täglichen Aufträgen vorbei. Jeden Tag passiert etwas im Laden, jede Woche füllt eine neue Aktion das Schaufenster, und einmal im Monat ist Ladendieb-Woche.\n\nLADENSCHLUSS\nUm 20 Uhr wird das Licht warm, und die Kasse druckt den Tagesbon mit deinen Verkäufen und einem Schlussbonus. Der Laden verkauft weiter, während du weg bist, bis zu 8 Stunden.\n\nMIT FREUNDEN SPIELEN\nTausch am Schwarzen Brett einen sechsstelligen Freundescode, besuch die Läden deiner Freunde, verschenk einmal am Tag ein Herz und schau, wessen Laden diese Woche die meisten Kunden bedient. Keine Konten, kein Chat.\n\nWarme, handgemachte Pixelgrafik, eine jazzige Ladenmelodie und kurze Runden, die in jede Kaffeepause passen. Keine Werbung, keine Energie-Timer und kein Tracking. Alles lässt sich mit Münzen von der Kasse verdienen; Käufe machen den Weg nur kürzer. Optionale Käufe: Starterkorb, Winterpaket, Edelstein-Täschchen, -Beutel und -Truhen, Selbstbedienungskasse, Doppelte Einnahmen und Filialleiter-Paket.\n\n15 Sprachen: Englisch, Schwedisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Dänisch, Norwegisch, Finnisch, Polnisch, Türkisch, Indonesisch und Malaiisch.",
-  "keywords": "Supermarkt,Markt,Kasse,Kassierer,Idle,Manager,Einzelhandel,Gemütlich,Simulator,Einrichten,Ausbauen",
-  "whatsNew": "Bau deinen eigenen Laden! Stell Regale, Kassen, einen Korbständer und Deko selbst auf den Boden und bau den Laden Schritt für Schritt vom winzigen Tante-Emma-Laden zum Supermarkt aus.\n\nAußerdem neu: ein ganz neuer Look, Abendlicht zum Ladenschluss, die Sterne-Bewertung des Ladens, Aufräumen und drei gespeicherte Pläne, Besuche in den Läden deiner Freunde mit einem Herz pro Tag, die Ladendieb-Woche, Ereignisse im Laden, eine Wochenbestenliste mit Pokalen und das Winterpaket."
- },
- "iap": {
-  "startkorg": [
-   "Starterkorb",
-   "5.000 Münzen, 30 Edelsteine, Goldener Wagen"
-  ],
-  "gemficka": [
-   "Edelstein-Täschchen",
-   "25 Edelsteine"
-  ],
-  "gemsack": [
-   "Edelstein-Beutel",
-   "120 Edelsteine zum schnelleren Bauen"
-  ],
-  "extrakassa": [
-   "Selbstbedienungskasse",
-   "Eine Kasse, die selbst scannt, überall"
-  ],
-  "dubbla": [
-   "Doppelte Einnahmen",
-   "Jeder Verkauf zahlt doppelt, für immer"
-  ],
-  "chef": [
-   "Filialleiter-Paket",
-   "Doppelte Einnahmen, SB-Kasse, 300 Edelsteine"
-  ],
-  "gemkista": [
-   "Edelstein-Truhe",
-   "1.000 Edelsteine"
-  ],
-  "vinter": [
-   "Winterpaket",
-   "Schneeboden, Frostwände, Münzen und Steine"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Bau und gestalte deinen Laden",
+    "promo": "Bau deinen Laden Feld für Feld: Stell Regale, Kassen und Deko auf und mach aus Oma Hildas Tante-Emma-Laden den gemütlichsten Supermarkt der Stadt.",
+    "description": "Willkommen in Plumbrook! Oma Hilda hat dir ihren winzigen Tante-Emma-Laden in der Hauptstraße hinterlassen: vier Felder nackter Boden, eine Obstkiste und eine Kasse. Bau ihn Feld für Feld aus, stell jedes Regal selbst auf und mach daraus den gemütlichsten Supermarkt der Stadt.\n\nBAU DEINEN EIGENEN LADEN\nDer Laden ist ein Raster. Stell die Obsttheke, Regale, Kassen und den Korbständer auf, wo du willst, verschieb sie und sieh dir die Wege der Kunden an, bevor du dich entscheidest. Benachbarte Abteilungen wie Bäckerei und Molkerei verkaufen nebeneinander mehr. Bau den Laden fünfmal aus, von 7 × 4 Feldern bis zum großen Supermarkt, und der alte Tante-Emma-Laden bekommt bei jedem Schritt ein neues Aussehen. Tippe auf Aufräumen, wenn es einfach ordentlich sein soll, und speichere bis zu drei Pläne.\n\nDEKORIEREN\nTopfpflanzen machen die Kunden fröhlich, eine Bank macht die Schlange geduldiger, und eine Schaufensterpuppe und ein Brunnen locken mehr Leute durch die Tür.\n\nAN DER KASSE SCANNEN\nKunden füllen ihre Körbe und stellen sich an der Kasse an. Tipp die Kasse an, um jeden Artikel zu scannen, Piep für Piep. Die Kunden zeigen, wie es ihnen geht, und manche versuchen, sich ohne zu zahlen davonzuschleichen: Tipp sie an, bevor sie die Tür erreichen.\n\nREGALE VOLL UND FRISCH HALTEN\nZehn Abteilungen mit jeweils eigenem Regal: Obst & Gemüse, Bäckerei, Molkerei, Tiefkühl, Metzgerei, Süßwaren, Blumen, Kaffeebar, Reformhaus und Feinkost. Frische Ware wird mit der Zeit alt und die Fliegen summen, also tausch sie gegen frische aus, bevor es die Stammkunden merken.\n\nSTERNE, TEAM UND VIER LÄDEN\nZufriedene Kunden heben die Bewertung des Ladens, und mehr Sterne bringen mehr Kunden. Mira und Tove arbeiten an den Kassen, Olle füllt die Regale auf und Greta räumt alte Ware weg. Danach eröffnest du den Hafenmarkt, die Markthalle und den Bahnhofs-Markt. Deine alten Läden verdienen weiter Geld für dich.\n\nSTAMMKUNDEN UND EREIGNISSE\nAcht Stammkunden kommen mit Klatsch, Wünschen und täglichen Aufträgen vorbei. Jeden Tag passiert etwas im Laden, jede Woche füllt eine neue Aktion das Schaufenster, und einmal im Monat ist Ladendieb-Woche.\n\nLADENSCHLUSS\nUm 20 Uhr wird das Licht warm, und die Kasse druckt den Tagesbon mit deinen Verkäufen und einem Schlussbonus. Der Laden verkauft weiter, während du weg bist, bis zu 8 Stunden.\n\nMIT FREUNDEN SPIELEN\nTausch am Schwarzen Brett einen sechsstelligen Freundescode, besuch die Läden deiner Freunde, verschenk einmal am Tag ein Herz und schau, wessen Laden diese Woche die meisten Kunden bedient. Keine Konten, kein Chat.\n\nWarme, handgemachte Pixelgrafik, eine jazzige Ladenmelodie und kurze Runden, die in jede Kaffeepause passen. Keine Werbung, keine Energie-Timer und kein Tracking. Alles lässt sich mit Münzen von der Kasse verdienen; Käufe machen den Weg nur kürzer. Optionale Käufe: Starterkorb, Winterpaket, Edelstein-Täschchen, -Beutel und -Truhen, Selbstbedienungskasse, Doppelte Einnahmen und Filialleiter-Paket.\n\n15 Sprachen: Englisch, Schwedisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Dänisch, Norwegisch, Finnisch, Polnisch, Türkisch, Indonesisch und Malaiisch.",
+    "keywords": "Supermarkt,Markt,Kasse,Kassierer,Idle,Manager,Einzelhandel,Gemütlich,Simulator,Einrichten,Ausbauen",
+    "whatsNew": "Der ganze Laden ist neu gezeichnet, bis hin zu jedem Apfel im Regal: neue Kunden und neues Personal, neue Regale, Kassen, Böden und Wände, Autos, Bäume und Menüs.\n\nAußerdem neu: Verschiebe Eingang und Ausgang, wohin du willst, und lass Kassen und Ladenalarm Ladendiebe stoppen."
+  },
+  "iap": {
+    "startkorg": [
+      "Starterkorb",
+      "5.000 Münzen, 30 Edelsteine, Goldener Wagen"
+    ],
+    "gemficka": [
+      "Edelstein-Täschchen",
+      "25 Edelsteine"
+    ],
+    "gemsack": [
+      "Edelstein-Beutel",
+      "120 Edelsteine zum schnelleren Bauen"
+    ],
+    "extrakassa": [
+      "Selbstbedienungskasse",
+      "Eine Kasse, die selbst scannt, überall"
+    ],
+    "dubbla": [
+      "Doppelte Einnahmen",
+      "Jeder Verkauf zahlt doppelt, für immer"
+    ],
+    "chef": [
+      "Filialleiter-Paket",
+      "Doppelte Einnahmen, SB-Kasse, 300 Edelsteine"
+    ],
+    "gemkista": [
+      "Edelstein-Truhe",
+      "1.000 Edelsteine"
+    ],
+    "vinter": [
+      "Winterpaket",
+      "Schneeboden, Frostwände, Münzen und Steine"
+    ]
+  }
 }

@@ -1,44 +1,44 @@
 {
- "store": {
-  "name": "Supermarket Tycoon: Grocery",
-  "subtitle": "Crea e arreda il tuo negozio",
-  "promo": "Costruisci il negozio casella per casella: metti scaffali, casse e decorazioni e trasforma il negozietto della nonna Hilda nel supermercato più accogliente del paese.",
-  "description": "Benvenuto a Plumbrook! La nonna Hilda ti ha lasciato il suo minuscolo negozietto sulla via principale: quattro caselle di pavimento spoglio, una cassetta di frutta e una cassa. Fallo crescere casella per casella, sistema tu ogni scaffale e trasformalo nel supermercato più accogliente del paese.\n\nCOSTRUISCI IL TUO NEGOZIO\nIl negozio è una griglia. Metti il banco della frutta, gli scaffali, le casse e il porta cestini dove vuoi, spostali e guarda il percorso dei clienti prima di decidere. I reparti vicini, come panetteria e latticini, vendono di più fianco a fianco. Ingrandisci il negozio cinque volte, da 7 × 4 caselle fino a un grande supermercato, e il vecchio negozietto cambia aspetto a ogni passo. Tocca Riordina quando vuoi solo che sia tutto in ordine, e salva fino a tre schemi.\n\nDECORA\nLe piante in vaso rendono felici i clienti, una panchina rende la coda più paziente, e un manichino e una fontana portano più gente in negozio.\n\nSCANSIONA ALLA CASSA\nI clienti riempiono i cestini e fanno la fila alla cassa. Tocca la cassa per scansionare ogni articolo, bip dopo bip. I clienti mostrano come si sentono, e qualcuno prova a sgattaiolare fuori senza pagare: toccalo prima che arrivi alla porta.\n\nTIENI GLI SCAFFALI PIENI E FRESCHI\nDieci reparti, ognuno con il suo scaffale: frutta e verdura, panetteria, latticini, surgelati, macelleria, dolciumi, fiori, caffetteria, bio e salute e gastronomia. Il fresco invecchia e arrivano le mosche, quindi cambialo prima che i clienti abituali se ne accorgano.\n\nSTELLE, SQUADRA E QUATTRO NEGOZI\nI clienti contenti alzano la valutazione del negozio, e più stelle portano più clienti. Mira e Tove lavorano alle casse, Olle rifornisce gli scaffali e Greta toglie la merce vecchia. Poi apri il Mercato del porto, il Mercato coperto e il Supermercato della stazione. I tuoi vecchi negozi continuano a farti guadagnare.\n\nCLIENTI ABITUALI ED EVENTI\nOtto clienti abituali passano con pettegolezzi, desideri e incarichi quotidiani. Ogni giorno succede qualcosa in negozio, ogni settimana una nuova campagna riempie la vetrina e una volta al mese arriva la Settimana dei taccheggiatori.\n\nORA DI CHIUSURA\nAlle 20 la luce si fa calda e la cassa stampa lo scontrino del giorno con le tue vendite e un bonus di chiusura. Il negozio continua a vendere mentre sei via, fino a 8 ore.\n\nGIOCA CON GLI AMICI\nScambia un codice amico di sei cifre alla bacheca, visita i negozi degli amici, dai un cuore una volta al giorno e guarda il negozio di chi serve più clienti questa settimana. Niente account, niente chat.\n\nPixel art calda fatta a mano, una musichetta jazz e partite brevi perfette per la pausa caffè. Senza pubblicità, senza timer di energia e senza tracciamento. Tutto si guadagna con le monete della cassa; gli acquisti accorciano solo la strada. Acquisti facoltativi: il Cesto iniziale, il Pacchetto Inverno, le Tasche, i Sacchi e gli Scrigni di gemme, la Cassa automatica, l’Incasso doppio e il Pacchetto Direttore.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese.",
-  "keywords": "supermercato,spesa,cassa,cassiere,idle,gestionale,manager,rilassante,simulatore,arredamento,espandi",
-  "whatsNew": "Costruisci il tuo negozio! Metti tu sul pavimento scaffali, casse, un porta cestini e decorazioni, e ingrandisci il negozio passo dopo passo, da un minuscolo negozietto a un supermercato.\n\nInoltre: un aspetto tutto nuovo, la luce della sera alla chiusura, la valutazione del negozio in stelle, Riordina e tre schemi salvati, visite ai negozi degli amici con un cuore al giorno, la Settimana dei taccheggiatori, eventi in negozio, una classifica settimanale con trofei e il Pacchetto Inverno."
- },
- "iap": {
-  "startkorg": [
-   "Cesto iniziale",
-   "5.000 monete, 30 gemme, Carrello d'Oro"
-  ],
-  "gemficka": [
-   "Tasca di gemme",
-   "25 gemme"
-  ],
-  "gemsack": [
-   "Sacco di gemme",
-   "120 gemme per costruire più in fretta"
-  ],
-  "extrakassa": [
-   "Cassa automatica",
-   "Una cassa che scansiona da sola, ovunque"
-  ],
-  "dubbla": [
-   "Incasso doppio",
-   "Ogni vendita rende il doppio, per sempre"
-  ],
-  "chef": [
-   "Pacchetto Direttore",
-   "Incasso doppio, cassa automatica, 300 gemme"
-  ],
-  "gemkista": [
-   "Scrigno di gemme",
-   "1.000 gemme"
-  ],
-  "vinter": [
-   "Pacchetto Inverno",
-   "Pavimento neve, pareti gelate, 2.000 monete"
-  ]
- }
+  "store": {
+    "name": "Supermarket Tycoon: Grocery",
+    "subtitle": "Crea e arreda il tuo negozio",
+    "promo": "Costruisci il negozio casella per casella: metti scaffali, casse e decorazioni e trasforma il negozietto della nonna Hilda nel supermercato più accogliente del paese.",
+    "description": "Benvenuto a Plumbrook! La nonna Hilda ti ha lasciato il suo minuscolo negozietto sulla via principale: quattro caselle di pavimento spoglio, una cassetta di frutta e una cassa. Fallo crescere casella per casella, sistema tu ogni scaffale e trasformalo nel supermercato più accogliente del paese.\n\nCOSTRUISCI IL TUO NEGOZIO\nIl negozio è una griglia. Metti il banco della frutta, gli scaffali, le casse e il porta cestini dove vuoi, spostali e guarda il percorso dei clienti prima di decidere. I reparti vicini, come panetteria e latticini, vendono di più fianco a fianco. Ingrandisci il negozio cinque volte, da 7 × 4 caselle fino a un grande supermercato, e il vecchio negozietto cambia aspetto a ogni passo. Tocca Riordina quando vuoi solo che sia tutto in ordine, e salva fino a tre schemi.\n\nDECORA\nLe piante in vaso rendono felici i clienti, una panchina rende la coda più paziente, e un manichino e una fontana portano più gente in negozio.\n\nSCANSIONA ALLA CASSA\nI clienti riempiono i cestini e fanno la fila alla cassa. Tocca la cassa per scansionare ogni articolo, bip dopo bip. I clienti mostrano come si sentono, e qualcuno prova a sgattaiolare fuori senza pagare: toccalo prima che arrivi alla porta.\n\nTIENI GLI SCAFFALI PIENI E FRESCHI\nDieci reparti, ognuno con il suo scaffale: frutta e verdura, panetteria, latticini, surgelati, macelleria, dolciumi, fiori, caffetteria, bio e salute e gastronomia. Il fresco invecchia e arrivano le mosche, quindi cambialo prima che i clienti abituali se ne accorgano.\n\nSTELLE, SQUADRA E QUATTRO NEGOZI\nI clienti contenti alzano la valutazione del negozio, e più stelle portano più clienti. Mira e Tove lavorano alle casse, Olle rifornisce gli scaffali e Greta toglie la merce vecchia. Poi apri il Mercato del porto, il Mercato coperto e il Supermercato della stazione. I tuoi vecchi negozi continuano a farti guadagnare.\n\nCLIENTI ABITUALI ED EVENTI\nOtto clienti abituali passano con pettegolezzi, desideri e incarichi quotidiani. Ogni giorno succede qualcosa in negozio, ogni settimana una nuova campagna riempie la vetrina e una volta al mese arriva la Settimana dei taccheggiatori.\n\nORA DI CHIUSURA\nAlle 20 la luce si fa calda e la cassa stampa lo scontrino del giorno con le tue vendite e un bonus di chiusura. Il negozio continua a vendere mentre sei via, fino a 8 ore.\n\nGIOCA CON GLI AMICI\nScambia un codice amico di sei cifre alla bacheca, visita i negozi degli amici, dai un cuore una volta al giorno e guarda il negozio di chi serve più clienti questa settimana. Niente account, niente chat.\n\nPixel art calda fatta a mano, una musichetta jazz e partite brevi perfette per la pausa caffè. Senza pubblicità, senza timer di energia e senza tracciamento. Tutto si guadagna con le monete della cassa; gli acquisti accorciano solo la strada. Acquisti facoltativi: il Cesto iniziale, il Pacchetto Inverno, le Tasche, i Sacchi e gli Scrigni di gemme, la Cassa automatica, l’Incasso doppio e il Pacchetto Direttore.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese.",
+    "keywords": "supermercato,spesa,cassa,cassiere,idle,gestionale,manager,rilassante,simulatore,arredamento,espandi",
+    "whatsNew": "Tutto il negozio è stato ridisegnato, fino all'ultima mela sullo scaffale: nuovi clienti e nuovo personale, nuovi scaffali, casse, pavimenti e pareti, auto, alberi e menu.\n\nAltre novità: sposta l'entrata e l'uscita dove vuoi e lascia che le casse e l'allarme fermino i taccheggiatori."
+  },
+  "iap": {
+    "startkorg": [
+      "Cesto iniziale",
+      "5.000 monete, 30 gemme, Carrello d'Oro"
+    ],
+    "gemficka": [
+      "Tasca di gemme",
+      "25 gemme"
+    ],
+    "gemsack": [
+      "Sacco di gemme",
+      "120 gemme per costruire più in fretta"
+    ],
+    "extrakassa": [
+      "Cassa automatica",
+      "Una cassa che scansiona da sola, ovunque"
+    ],
+    "dubbla": [
+      "Incasso doppio",
+      "Ogni vendita rende il doppio, per sempre"
+    ],
+    "chef": [
+      "Pacchetto Direttore",
+      "Incasso doppio, cassa automatica, 300 gemme"
+    ],
+    "gemkista": [
+      "Scrigno di gemme",
+      "1.000 gemme"
+    ],
+    "vinter": [
+      "Pacchetto Inverno",
+      "Pavimento neve, pareti gelate, 2.000 monete"
+    ]
+  }
 }
