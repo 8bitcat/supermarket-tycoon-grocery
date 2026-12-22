@@ -360,6 +360,7 @@ function ritaKampanjAffisch(H) {
   const w = Math.max(24, ik.width + (s ? bredden(s) + 10 : 8)), h = 14;
   if (w > max + 6) return;
   const bas = oppen ? st.bas : F.gra2, ljus = oppen ? st.ljus : F.gra, txt = oppen ? st.text : F.blek;
+  L.affisch.w = w;   // snön på fönsterbrädan (ritaFasad) hoppar över skylten
   fyll(x + 1, y + 1, w, h, 'rgba(20,10,8,0.4)'); fyll(x, y, w, h, F.kant);
   fyll(x + 1, y + 1, w - 2, h - 2, oppen && st.ram ? st.ram : bas);
   const r1 = oppen && st.ram ? 1 : 0;
@@ -606,8 +607,10 @@ function ritaFasad(t, H) {
   const y = L.dorrY, steg = stegVid(y + 10);
   // s8: snö utanför skyltfönstret: en driva längst ner i varje glasruta och flingor som faller
   if (julPynt()) for (let x = L.sx + (steg >= 2 ? 2 : 3), n = 0, sw = steg >= 2 ? 22 : 18; x < L.sx + L.sw - sw - 2; x += steg >= 2 ? 24 : 22, n++) {
-    fyll(x, y + 15, sw, 2, '#ffffff'); fyll(x + 3 + (n * 5) % 9, y + 14, 6, 1, '#ffffff'); fyll(x, y + 16, sw, 1, '#c4c8d0');
-    for (let i = 0; i < 3; i++) prick1(x + 2 + ((n * 7 + i * 6 + Math.floor(t * 0.5 + i) * 3) % 16), y + 5 + Math.floor((t * 5 + i * 3.7 + n) % 9), '#ffffff');
+    // det som skulle hamna på kampanjskylten ritas inte: annars skar drivan av skyltens text
+    const a0 = L.affisch.x - 1, a1 = L.affisch.x + (L.affisch.w || 0) + 1, dold = (px) => px >= a0 && px < a1;
+    for (let i = 0; i < sw; i++) if (!dold(x + i)) { const k = i - 3 - (n * 5) % 9; fyll(x + i, y + 15, 1, 1, '#ffffff'); if (k >= 0 && k < 6) fyll(x + i, y + 14, 1, 1, '#ffffff'); fyll(x + i, y + 16, 1, 1, '#d4d4e4'); }
+    for (let i = 0; i < 3; i++) { const fx = x + 2 + ((n * 7 + i * 6 + Math.floor(t * 0.5 + i) * 3) % 16); if (!dold(fx)) prick1(fx, y + 5 + Math.floor((t * 5 + i * 3.7 + n) % 9), '#ffffff'); }
   }
   // skjutdörrarna (22 dec): ingången med grön överkant och en grön pil in på trottoaren, utgången med röd överkant
   // och en röd pil ut. Efter stängning är ingången låst: dörrarna öppnas bara för den som går ut.
