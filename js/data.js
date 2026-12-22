@@ -72,7 +72,8 @@ export const DEKOR = {
 export const DEKOR_ORDNING = ['vaxt', 'bank', 'docka', 'fontan'], DEKOR_NARA = 2, DEKOR_TALAMOD = 0.7, DEKOR_KUNDER = 0.1;
 export const STATION_KOST = 60;      // korgstationen vid entrén: med korgar köper kunderna en vara till
 // kunder som försöker smita: andelen av kunderna (aldrig första dagen eller under guiden) och hur långsamt de smyger
-export const SMIT = { andel: 0.06, fart: 0.62 };
+// 22 dec: kassa = chansen att den som står i en kassa ser en smitare som går förbi, bonus = extra när spelaren själv trycker
+export const SMIT = { andel: 0.06, fart: 0.62, kassa: 0.5, bonus: 0.25 };
 // r2-s6: Snattarveckan (andra veckan i månaden): fler smitare, ett samlarkort för fångade och larmbågen till halva priset
 // r2-p5: Bygg ut-veckan, In-App Event i App Store (app/tools/asc-event.mjs): all erfarenhet räknas dubbelt måndag–söndag
 export const BYGGUT = { fran: '2027-01-18', till: '2027-01-24', xp: 2 };

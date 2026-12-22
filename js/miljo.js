@@ -287,9 +287,10 @@ export function bakgrund(o) {
     }
     if (steg === 3) { for (let x = m0; x < m0 + 11; x += 4) P.hl(x, k.koY + 1, 2, 0xf0c020); P.vl(m0 - 1, k.koY + 4, k.betalY - k.koY - 12, acc, 0.8); }
   }
-  // dörrmattan innanför entrén
-  {
-    const mw = 24, mx = clamp(Math.round(o.inX - mw / 2), 0, w - mw), my = o.dorrY - 12;
+  // dörrmattan innanför ingången och utgången (22 dec), med en pil in respektive ut från steg 2
+  for (const [dX, ut] of [[o.inX, false], [o.utX, true]]) {
+    if (dX == null) continue;
+    const mw = 24, mx = clamp(Math.round(dX - mw / 2), 0, w - mw), my = o.dorrY - 12;
     for (let y = my; y < o.dorrY; y++) for (let x = mx; x < mx + mw; x++) {
       let c;
       if (steg === 0) { c = hash(x, y, 51) > 0.35 ? 0x6a4a3a : 0x4a3428; if (vnoise(x, y, 4, 52) > 0.66) continue; }
@@ -298,7 +299,8 @@ export function bakgrund(o) {
       P.px(x, y, c);
     }
     if (steg >= 1) P.hl(mx, my, mw, steg === 1 ? mix(acc, 0xffffff, 0.3) : acc);
-    if (steg >= 2) { const cx = mx + (mw >> 1); for (let k = 0; k < 3; k++) P.hl(cx - k, my + 4 + k, 1 + k * 2, GREEN_HI); P.rect(cx - 1, my + 7, 3, 3, GREEN_HI); }   // pil in
+    if (steg >= 2 && !ut) { const cx = mx + (mw >> 1); for (let k = 0; k < 3; k++) P.hl(cx - k, my + 4 + k, 1 + k * 2, GREEN_HI); P.rect(cx - 1, my + 7, 3, 3, GREEN_HI); }   // pil in
+    if (steg >= 2 && ut) { const cx = mx + (mw >> 1); P.rect(cx - 1, my + 3, 3, 3, 0xf47a6e); for (let k = 0; k < 3; k++) P.hl(cx - 2 + k, my + 6 + k, 5 - k * 2, 0xf47a6e); }      // pil ut
   }
   // taklampornas spegling i det blanka golvet
   if (steg >= 2 && !ek || steg >= 2) for (let y = VH + 44, r = 0; y < o.dorrY - 20; y += 58, r++) for (let x = 30 + (r & 1) * 28; x < w - 16; x += 56) {

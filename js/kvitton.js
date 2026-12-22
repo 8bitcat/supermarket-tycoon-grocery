@@ -237,6 +237,15 @@ const SAK_NAMN = (id) => {
 function stallLista(r, y) {
   const y0 = y, b = B(), forrad = iForradet();
   if (lay().length) { tangent('bygg_flytta', r.ix, y, r.iw, 20, T(['Move or remove', 'Flytta eller ta bort']), () => H.flytta(), { farg: 'gul', ikon: R.ikon('flytta') }); y += 25; }
+  // 22 dec: ingången, utgången och kassorna flyttas direkt härifrån (Carl: «måste kunna flytta kassa»)
+  if (lay().length && S.guide < 0) {
+    skriv(T(['Doors and tills', 'Dörrar och kassor']), r.ix, y + 2, { f: F.rod2 }); y += 14;
+    y += rad(r, y, { ikon: R.ikon('in'), titel: T(['Entrance', 'Ingång']), text: T(['Customers come in here.', 'Här kommer kunderna in.']), id: 'flytta_dorr:in', knapp: T(['Move', 'Flytta']), farg: 'gradde', gor: () => H.flyttaSak('dorr:in') });
+    y += rad(r, y, { ikon: R.ikon('ut'), titel: T(['Exit', 'Utgång']), text: T(['Customers leave here. Put the tills next to it.', 'Här går kunderna ut. Ställ kassorna bredvid.']), id: 'flytta_dorr:ut', knapp: T(['Move', 'Flytta']), farg: 'gradde', gor: () => H.flyttaSak('dorr:ut') });
+    for (const s of lay().filter((x) => sakTyp(x.id) === 'kassa').sort((a, b) => (a.id < b.id ? -1 : 1))) {
+      y += rad(r, y, { ikon: R.ikon('kassa'), titel: SAK_NAMN(s.id), text: T(['The queue moves with it.', 'Kön följer med.']), id: 'flytta_' + s.id, knapp: T(['Move', 'Flytta']), farg: 'gradde', gor: () => H.flyttaSak(s.id) });
+    }
+  }
   if (forrad.length) {
     skriv(T(['In the store room', 'I förrådet']), r.ix, y + 2, { f: F.rod2 }); y += 14;
     for (const id of forrad) {

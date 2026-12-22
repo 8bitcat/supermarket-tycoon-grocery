@@ -4,7 +4,7 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const [W = '390', H = '844', LANG = 'sv'] = process.argv.slice(2);
-const PORT = 9561;
+const PORT = +(process.env.PORT || 9561);   // egen port per del: VAL=guide PORT=9562 node tools/bygg.mjs
 const srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const fel = [];
@@ -69,6 +69,10 @@ if (ska('guide')) {
   { const g = await p.evaluate(() => window.__bygg.G()); await tryckRuta(p, g.c, g.r); }
   await tryck(p, 'bygg_ok'); await vanta(p, 600); console.log('steg', await guide(p));
   await bild(p, '6-kassa-utstalld');
+  // 22 dec: steget om dörrarna (grön ingång, röd utgång) går vidare med Nästa
+  if ((await guide(p)) !== 'dorrar') fel.push('guide: steget om dörrarna kom inte efter kassan');
+  console.log('dörrar', JSON.stringify(await p.evaluate(() => ({ dorrar: window.__S.b[0].dorrar, kassa: window.__S.b[0].lay.find((s) => s.id === 'kassa:0') }))));
+  await bild(p, '6b-dorrarna'); await tryck(p, 'guide_nasta'); await vanta(p, 400); console.log('steg', await guide(p));
   await tryck(p, 'hylla_frukt'); await vanta(p, 400);
   if (await p.evaluate(() => window.__D.namn === 'lager')) { await tryck(p, 'fyll_frukt', true); await vanta(p, 300); await p.evaluate(() => window.__stang()); }
   console.log('steg', await guide(p));
@@ -343,7 +347,7 @@ if (ska('snatt')) {
   s.b[0].dag.n = 5;
   const p = await sida('snatt', s, '&snatt=1');
   await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); });
-  for (let i = 0; i < 30 && (await p.evaluate(() => window.__D.namn)) !== 'belon'; i++) await vanta(p, 250);
+  for (let i = 0; i < 30 && (await p.evaluate(() => window.__D.namn)) !== 'belon'; i++) { await p.evaluate(() => { if (window.__D.namn === 'handelse') window.__stang(); }); await vanta(p, 250); }   // en slumpad händelse kan komma före
   const ruta = await p.evaluate(() => window.__D.namn);
   await vanta(p, 500); await bild(p, '20-snatt-vecka');
   await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__stang(); }); await vanta(p, 400);
@@ -352,8 +356,10 @@ if (ska('snatt')) {
   let fangade = 0;
   for (let i = 0; i < 200 && fangade < 2; i++) {
     if (i % 8 === 0) await p.evaluate(() => { for (const k of window.__SIM.kunder) if (k.fas === 'in' || k.fas === 'handla') k.tjuv = true; if (!window.__SIM.kunder.some((k) => k.fas === 'in' || k.fas === 'handla')) window.__nyKund?.(); });
+    await p.evaluate(() => { if (window.__D.namn) window.__stang(); });   // en händelseruta pausar butiken
     await vanta(p, 200);
-    const id = await p.evaluate(() => window.__SIM.kunder.find((k) => k.fas === 'smyger')?.id);
+    // kassan ska inte hinna före provets tryck
+    const id = await p.evaluate(() => { for (const k of window.__SIM.kunder) if (k.sedd) k.sedd = { 0: true, 1: true, 2: true }; return window.__SIM.kunder.find((k) => k.fas === 'smyger')?.id; });
     if (id != null && (await tryck(p, 'smit_' + id, true))) { fangade++; await vanta(p, 300); if (fangade === 1) await bild(p, '20b-snatt-bock'); }
   }
   const n = await p.evaluate(() => window.__S.snatt?.n || 0);

@@ -765,6 +765,8 @@ const IKON = {
   stand: ['RRwwRRww', 'rrwwrrww', '.r.w.r.w', '.t....t.', '.tyrgot.', 'llllllll', 'rrrrrrrr', '.k....k.'],
   larm: ['k.....k.', 'Sr...rS.', 'S.....S.', 'S.....S.', 'S.....S.', 'S.....S.', 'k.....k.'],
   utbygg: ['yyy..yyy', 'yy....yy', 'y.y..y.y', '........', '........', 'y.y..y.y', 'yy....yy', 'yyy..yyy'],
+  in: ['...g....', '..ggg...', '.ggggg..', 'ggggggg.', '..ggg...', '..ggg...', '..ggg...', '........'],
+  ut: ['..rrr...', '..rrr...', '..rrr...', 'rrrrrrr.', '.rrrrr..', '..rrr...', '...r....', '........'],
   flytta: ['...y....', '..yyy...', '...y....', 'y..y..y.', 'yyyyyyy.', 'y..y..y.', '...y....', '..yyy...'],
   korg: ['..SSSS..', '.S....S.', 'RRRRRRRR', 'rdrrdrrd', 'rrdrrdrr', '.rrrrrr.', '.dddddd.'],
 };

@@ -5,7 +5,7 @@ import { AVD, DAG_SEK, KUND_SEK, TALAMOD, SCAN_SEK, PLOCK_SEK, STAM, FOLK, STAND
 import { S, B, oppnaAvd, gammal, pris, kap, fyllHylla, fyllKost, forb, kampanj, kassorna, folkNiva, harFolk, ager, intaktF, farskTid, standOppen, korgar,
   dekorNara, dekorKunder, staller, betyg, betygRakna, BETYG_F, snattAktiv } from './spar.js';
 import { L, vagMellan, vidHyllan, punkt, ry } from './plan.js';
-import { gangKarta, gar, ruta, dorrRuta } from './rutnat.js';
+import { gangKarta, gar, ruta, dorrRuta, utRuta } from './rutnat.js';
 import { utseende } from './folk.js';
 
 export const SIM = {
@@ -91,7 +91,7 @@ function nastaMal(k) {
   }
   if (!k.korg.length) { lamna(k, false); return; }
   // s9: kunden som tänker smita smyger mot dörren med korgen (spelaren kan trycka på henne och ta betalt)
-  if (k.tjuv && dagOppen() && !k.fangad) { k.fas = 'smyger'; k.fart = SMIT.fart; k.vag = vagMellan(k, onskePunkt()); H.smyger?.(k); return; }
+  if (k.tjuv && dagOppen() && !k.fangad) { k.fas = 'smyger'; k.fart = SMIT.fart; k.sedd = {}; k.vag = vagMellan(k, punkt(L.utR.c, L.utR.r)); H.smyger?.(k); return; }
   const kassor = oppnaKassor();
   let bast = -1;
   for (const i of kassor) if (bast < 0 || SIM.ko[i].length < SIM.ko[bast].length) bast = i;
@@ -120,8 +120,8 @@ const KO_DY = 12, KO_DX = 3;
 // En kund var 12:e bildpunkt. Förut krympte steget till 3 bildpunkter i den minsta butiken, så att kön blev en klump.
 // Räcker vägen inte står resten på sista platsen och kassan visar «+N» (koDolda).
 function koVag(i) {
-  const k = L.kassor[i], g = gangKarta(), d = dorrRuta();
-  const fri = (c, r) => gar(ruta(g, c, r)) && !(c === d.c && r === d.r);
+  const k = L.kassor[i], g = gangKarta(), d = dorrRuta(), u = utRuta();
+  const fri = (c, r) => gar(ruta(g, c, r)) && !(c === d.c && r === d.r) && !(c === u.c && r === u.r);
   let fria = 0;
   while (fria < 3 && fri(k.lane.c, k.lane.r - 1 - fria)) fria++;
   const rt = k.lane.r - fria, yv = fria ? ry(rt) + 6 : k.koY, pts = [{ x: k.banaX, y: k.koY }];
@@ -159,17 +159,18 @@ export function koDolda(i) {
 }
 // en kund som snart tröttnar och går (svettdroppar): mindre än 10 sekunder kvar av tålamodet
 export const kundTrott = (k) => (k.fas === 'ko' || k.fas === 'vantar') && k.talamod < 9000 && (k.framme ? (k.talamod + 10) / 0.35 : k.talamod) < 10;
+// 22 dec: alla går ut genom utgången (förbi kassorna, om spelaren har ställt dem där) och vidare över parkeringen
+const utVag = (k) => [...vagMellan(k, { x: L.ut.x, y: L.dorrY + 4 }), { x: L.ut.x, y: L.bot + 10 }];
 function lamna(k, glad) {
   k.fas = 'ut';
-  // s9: alla går ut genom entrén, runt det som står i butiken
-  k.vag = [...vagMellan(k, { x: L.in.x, y: L.dorrY + 4 }), { x: L.in.x, y: L.bot + 10 }];
+  k.vag = utVag(k);
   if (!glad && !k.korg.length && dagOppen()) H.tomhant?.(k);
 }
 function tappa(k) {
   if (k.kassa >= 0) { const q = SIM.ko[k.kassa]; const i = q.indexOf(k); if (i >= 0) q.splice(i, 1); flyttaKo(k.kassa); }
   k.kassa = -1; k.korg = []; k.lista = [];
   B().dag.tappade++;
-  k.fas = 'ut'; k.vag = [...vagMellan(k, { x: L.in.x, y: L.dorrY + 4 }), { x: L.in.x, y: L.bot + 10 }];
+  k.fas = 'ut'; k.vag = utVag(k);
   H.tappad?.(k);
 }
 function flyttaKo(i) { SIM.ko[i].forEach((k, n) => { const p = koPlats(i, n); if (k.vag.length <= 1) k.vag = [p]; else k.vag[k.vag.length - 1] = p; if (n === 0 && (k.x !== p.x || k.y !== p.y)) k.framme = false; }); }
@@ -190,31 +191,47 @@ function skanna(i) {
   lamna(k, true);
   return true;
 }
-// ---------- s9: kunder som smiter ----------
-// Kunden smyger mot dörren med korgen. Trycker spelaren på henne skäms hon, betalar för varorna och går. Når hon
-// dörren stoppar larmbågen henne (nivå 1 varannan gång, nivå 2 alltid) och hon går till kassan; annars är varorna borta.
+// ---------- s9 + 22 dec: kunder som smiter ----------
+// Kunden smyger mot utgången med korgen. Tre saker stoppar henne, så att spelaren inte måste trycka på varje (Carl 22 dec:
+// «jag kan inte trycka på folk som stjäl alltid»): den som står i en kassa ser henne när hon går förbi (inom en ruta,
+// SMIT.kassa = varannan gång per kassa), och larmbågen vid utgången (nivå 1 varannan gång, nivå 2 alltid). Stoppad går
+// hon till kassan och betalar. Trycker spelaren på henne betalar hon direkt med SMIT.bonus extra (bonusen för att se
+// henne själv). Annars är varorna borta.
 export const summaFor = (k) => Math.round(k.korg.reduce((a, v) => a + v.p, 0) * intaktF());
 export function fanga(k) {
   if (k.fas !== 'smyger') return false;
-  const summa = summaFor(k);
+  const summa = Math.round(summaFor(k) * (1 + SMIT.bonus));
   k.tjuv = false; k.fangad = true; k.bubbla = { typ: 'skams', t: 0 }; k.fart = 1;
   H.fangad?.(k, summa);
   k.korg = []; k.lista = [];
-  k.fas = 'ut'; k.vag = [...vagMellan(k, { x: L.in.x, y: L.dorrY + 4 }), { x: L.in.x, y: L.bot + 10 }];
+  k.fas = 'ut'; k.vag = utVag(k);
   return true;
+}
+// stoppad av larmet eller en kassa: hon skäms och ställer sig i kön (som en vanlig kund)
+function stoppa(k, vem, i) {
+  k.tjuv = false; k.fangad = true; k.fart = 1; k.bubbla = { typ: 'skams', t: 0 };
+  if (vem === 'kassa') H.kassaSag?.(k, i); else H.larm?.(k);
+  nastaMal(k);
+}
+// har någon i en öppen kassa sett henne? Kassan räknas när hon passerar inom en ruta, en gång per kassa.
+// Självscanningen (kassa 4) har ingen som ser.
+function sedd(k) {
+  for (const i of oppnaKassor()) {
+    const o = L.kassor[i]; if (!o || i === 3 || k.sedd[i]) continue;
+    if (Math.abs(k.x - (o.banaX + RUTA / 2)) <= RUTA + 8 && Math.abs(k.y - (o.ry + RUTA)) <= RUTA + 8) {
+      k.sedd[i] = true;
+      if (Math.random() < SMIT.kassa) { SIM.kassaSagT = SIM.tid; SIM.kassaSagI = i; stoppa(k, 'kassa', i); return true; }
+    }
+  }
+  return false;
 }
 function vidDorren(k) {
   const larm = forb('larm');
-  if (larm && (larm >= 2 || Math.random() < 0.5)) {
-    k.tjuv = false; k.fangad = true; k.fart = 1; k.bubbla = { typ: 'skams', t: 0 };
-    H.larm?.(k);
-    nastaMal(k);
-    return;
-  }
+  if (larm && (larm >= 2 || Math.random() < 0.5)) { stoppa(k, 'larm'); return; }
   B().dag.smet = (B().dag.smet || 0) + 1;
   H.smet?.(k, summaFor(k));
   k.korg = []; k.lista = []; k.tjuv = false;
-  k.fas = 'ut'; k.fart = 1.3; k.vag = [{ x: L.in.x, y: L.bot + 10 }];
+  k.fas = 'ut'; k.fart = 1.3; k.vag = [{ x: L.ut.x, y: L.bot + 10 }];
 }
 // spelaren trycker på en kassa: en vara per tryck
 export function tryckKassa(i) { return skanna(i); }
@@ -249,9 +266,14 @@ function personalTanker(f, dt) {
 export function omdirigera() {
   for (const k of SIM.kunder) {
     if (k.fas === 'handla') nastaMal(k);
-    else if (k.fas === 'ko') { if (!L.kassor[k.kassa]) { const q = SIM.ko[k.kassa], i = q.indexOf(k); if (i >= 0) q.splice(i, 1); k.kassa = -1; k.framme = false; nastaMal(k); } }
+    else if (k.fas === 'ko') {
+      if (!L.kassor[k.kassa]) { const q = SIM.ko[k.kassa], i = q.indexOf(k); if (i >= 0) q.splice(i, 1); k.kassa = -1; k.framme = false; nastaMal(k); }
+      // 22 dec: kassan har flyttats: kön går hela vägen till den nya platsen (inte bara sista punkten)
+      else { const i = SIM.ko[k.kassa].indexOf(k), p = koPlats(k.kassa, Math.max(0, i)), m = k.vag[k.vag.length - 1] || { x: k.x, y: k.y }; if (Math.abs(m.x - p.x) + Math.abs(m.y - p.y) > 2 || Math.abs(k.x - p.x) + Math.abs(k.y - p.y) > 2) { k.vag = vagMellan(k, p); if (i === 0) k.framme = false; } }
+    }
+    else if (k.fas === 'smyger') k.vag = vagMellan(k, punkt(L.utR.c, L.utR.r));
     else if (k.vag.length && k.fas !== 'ut') { const m = k.vag[k.vag.length - 1]; k.vag = vagMellan(k, m); }
-    else if (k.fas === 'ut' && k.y < L.dorrY) k.vag = [...vagMellan(k, { x: L.in.x, y: L.dorrY + 4 }), { x: L.in.x, y: L.bot + 10 }];
+    else if (k.fas === 'ut' && k.y < L.dorrY) k.vag = utVag(k);
   }
   SIM.ko.forEach((q, i) => { if (L.kassor[i]) flyttaKo(i); });
   for (const f of SIM.folk) if (f.fas === 'gar' && f.mal) { const p = L.plats[f.mal]; if (p) f.vag = vagMellan(f, vidHyllan(p, 0.5)); else { f.fas = 'tillbaka'; f.vag = vagMellan(f, L.lagerDorr.fot); } }
@@ -324,7 +346,7 @@ export function uppdatera(dt) {
       if (k.onska && dagOppen()) { k.fas = 'tillOnska'; k.vag = vagMellan(k, onskePunkt(k)); } else nastaMal(k);
       continue;
     }
-    if (k.fas === 'smyger') { if (rorelse(k, dt, GA)) vidDorren(k); continue; }
+    if (k.fas === 'smyger') { if (sedd(k)) continue; if (rorelse(k, dt, GA)) vidDorren(k); continue; }
     if (k.fas === 'tillOnska') { if (rorelse(k, dt, GA)) { k.fas = 'onskar'; k.rikt = 0; k.plock = PRAT_SEK; k.bubbla = { typ: 'prat', t: 0 }; k.pratPos = null; H.onskar?.(k); } continue; }
     if (k.fas === 'onskar') { k.plock -= dt; if (k.plock <= 0) nastaMal(k); continue; }
     if (k.fas === 'handla') {

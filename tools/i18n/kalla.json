@@ -668,8 +668,12 @@
   "sv": "Välj kassan."
  },
  {
-  "en": "Put the till near the door. Customers queue in the lane on its left. Then tap Place.",
-  "sv": "Ställ kassan nära dörren. Kunderna köar i banan till vänster om den. Tryck sedan på Ställ ut."
+  "en": "Put the till next to the exit (red). Customers queue in the lane on its left. Then tap Place.",
+  "sv": "Ställ kassan bredvid utgången (röd). Kunderna köar i banan till vänster om den. Tryck sedan på Ställ ut."
+ },
+ {
+  "en": "Customers come in through the green door and leave through the red one, past the till. You can move the doors and tills under Build.",
+  "sv": "Kunderna kommer in genom den gröna dörren och går ut genom den röda, förbi kassan. Dörrarna och kassorna flyttar du under Bygg."
  },
  {
   "en": "The counter is almost empty. Tap it to fill it with fruit.",
@@ -798,6 +802,34 @@
  {
   "en": "Move or remove",
   "sv": "Flytta eller ta bort"
+ },
+ {
+  "en": "Doors and tills",
+  "sv": "Dörrar och kassor"
+ },
+ {
+  "en": "Entrance",
+  "sv": "Ingång"
+ },
+ {
+  "en": "Customers come in here.",
+  "sv": "Här kommer kunderna in."
+ },
+ {
+  "en": "Move",
+  "sv": "Flytta"
+ },
+ {
+  "en": "Exit",
+  "sv": "Utgång"
+ },
+ {
+  "en": "Customers leave here. Put the tills next to it.",
+  "sv": "Här går kunderna ut. Ställ kassorna bredvid."
+ },
+ {
+  "en": "The queue moves with it.",
+  "sv": "Kön följer med."
  },
  {
   "en": "In the store room",
@@ -1432,20 +1464,24 @@
   "sv": "Rusning! Dubbelt så många kunder till 18:00."
  },
  {
-  "en": "A customer is sneaking out without paying! Tap her!",
-  "sv": "En kund smiter utan att betala! Tryck på henne!"
+  "en": "A customer is sneaking out! The tills and the alarm at the exit stop some. Tap her yourself for a bonus.",
+  "sv": "En kund smiter! Kassorna och larmet vid utgången stoppar en del. Tryck på henne själv så får du bonus."
  },
  {
-  "en": "Someone is sneaking out! Tap her!",
-  "sv": "Någon smiter! Tryck på henne!"
+  "en": "Someone is sneaking out! Tap her for a bonus.",
+  "sv": "Någon smiter! Tryck på henne för bonus."
  },
  {
-  "en": "Caught! She blushes and pays {0} coins.",
-  "sv": "Fast! Hon rodnar och betalar {0} mynt."
+  "en": "Caught! She blushes and pays {0} coins, with a bonus for spotting her.",
+  "sv": "Fast! Hon rodnar och betalar {0} mynt, med bonus för att du såg henne."
  },
  {
   "en": "Beep! The alarm stopped a customer. She goes to the till.",
   "sv": "Pip! Larmet stoppade en kund. Hon går till kassan."
+ },
+ {
+  "en": "The till saw her! She goes back and pays.",
+  "sv": "Kassan såg henne! Hon går tillbaka och betalar."
  },
  {
   "en": "A customer slipped out with {0} coins of goods!",
@@ -1550,10 +1586,6 @@
  {
   "en": "Tap what you want to move.",
   "sv": "Tryck på det du vill flytta."
- },
- {
-  "en": "Move",
-  "sv": "Flytta"
  },
  {
   "en": "Remove",
@@ -1742,6 +1774,18 @@
  {
   "en": "This week more customers try to sneak out. Catch {0} and get {1} gems in Goals. The Shop Alarm is half price all week.",
   "sv": "Den här veckan försöker fler kunder smita. Fånga {0} så får du {1} gem i Mål. Larmbågen kostar halva priset hela veckan."
+ },
+ {
+  "en": "Expansion Week!",
+  "sv": "Bygg ut-veckan!"
+ },
+ {
+  "en": "Let's build!",
+  "sv": "Nu bygger vi!"
+ },
+ {
+  "en": "All week every happy customer gives double experience. Reach new levels faster and unlock departments and bigger shops.",
+  "sv": "Hela veckan ger varje nöjd kund dubbel erfarenhet. Nå nya nivåer snabbare och lås upp avdelningar och större butiker."
  },
  {
   "en": "Neighbours! {0} and {1} sell for 10% more side by side.",
@@ -2042,13 +2086,5 @@
  {
   "en": "dubbla",
   "sv": "extrakassa"
- },
- {
-  "en": "golv",
-  "sv": "sno"
- },
- {
-  "en": "vagg",
-  "sv": "frost"
  }
 ]

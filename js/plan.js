@@ -5,7 +5,7 @@
 import { RUTA, MAX_K, MAX_R, SAKER } from './data.js';
 import { HYLLA_H } from './ritverk.js';
 import { lay, sakTyp, sakArg, ytaRekt, layVer } from './spar.js';
-import { dorrRuta, lagerRuta, vagRutor, framRutor, gangKarta, gar, ruta, nabara } from './rutnat.js';
+import { dorrRuta, utRuta, lagerRuta, vagRutor, framRutor, gangKarta, gar, ruta, nabara } from './rutnat.js';
 
 export const L = { klar: false };
 export const VAGG_H = 30, DORR_H = 22, KASSA_LW = 16, KASSA_LH = 34, GLIPA = 8, SIDA = 4, STAND_W = 28;
@@ -40,11 +40,12 @@ export function ordna() {
   L.wy = L.fy - VAGG_H;                        // bakväggens överkant
   // de gamla namnen: radY0 = översta raden, kassaY = där kassorna börjar (för bubblornas gränser)
   L.radY0 = ry(R.r0);
-  // entrén nere till höger, lagerdörren uppe till höger
-  const d = dorrRuta(), lr = lagerRuta();
-  L.dorr = d; L.lagerR = lr;
+  // ingången och utgången i nedersta raden (22 dec), lagerdörren uppe till höger
+  const d = dorrRuta(), u = utRuta(), lr = lagerRuta();
+  L.dorr = d; L.utR = u; L.lagerR = lr;
   L.in = { x: rx(d.c) + RUTA / 2, y: L.dorrY + 14 };
-  L.ut = { x: L.in.x, y: L.bot + 10 };
+  L.ut = { x: rx(u.c) + RUTA / 2, y: L.dorrY + 14 };
+  L.tva = d.c !== u.c;
   const vx0 = L.sx + SIDA, vx1 = L.sx + L.sw - SIDA;
   L.lagerDorr = { x: Math.min(vx1 - 25, rx(lr.c) + RUTA / 2 - 12), y: L.wy + 2, w: 24, h: 28, fot: punkt(lr.c, lr.r) };
   L.anslag = { x: vx0 + 2, y: L.wy + 6, w: 24, h: 16 };
@@ -52,7 +53,17 @@ export function ordna() {
   // fönstret bara om det ryms mellan anslagstavlan och klockan
   const fx = L.anslag.x + L.anslag.w + 5;
   L.fonster = fx + 26 + 4 <= L.klocka.x ? { x: fx, y: L.wy + 3 } : null;
-  L.gava = { x: Math.max(L.sx + 2, L.in.x - 30), y: L.dorrY + 4, w: 14, h: 13 };
+  // skyltfönstret mellan dörrarna: kampanjaffischen i den bredaste fria biten, leveranslådan i en annan bit (helst
+  // närmast ingången) eller längst till höger i affischens bit
+  const fx0 = L.sx + SIDA + 2, fx1 = L.sx + L.sw - SIDA - 2, spann = [L.in.x, L.ut.x].map((x) => [x - 13, x + 13]).sort((a, b) => a[0] - b[0]);
+  const bitar = [];
+  let x0 = fx0;
+  for (const [a, b] of spann) { if (a - x0 >= 6) bitar.push([x0, a]); x0 = Math.max(x0, b); }
+  if (fx1 - x0 >= 6) bitar.push([x0, fx1]);
+  bitar.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
+  const aff = bitar[0] || [fx0, fx0 + 24], resten = bitar.slice(1).filter((b) => b[1] - b[0] >= 18).sort((a, b) => Math.abs((a[0] + a[1]) / 2 - L.in.x) - Math.abs((b[0] + b[1]) / 2 - L.in.x));
+  if (resten.length) { const b = resten[0]; L.gava = { x: Math.round((b[0] + b[1]) / 2 - 7), y: L.dorrY + 4, w: 14, h: 13 }; L.affisch = { x: aff[0] + 1, max: aff[1] - aff[0] - 2 }; }
+  else { L.gava = { x: aff[1] - 16, y: L.dorrY + 4, w: 14, h: 13 }; L.affisch = { x: aff[0] + 1, max: aff[1] - aff[0] - 22 }; }
   // det som står ute
   L.plats = {}; L.kassor = [null, null, null, null]; L.station = null; L.saker = [];
   for (const s of lay()) {
@@ -74,14 +85,14 @@ export const ordnad = () => L.ver === layVer;
 // ---------- vägarna i bildpunkter ----------
 // en väg från figurens plats till en punkt: genom rutnätet, en ruta i taget, och sist punkten själv. Var och en går i
 // sin egen fil (k.fil), så att kunderna inte staplas på varandra. Står figuren utanför butiken (på väg in) går den
-// först in genom dörren.
+// först in genom ingången, och den som ska ut går genom utgången.
 export function vagMellan(a, b) {
   const fil = Math.max(-3, Math.min(3, Math.round((a.fil || 0) * 0.6)));
   const ut = [];
   let fran = rutaVid(a.x, a.y);
   if (a.y >= L.dorrY - 2) { const d = L.dorr; ut.push(punkt(d.c, d.r)); fran = { c: d.c, r: d.r }; }
   const till = rutaVid(b.x, b.y);
-  if (b.y >= L.dorrY - 2) { till.c = L.dorr.c; till.r = L.dorr.r; }
+  if (b.y >= L.dorrY - 2) { till.c = L.utR.c; till.r = L.utR.r; }       // 22 dec: ut genom utgången
   const rutor = vagRutor(fran, till) || [];
   // bara hörnen behövs: punkter där riktningen byter
   for (let i = 0; i < rutor.length; i++) {

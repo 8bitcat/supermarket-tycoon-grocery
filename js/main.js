@@ -14,7 +14,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, 
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
 import { L, planera, ritaButik, ritaPrat, LYFT_SEK, ritaBygg, startUtbygg, ritaUtbyggAnim, utbyggPagar, startFall, FALL_SEK } from './scen.js';
 import { ordna, rutaVid } from './plan.js';
-import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal, ordnaAt, tillbaka, sparaUpplagg, anvandUpplagg } from './rutnat.js';
+import { kanStalla, hittaPlats, stallUppGammal, ordnaGammal, ordnaAt, tillbaka, sparaUpplagg, anvandUpplagg, dorrar, kanStallaDorr, flyttaDorr } from './rutnat.js';
 import { AVD as AVDATA, KASSOR, YTOR, SAKER, MAX_K, DEKOR, SNATT } from './data.js';
 import { D, visa, stang, oppen, ritaKvitto, kvittoHandelser } from './kvitton.js';
 import { ritaGuide, ritaTipsHand, guideHandelse, guideHandelser, guideAktiv, guideSteg, guideStart, guideHopp } from './guide.js';
@@ -126,15 +126,18 @@ simHandelser({
   onskar: (k) => { k.prat = T(ONSKA[k.onska]); k.pratIkon = k.onska; st8('onskan'); },
   fyllt: (d) => { uppdragSteg('fyll', 1); flygLada(d); ljud.spela('fyll', { vol: 0.5 }); },
   dorr: () => ljud.spela('dorr', { vol: 0.5 }),
-  // s9: en kund försöker smita. Första gången säger en lapp vad man gör.
-  smyger: () => { st8('smit_forsok'); if (!S.sett.smit) { S.sett.smit = true; spara(); lapp(T(['A customer is sneaking out without paying! Tap her!', 'En kund smiter utan att betala! Tryck på henne!']), F.gul0, { d: 4 }); } else lapp(T(['Someone is sneaking out! Tap her!', 'Någon smiter! Tryck på henne!']), F.gul0, { nyckel: 'smit', var: 8000 }); },
+  // s9: en kund försöker smita. Första gången säger en lapp vad man gör (22 dec: kassorna och larmet stoppar en del
+  // själva, och den som trycker själv får bonus)
+  smyger: () => { st8('smit_forsok'); if (!S.sett.smit2) { S.sett.smit = S.sett.smit2 = true; spara(); lapp(T(['A customer is sneaking out! The tills and the alarm at the exit stop some. Tap her yourself for a bonus.', 'En kund smiter! Kassorna och larmet vid utgången stoppar en del. Tryck på henne själv så får du bonus.']), F.gul0, { d: 5 }); } else lapp(T(['Someone is sneaking out! Tap her for a bonus.', 'Någon smiter! Tryck på henne för bonus.']), F.gul0, { nyckel: 'smit', var: 8000 }); },
   fangad: (k, summa) => {
     geMynt(summa); flyttext(k.x, k.y - 30, '+' + tal(summa)); skickaMynt(k.x, k.y - 26, summa); ljud.spela('kassa'); st8('smit_fangad');
     sattNiva(geXp(1), k.x, k.y - 26); raknaKund(1);
-    lapp(T(['Caught! She blushes and pays {0} coins.', 'Fast! Hon rodnar och betalar {0} mynt.'], tal(summa)), F.gul0, { nyckel: 'fangad', var: 3000 });
+    lapp(T(['Caught! She blushes and pays {0} coins, with a bonus for spotting her.', 'Fast! Hon rodnar och betalar {0} mynt, med bonus för att du såg henne.'], tal(summa)), F.gul0, { nyckel: 'fangad', var: 3000 });
     snattBock(k);
   },
   larm: (k) => { SIM.larmT = performance.now() / 1000; ljud.spela('varning'); st8('smit_larm'); lapp(T(['Beep! The alarm stopped a customer. She goes to the till.', 'Pip! Larmet stoppade en kund. Hon går till kassan.']), F.gul0, { nyckel: 'larm', var: 6000 }); snattBock(k); },
+  // 22 dec: den som står i kassan såg henne gå förbi
+  kassaSag: (k) => { ljud.spela('varning', { vol: 0.6 }); st8('smit_kassa'); lapp(T(['The till saw her! She goes back and pays.', 'Kassan såg henne! Hon går tillbaka och betalar.']), F.gul0, { nyckel: 'kassasag', var: 6000 }); snattBock(k); },
   smet: (k, summa) => { ljud.spela('arg'); st8('smit_lyckad'); lapp(T(['A customer slipped out with {0} coins of goods!', 'En kund smet med varor för {0} mynt!'], tal(summa)), F.rod0, { nyckel: 'smet', var: 6000 }); },
   framme: () => {},
   plockat: () => {},
@@ -188,6 +191,7 @@ function saknas(vad = 'mynt') {
   lapp(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), F.gul0, { d: 4, kop: S.sessioner >= 2 && !guideAktiv() ? (start ? 'startkorg' : 'gemficka') : null });
 }
 const scenH = {
+  guideDorrar: () => guideSteg() === 'dorrar',
   // korg- och vagnstationen vid entrén öppnar Bygg → Förbättringar, där Kundvagnar köps
   station: () => { if (!guideAktiv()) visa('bygg', { flik: 1 }); },
   hylla: (d) => fyllPa(d),
@@ -218,6 +222,7 @@ function sakNamn(id) {
   if (t === 'kassa') return a === '3' ? T(KOP.extrakassa.namn) : T(['Till {0}', 'Kassa {0}'], +a + 1);
   if (t === 'station') return T(['Basket stand', 'Korgstation']);
   if (t === 'dekor') return T(DEKOR[a].namn);
+  if (t === 'dorr') return a === 'in' ? T(['Entrance', 'Ingång']) : T(['Exit', 'Utgång']);
   return T(['This week\'s stall', 'Veckans stånd']);
 }
 // vad saken kostar att ställa ut: 0 = den finns redan (förrådet eller en flytt), null = går inte att köpa än
@@ -231,6 +236,12 @@ function sakKost(id) {
   return null;
 }
 function startStall(id) {
+  // 22 dec: ingången och utgången flyttas längs nedersta raden
+  if (sakTyp(id) === 'dorr') {
+    if (oppen()) stang();
+    G.bygg = { lage: 'stall', id, c: dorrar()[sakArg(id)], r: ytaRekt().r1, kost: 0, gem: 0, flytt: true, ok: 'ok' };
+    ljud.spela('tap'); guideHandelse('stall_start_' + id); return;
+  }
   const kost = sakKost(id);
   if (kost == null) return;
   if (sakTyp(id) === 'avd' && !agerSak(id)) {
@@ -254,6 +265,12 @@ function startStall(id) {
 // Ett släpp är ett tryck på golvet, och guiden går då vidare till «Ställ ut» (r2-m1).
 function byggFlytta(x, y, drar = false) {
   const g = G.bygg; if (!g || g.lage !== 'stall') return;
+  if (sakTyp(g.id) === 'dorr') {
+    const R0 = ytaRekt(), c = Math.max(R0.c0, Math.min(R0.c1, rutaVid(x, y).c)), ny = c !== g.c;
+    g.c = c; if (ny || !drar) { g.ok = kanStallaDorr(sakArg(g.id), c); ljud.spela(g.ok === 'ok' ? 'tap' : 'varning', { vol: 0.4 }); }
+    if (!drar) { g.rord = true; guideHandelse('golv'); }
+    return;
+  }
   const sk = SAKER[sakTyp(g.id)], R0 = ytaRekt(), p = rutaVid(x - (sk.w - 1) * 8, y + 6 - (sk.h - 1) * 8);
   const c = Math.max(R0.c0, Math.min(R0.c1 - sk.w + 1, p.c)), r = Math.max(R0.r0, Math.min(R0.r1 - sk.h + 1, p.r)), ny = c !== g.c || r !== g.r;
   g.c = c; g.r = r;
@@ -264,6 +281,13 @@ function byggFlytta(x, y, drar = false) {
 const VARFOR = { utanfor: ['Outside the shop.', 'Utanför butiken.'], upptaget: ['Something is in the way.', 'Något står i vägen.'], vag: ['It would block the way for the customers.', 'Den stänger vägen för kunderna.'] };
 function byggBekrafta() {
   const g = G.bygg; if (!g || g.lage !== 'stall') return;
+  if (sakTyp(g.id) === 'dorr') {
+    g.ok = kanStallaDorr(sakArg(g.id), g.c);
+    if (g.ok !== 'ok') { ljud.spela('varning'); skakaTangent('bygg_ok'); lapp(T(VARFOR[g.ok]), F.gul0, { d: 3 }); return; }
+    flyttaDorr(sakArg(g.id), g.c); ordna(); omdirigera(); G.bygg = null;
+    ljud.spela('bygg'); st8('flyttat_dorr_' + sakArg(g.id)); guideHandelse('stallt_' + g.id);
+    return;
+  }
   g.ok = kanStalla(g.id, g.c, g.r);
   if (g.ok !== 'ok') { ljud.spela('varning'); skakaTangent('bygg_ok'); lapp(T(VARFOR[g.ok]), F.gul0, { d: 3 }); return; }
   const id = g.id, t = sakTyp(id), a = sakArg(id), ny = !agerSak(id);
@@ -307,7 +331,7 @@ function ritaByggList(t, y) {
     skriv(kapa(s, Y.b - 12), Y.b / 2, y + 6, { mitt: true, f: F.blek });
     if (g.vald) {
       tangent('flytta_flytta', 4, y + 18, bw, 22, T(['Move', 'Flytta']), () => startStall(g.vald), { farg: 'gul' });
-      tangent('flytta_bort', 8 + bw, y + 18, bw, 22, T(['Remove', 'Ta bort']), () => byggTaBort(g.vald), { farg: 'rod' });
+      if (sakTyp(g.vald) !== 'dorr') tangent('flytta_bort', 8 + bw, y + 18, bw, 22, T(['Remove', 'Ta bort']), () => byggTaBort(g.vald), { farg: 'rod' });
     }
     // r2-s4: Ordna åt mig (Ångra efteråt) och de sparade uppläggen
     if (!g.vald && !guideAktiv()) {
@@ -413,6 +437,8 @@ kvittoHandelser({
   byggKassa: () => startStall('kassa:' + B().kassor),
   stall: (id) => startStall(id),
   flytta: () => { stang(); G.bygg = { lage: 'flytta', vald: null }; st8('flytta'); },
+  // 22 dec: Flytta direkt från Bygg-listan (ingången, utgången och kassorna)
+  flyttaSak: (id) => { stang(); startStall(id); st8('flytta_' + id.replace(':', '_')); },
   byggUt: () => {
     // r2-a1: de gamla måtten sparas så att väggarna kan glida ut från dem
     const fran = L.R ? { sx: L.sx, sw: L.sw, wy: L.wy, R: L.R } : null;

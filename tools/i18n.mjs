@@ -18,7 +18,7 @@ function samla() {
     const src = fs.readFileSync(path.join(JS, f), 'utf8');
     for (const m of src.matchAll(PAR)) {
       const en = avEsc(m[1]), sv = avEsc(m[2]);
-      if (!/[A-Za-z]/.test(en) || /^\d+$/.test(en)) continue;
+      if (!/[A-Za-z]/.test(en) || /^\d+$/.test(en) || en[0] === '#') continue;      // siffror och färger
       if (f === 'main.js' && /^\d{10}$/.test(en)) continue;
       if (/^[a-z]+:[a-z0-9]+$/.test(en)) continue;          // id:n för saker i butiken ('kassa:3'), ingen text
       if (!ut.has(en)) ut.set(en, { en, sv, fil: f });
