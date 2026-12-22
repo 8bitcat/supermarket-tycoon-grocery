@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "title": "Build your own shop: place shelves, tills and decor, expand step by step. Evening light, events, weekly top and more. / Bygg din egen butik: ställ ut hyllor, kassor och inredning, bygg ut steg för steg. Kvällsljus, händelser, veckans topp och mer.",
-  "zip": "app-paket/grocery-1.1.0.zip",
-  "sha256": "b4a450b40bd8741978e212272e3d5485bdf0bd3cc4999a5c5504e352fd0b2b5e"
+  "version": "1.2.0",
+  "title": "Helt omritad grafik, ingång och utgång som flyttas, kassorna och larmet stoppar smitare",
+  "zip": "app-paket/grocery-1.2.0.zip",
+  "sha256": "cc30f6006d9b832bebc39ef0ce23c791bdd32b45bf73aebbf7a2fb1234467620"
 }
