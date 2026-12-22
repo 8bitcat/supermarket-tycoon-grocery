@@ -112,15 +112,17 @@ export class Pix {
   glare(x, y, w, h, a = 0.28, step = 13, seed = 0) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = (i + j + seed * 5) % step; if (d < 2) this.px(x + i, y + j, 0xffffff, a); else if (d === 3) this.px(x + i, y + j, 0xffffff, a * 0.45); }
   }
-  // mörk kontur runt allt målat: hård nedtill och till höger, mjukare upptill och till vänster
+  // konturen runt allt målat (sel-out): en djup ton av färgen den ligger mot, dragen mot varmt plommon, aldrig svart.
+  // Hård nedtill och till höger, mjukare upptill och till vänster där ljuset kommer ifrån.
   outline(dark = OUT, softA = 0.6) {
-    const { w, h, d } = this, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 200, add = [];
+    const { w, h, d } = this, add = [];
+    const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 200;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (d[(y * w + x) * 4 + 3]) continue;
-      const hard = on(x, y - 1) || on(x - 1, y), soft = on(x, y + 1) || on(x + 1, y);
-      if (hard || soft) add.push(x, y, hard ? 1 : 0);
+      const hard = on(x, y - 1) ? [x, y - 1] : on(x - 1, y) ? [x - 1, y] : null, n = hard || (on(x, y + 1) ? [x, y + 1] : on(x + 1, y) ? [x + 1, y] : null);
+      if (n) add.push([x, y, mix(mul(this.get(n[0], n[1]), 0.4), dark, hard ? 0.55 : 0.4), hard ? 1 : Math.min(1, softA + 0.25)]);
     }
-    for (let i = 0; i < add.length; i += 3) this.px(add[i], add[i + 1], dark, add[i + 2] ? 1 : softA);
+    for (const [x, y, f, a] of add) this.px(x, y, f, a);
     return this;
   }
   // slagskugga på golvet, bara på tomma pixlar (läggs sist)

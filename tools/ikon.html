@@ -6,65 +6,63 @@
 // Motivet: en röd kundkorg full med varor (baguette, mjölk, äpple, apelsin, sallad) och en gul prislapp, på disken
 // under hörnbutikens randiga markis. Ljuset kommer uppifrån vänster.
 function motiv() {
-  const N = 64, A = window.ARK;
-  // bakgrunden: väggens gröna ränder, markisen och disken (ingen kontur på marken)
+  const N = 64, A = window.ARK, W = (x) => Math.max(0, Math.min(1, x));
+  // omritningen 22 dec 2026: varm butik bakom, hylla med varor, markis i fem toner, och korgen med mer form
   const bg = A.Pix(N, N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) bg.px(x, y, (x >> 2) % 2 ? 0x6fae4a : 0x62a040);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) bg.px(x, y, (x >> 2) % 2 ? 0x3f9a52 : 0x378a4a);
+  // ett varmt ljus bakom korgen i tre platta ringar
+  for (let y = 12; y < 48; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - 31, (y - 34) * 1.05); const l = (x >> 2) % 2; if (d < 19) bg.px(x, y, l ? 0x9ad86a : 0x8acc60); else if (d < 25) bg.px(x, y, l ? 0x6fbe5a : 0x62b054); else if (d < 31) bg.px(x, y, l ? 0x52aa54 : 0x489c4e); }
+  // markisen: röd och gräddvit, ljus nock, skugga i vecken och under
   for (let x = 0; x < N; x++) {
-    const rod = (x >> 3) % 2 === 0, mitt = (x & 7) - 3.5;
-    for (let y = 0; y < 11; y++) bg.px(x, y, rod ? (y < 2 ? 0xf07a58 : 0xe2563a) : (y < 2 ? 0xfff8ec : 0xfbeed6));
-    const djup = 11 + Math.round(Math.sqrt(Math.max(0, 16 - mitt * mitt)) * 0.75);
-    for (let y = 11; y < djup; y++) bg.px(x, y, rod ? 0xe2563a : 0xfbeed6);
-    bg.px(x, djup, rod ? 0xb83e28 : 0xd8c8a8);
-    if ((x & 7) === 0) for (let y = 0; y < djup; y++) bg.px(x, y, rod ? 0xc84a30 : 0xe8d8b8);
+    const u = (x + 4) & 7, rod = ((x + 4) >> 3) % 2 === 0, r = rod ? [0xa82430, 0xc8323a, 0xe2483e, 0xff8a70] : [0xd8bca0, 0xf0dcc0, 0xfff4e0, 0xffffff];
+    const djup = 12 + Math.round(Math.sqrt(Math.max(0, 16 - (u - 3.5) ** 2)) * 0.8);
+    for (let y = 0; y <= djup; y++) bg.px(x, y, y === djup ? r[0] : y === 9 || u === 7 ? r[1] : y < 2 || (u === 1 && y < 8) ? r[3] : y === 10 ? r[3] : r[2]);
+    bg.px(x, djup + 1, 0x1c4c38, 0.55); bg.px(x, djup + 2, 0x1c4c38, 0.3);
   }
-  for (let x = 0; x < N; x++) bg.px(x, 15, 0x4e8a34, 0.5);
-  for (let y = 47; y < N; y++) for (let x = 0; x < N; x++) {
-    let c = y < 49 ? 0xe0a868 : y === 49 ? 0xc98e52 : 0x8a5a3c;
-    if (y > 50 && (y - 51) % 5 === 4) c = 0x6e442a;
-    if (y > 50 && (x + (Math.floor((y - 51) / 5) % 2) * 9) % 18 === 0) c = 0x6e442a;
+  // disken: ljus kant, planka i tre toner med ådring
+  for (let y = 48; y < N; y++) for (let x = 0; x < N; x++) {
+    const rad = Math.floor((y - 51) / 6), k = (y - 51) - rad * 6, sk = (x + rad * 23 + 7) % 34;
+    let c = y === 48 ? 0xffdc9c : y === 49 ? 0xe8b070 : y === 50 ? 0x7a4630 : k === 0 ? 0xc48450 : k === 5 || sk === 0 ? 0x7a4630 : (x * 7 + rad * 31) % 23 < 6 && k === 3 ? 0x96603c : 0xac7046;
     bg.px(x, y, c);
   }
-  bg.skugga(32, 50, 22, 2, 0.35);
+  bg.skugga(32, 53, 25, 3, 0.4);
 
-  // förgrunden: korgen med varorna, med sel-out-kontur
   const fg = A.Pix(N, N);
-  // handtaget bakom varorna
-  for (let t = 0; t <= 60; t++) { const a = Math.PI * t / 60, x = 32 - Math.cos(a) * 17, y = 33 - Math.sin(a) * 17; fg.px(x, y, 0xb83e28); fg.px(x, y - 1, 0xe2563a); }
-  // baguetten snett bakåt
-  for (let i = 0; i <= 22; i++) { const x = 15 + i * 0.55, y = 34 - i; for (let k = -2; k <= 2; k++) fg.px(x + k, y, k < 0 ? 0xf0c878 : k > 1 ? 0xb07830 : 0xd8a050); if (i % 5 === 2 && i < 20) { fg.px(x, y, 0xb07830); fg.px(x + 1, y - 1, 0xf0c878); } }
-  // mjölkpaketet med gavel
-  fg.rect(35, 17, 9, 19, 0xfff8ec); fg.rect(42, 17, 2, 19, 0xd8d0c0); fg.rect(35, 24, 9, 5, 0x4a8ad0); fg.rect(42, 24, 2, 5, 0x3a6aa8); fg.rect(37, 25, 3, 2, 0xfff8ec);
-  for (let j = 0; j < 4; j++) { fg.rect(35 + j, 16 - j, 9 - 2 * j, 1, j === 3 ? 0xd8d0c0 : 0xfff8ec); }
-  fg.rect(38, 11, 3, 2, 0xd8d0c0);
-  // salladen till höger
-  [[47, 30, 5, 0x6fae4a], [50, 27, 4, 0x8ccc5a], [45, 26, 3, 0x8ccc5a], [52, 31, 3, 0x5a9a3a]].forEach(([x, y, r, c]) => fg.ellips(x, y, r, r - 1, c));
-  for (let i = 0; i < 4; i++) fg.px(48 + i, 25 + i, 0xc4e88a);
-  // apelsinen och äpplet framför
-  fg.ellips(39, 34, 4, 4, 0xf09a30); fg.px(37, 32, 0xffc870); fg.px(38, 32, 0xffc870); fg.px(37, 33, 0xffc870); fg.px(39, 30, 0x5a9a3a);
-  fg.ellips(25, 33, 5, 5, 0xd83a2a); fg.rect(22, 30, 2, 2, 0xff7a5a); fg.px(24, 29, 0xff7a5a); fg.rect(25, 26, 1, 3, 0x6e442a); fg.rect(26, 26, 3, 2, 0x6fae4a);
-  // korgen: kant och flätade ribbor, smalare nedtill
-  for (let y = 36; y <= 50; y++) {
-    const in_ = Math.round((y - 36) * 0.3), x0 = 12 + in_, x1 = 52 - in_;
+  const klot = (cx, cy, r, T) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r + 1) continue; const l = (-x * 0.6 - y * 0.8) / r + (x * x + y * y > (r - 1) ** 2 && x + y > 0 ? -0.35 : 0); fg.px(cx + x, cy + y, T[l > 0.62 ? 4 : l > 0.2 ? 3 : l > -0.3 ? 2 : l > -0.7 ? 1 : 0]); } };
+  // handtaget: rött, tjockt, ljust på ovansidan
+  for (let t = 0; t <= 90; t++) { const a = Math.PI * t / 90; for (let k = 0; k < 4; k++) { const x = 32 - Math.cos(a) * (21 - k), y = 37 - Math.sin(a) * (21 - k); fg.px(Math.round(x), Math.round(y), k === 0 ? 0xff8a70 : k < 3 ? 0xdc3c38 : 0xa82430); } }
+  // baguetten: rund, med snitt i skorpan
+  for (let i = 0; i <= 25; i++) { const cx = 15 + i * 0.42, y = 40 - i, r = i > 23 ? 1 : i > 21 ? 2 : 3; for (let k = -r; k <= r; k++) fg.px(Math.round(cx + k), y, k === -r ? 0xffe0a0 : k < 0 ? 0xf2b868 : k < 2 ? 0xd88e44 : 0xa8602c); if (i > 4 && i < 23 && i % 5 < 2) for (let k = -1; k < 2; k++) fg.px(Math.round(cx + k), y + (k > 0 ? -1 : 0), i % 5 ? 0xffecc0 : 0xb87034); }
+  // mjölkpaketet: gavel, sida i skugga, blå bård med en liten ko-fläck
+  fg.rect(31, 18, 13, 22, 0xfffaee); fg.rect(40, 18, 4, 22, 0xd8ccd0); fg.rect(31, 18, 1, 22, 0xffffff);
+  for (let k = 0; k < 5; k++) { fg.rect(31 + k, 17 - k, 13 - 2 * k + (k ? 0 : 0), 1, 0xf0e4dc); fg.rect(41 - k, 17 - k, 2, 1, 0xc4b4bc); }
+  fg.rect(34, 10, 7, 3, 0xfffaee); fg.rect(34, 12, 7, 1, 0xd8ccd0); fg.rect(39, 10, 2, 3, 0xd8ccd0);
+  fg.rect(31, 22, 9, 8, 0x3f82d0); fg.rect(40, 22, 4, 8, 0x2c5ca0); fg.rect(31, 22, 9, 1, 0x7ab8f4); fg.rect(33, 24, 5, 4, 0xfffaee); fg.rect(34, 25, 2, 2, 0x3a2a34);
+  // salladen: krusiga blad i fyra toner
+  [[50, 31, 6, 0x3a9250], [46, 28, 4, 0x4aa858], [53, 28, 4, 0x4aa858], [49, 26, 4, 0x7ac85e], [52, 32, 3, 0x7ac85e]].forEach(([x, y, r, c]) => fg.ellips(x, y, r, r - 1, c));
+  [[47, 24], [48, 25], [49, 26], [50, 28], [51, 30], [53, 27], [52, 28], [47, 28], [48, 29]].forEach(([x, y]) => fg.px(x, y, 0xd0f0a0)); [[45, 30], [54, 31], [50, 23], [55, 29]].forEach(([x, y]) => fg.px(x, y, 0x2a7044));
+  // apelsinen och äpplet
+  klot(41, 36, 6, [0xb8561c, 0xdc7424, 0xf69430, 0xffb850, 0xffe098]); fg.rect(41, 29, 2, 2, 0x3a9250);
+  klot(26, 35, 7, [0x7c1c28, 0xae2630, 0xdc3c38, 0xf65c4c, 0xffa890]); fg.rect(22, 31, 2, 2, 0xffd8c8); fg.rect(26, 26, 1, 4, 0x6e4630); fg.rect(25, 29, 3, 1, 0x7c1c28); fg.rect(27, 25, 4, 2, 0x5cb858); fg.rect(28, 24, 3, 1, 0x9ae070); fg.px(31, 26, 0x3a9250);
+  // korgen: bred rundad kant och sned flätning med ljus på varje ruta
+  for (let y = 38; y <= 54; y++) {
+    const q = y < 42 ? 0 : Math.round((y - 41) * 0.34), x0 = 8 + q, x1 = 56 - q;
     for (let x = x0; x < x1; x++) {
-      let c = 0xe2563a;
-      if (y <= 38) c = y === 36 ? 0xf07a58 : 0xc84a30;
-      else if ((y - 39) % 4 === 3) c = 0xb83e28;
-      else if ((x + Math.floor((y - 39) / 4) * 3) % 6 === 0) c = 0xb83e28;
-      else if ((y - 39) % 4 === 0) c = 0xf07a58;
-      if (x >= x1 - 3 && y > 38) c = A.mul ? c : c;
+      const s = (x - x0) / (x1 - x0); let c;
+      if (y < 42) c = y === 38 ? 0xffb098 : y === 39 ? 0xf05a4c : y === 40 ? 0xdc3c38 : 0x8c1e2a;
+      else { const rad = Math.floor((y - 42) / 4), k = (y - 42) % 4, u = (x + (rad % 2) * 4) % 8; c = k === 3 || u === 7 ? 0x9a222e : k === 0 && u < 6 ? 0xff8a70 : u === 0 ? 0xf05a4c : k === 2 || u > 5 ? 0xc4323a : 0xe2483e; if (y > 53) c = 0x9a222e; }
+      if (s > 0.86 && y > 41) c = A.mul(c, 0.82); if (x === x0 && y > 41) c = 0xff8a70;
       fg.px(x, y, c);
     }
-    if (y > 38) { fg.px(x1 - 1, y, 0xa83420); fg.px(x1 - 2, y, 0xb83e28); }
   }
-  // prislappen som hänger i handtaget
-  fg.linje(47, 21, 51, 35, 0x8a5a3c);
-  fg.rect(49, 35, 8, 6, 0xf2c94c); fg.rect(49, 35, 8, 1, 0xffe890); fg.rect(56, 36, 1, 5, 0xd8a830); fg.px(50, 37, 0x8a5a3c);
-  fg.rect(52, 37, 3, 1, 0xb07830); fg.rect(52, 39, 2, 1, 0xb07830);
+  // prislappen i sitt snöre
+  fg.linje(50, 37, 51, 42, 0xfff0d0);
+  fg.rect(44, 43, 13, 9, 0xffd23c); fg.rect(44, 43, 13, 1, 0xfff4b0); fg.rect(44, 43, 1, 9, 0xfff4b0); fg.rect(56, 44, 1, 8, 0xe09a2a); fg.rect(44, 51, 13, 1, 0xe09a2a); fg.rect(50, 44, 2, 2, 0x8a4a28);
+  // ett litet hjärta på lappen
+  fg.rect(48, 47, 2, 1, 0xdc3c38); fg.rect(51, 47, 2, 1, 0xdc3c38); fg.rect(48, 48, 5, 1, 0xdc3c38); fg.rect(49, 49, 3, 1, 0xdc3c38); fg.px(50, 50, 0xa82430); fg.px(48, 47, 0xff8a70);
   fg.kontur();
-  // gnistor: nyss påfyllt
-  const gn = (x, y, s, f) => { for (let i = -s; i <= s; i++) { bg.px(x + i, y, f); bg.px(x, y + i, f); } };
-  gn(8, 24, 2, 0xfff8ec); gn(57, 20, 1, 0xfff8ec); gn(12, 41, 1, 0xfff0a0);
+  const gn = (x, y, s, f) => { for (let i = -s; i <= s; i++) { bg.px(x + i, y, f); bg.px(x, y + i, f); } bg.px(x, y, 0xffffff); };
+  gn(6, 26, 2, 0xfff4c8); gn(59, 22, 1, 0xfff4c8); gn(4, 40, 1, 0xfff4c8);
 
   const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
   g.drawImage(bg.canvas(), 0, 0); g.drawImage(fg.canvas(), 0, 0);

@@ -7,7 +7,7 @@ import { Pix } from './pix.js';
 
 // Konceptets palett (#3a2422 mörk, #8a5a3c brun, #fbeed6 grädde, #e2563a röd, #6fae4a grön) utbyggd till ramper.
 export const F = {
-  kant: '#221a26', mork: '#2e2432', mork2: '#463848', brun: '#8a5a3c', brun2: '#6e4530', brun0: '#b07a52',
+  kant: '#2c1a24', mork: '#4a2c28', mork2: '#5e3c34', brun: '#8a5a3c', brun2: '#6e4530', brun0: '#b07a52',
   papp: '#fbeed6', papp1: '#f1dfc0', papp2: '#e0c89e', papp3: '#c4a676', blek: '#fff8ec',
   rod0: '#ff9a84', rod: '#e2563a', rod2: '#b83a2c', rod3: '#82262a',
   gron0: '#b6e08a', gron: '#6fae4a', gron2: '#4c8a36', gron3: '#2f5e2a',
@@ -87,15 +87,17 @@ export function markskugga(cx, cy, rx) {
 export function kvitto(x, y, w, h, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const p = o.mork ? F.mork2 : F.papp, p2 = o.mork ? F.mork : F.papp1;
-  genom(0.35, () => fyll(x + 3, y + 4, w, h, '#1e1410'));
+  genom(0.35, () => fyll(x + 3, y + 5, w, h - 2, '#1e1014'));
   fyll(x, y + 3, w, h - 6, p);
-  // tänderna: tre bildpunkter breda trianglar
+  // tänderna: tre bildpunkter breda trianglar med ljus överkant och skugga nertill
   for (let i = 0; i < w; i++) {
     const t = i % 6 < 3 ? i % 3 : 2 - (i % 3);
     fyll(x + i, y + 3 - t, 1, t, p); fyll(x + i, y + h - 3, 1, t, p);
+    fyll(x + i, y + 3 - t, 1, 1, o.mork ? F.brun2 : F.vit); if (h > 12) fyll(x + i, y + h - 4 + t, 1, 1, o.mork ? F.kant : F.papp3);
   }
-  fyll(x, y + 3, 1, h - 6, p2); fyll(x + w - 1, y + 3, 1, h - 6, o.mork ? F.kant : F.papp2);
-  if (!o.slat) for (let yy = y + 14; yy < y + h - 8; yy += 12) fyll(x + 4, yy, w - 8, 1, o.mork ? F.mork : '#f6e6ca');
+  // papprets kanter: ljus till vänster, två toner skugga till höger, så att remsan buktar
+  fyll(x, y + 3, 1, h - 6, o.mork ? F.brun2 : F.vit); fyll(x + 1, y + 3, 1, h - 6, o.mork ? p : '#fff4e0'); fyll(x + w - 1, y + 3, 1, h - 6, o.mork ? F.kant : F.papp3); fyll(x + w - 2, y + 3, 1, h - 6, p2);
+  if (!o.slat) for (let yy = y + 14; yy < y + h - 8; yy += 12) fyll(x + 4, yy, w - 8, 1, o.mork ? F.mork : '#f7e8cc');
 }
 // en streckad rad över kvittot
 export function streck(x, y, w, f = F.papp3) { for (let i = 0; i < w; i += 4) fyll(x + i, y, Math.min(2, w - i), 1, f); }
@@ -104,13 +106,18 @@ export function prislapp(x, y, w, h, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const f = o.farg || 'gul', [l, b, m] = { gul: [F.gul0, F.gul, F.gul3], rod: [F.rod0, F.rod, F.rod3], gron: [F.gron0, F.gron, F.gron3], papp: [F.blek, F.papp1, F.papp3], bla: [F.bla0, F.bla, F.bla3] }[f];
   const sp = Math.min(6, Math.floor(h / 2));
-  fyll(x + sp, y, w - sp, h, F.kant);
+  genom(0.3, () => fyll(x + sp, y + h, w - sp, 1, '#1e1014'));
+  fyll(x + sp, y, w - sp - 1, h, F.kant); fyll(x + w - 1, y + 1, 1, h - 2, F.kant);
   for (let i = 0; i < sp; i++) fyll(x + i, y + sp - i, 1, h - 2 * (sp - i), F.kant);
   fyll(x + sp, y + 1, w - sp - 1, h - 2, b);
   for (let i = 1; i < sp; i++) fyll(x + i, y + sp - i + 1, 1, h - 2 * (sp - i) - 2, b);
-  fyll(x + sp, y + 1, w - sp - 1, 1, l); fyll(x + sp, y + h - 2, w - sp - 1, 1, m);
-  // hålet
-  fyll(x + 3, y + Math.floor(h / 2) - 1, 2, 2, F.kant);
+  fyll(x + sp, y + 1, w - sp - 1, 1, l); fyll(x + sp, y + h - 2, w - sp - 1, 1, m); fyll(x + w - 2, y + 2, 1, h - 4, m);
+  for (let i = 1; i < sp; i++) fyll(x + i, y + sp - i + 1, 1, 1, l);
+  if (h > 13) { genom(0.45, () => fyll(x + sp + 1, y + 3, w - sp - 5, 1, l)); genom(0.35, () => fyll(x + sp, y + h - 3, w - sp - 2, 1, m)); }
+  // hålet med en mässingsring
+  const hy = y + Math.floor(h / 2) - 1;
+  if (h > 11) { fyll(x + 2, hy - 1, 4, 4, m); fyll(x + 2, hy - 1, 3, 1, l); }
+  fyll(x + 3, hy, 2, 2, F.kant);
   if (o.snore) { fyll(x - 3, y + Math.floor(h / 2) - 1, 4, 1, F.papp2); }
 }
 
@@ -123,11 +130,15 @@ const TANG = {
 // en tangent: platt ovansida och en framkant på 3 bildpunkter som försvinner när man trycker
 export function tangentYta(x, y, w, h, farg = 'gradde', nere = false) {
   const [l, b, m] = TANG[farg] || TANG.gradde, fram = nere ? 1 : 3;
-  x = Math.round(x); y = Math.round(y) + (nere ? 2 : 0); h = Math.round(h) - 2;
-  fyll(x + 1, y, w - 2, h, F.kant); fyll(x, y + 1, w, h - 1, F.kant);
-  fyll(x + 1, y + h - fram - 1, w - 2, fram, m);
-  fyll(x + 1, y + 1, w - 2, h - fram - 2, b);
-  fyll(x + 2, y + 1, w - 4, 1, l); fyll(x + 1, y + 2, 1, h - fram - 4, l);
+  x = Math.round(x); y = Math.round(y) + (nere ? 2 : 0); w = Math.round(w); h = Math.round(h) - 2;
+  // skuggan under tangenten och konturen med avrundade hörn
+  if (!nere) genom(0.28, () => fyll(x + 2, y + h, w - 3, 1, '#1e1014'));
+  fyll(x + 2, y, w - 4, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, F.kant); fyll(x, y + 2, w, h - 4, F.kant);
+  // framkanten, ovansidan, ljuset upptill och till vänster, och en mjuk glans över övre halvan
+  fyll(x + 2, y + h - fram - 1, w - 4, fram, m); fyll(x + 1, y + h - fram - 1, w - 2, fram - 1, m);
+  fyll(x + 1, y + 2, w - 2, h - fram - 3, b); fyll(x + 2, y + 1, w - 4, 1, l); fyll(x + 1, y + 2, 1, h - fram - 4, l);
+  genom(0.34, () => fyll(x + 2, y + 2, w - 4, Math.max(1, Math.floor((h - fram) * 0.36)), l));
+  genom(0.3, () => { fyll(x + w - 2, y + 2, 1, h - fram - 3, m); fyll(x + 2, y + h - fram - 2, w - 4, 1, m); });
   return y;
 }
 let skak = { id: '', t: 0 };
@@ -148,14 +159,26 @@ export function tangent(id, x, y, w, h, s, gor, o = {}) {
 }
 // en mätare som en rad av små kassaband-rutor
 export function matare(x, y, w, h, andel, f = F.gron, bak = F.mork) {
-  fyll(x, y, w, h, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, bak);
+  fyll(x + 1, y, w - 2, h, F.kant); fyll(x, y + 1, w, h - 2, F.kant); fyll(x + 1, y + 1, w - 2, h - 2, bak); genom(0.3, () => fyll(x + 1, y + 1, w - 2, 1, '#1e1014'));
   const fw = Math.round((w - 2) * Math.max(0, Math.min(1, andel)));
+  if (fw < 1) return;
   fyll(x + 1, y + 1, fw, h - 2, f);
-  if (fw > 1) fyll(x + 1, y + 1, fw, 1, 'rgba(255,248,236,0.35)');
-  for (let i = x + 6; i < x + 1 + fw; i += 6) fyll(i, y + 1, 1, h - 2, 'rgba(0,0,0,0.18)');
+  fyll(x + 1, y + 1, fw, 1, 'rgba(255,252,236,0.5)'); if (h > 7) fyll(x + 1, y + 2, fw, 2, 'rgba(255,252,236,0.2)');
+  if (h > 4) fyll(x + 1, y + h - 2, fw, 1, 'rgba(60,20,30,0.28)');
+  if (fw < w - 3) fyll(x + fw, y + 1, 1, h - 2, 'rgba(255,252,236,0.55)');
 }
 // en röd «något väntar»-lampa
-export function lampa(x, y) { fyll(x - 2, y - 2, 5, 5, F.kant); fyll(x - 1, y - 1, 3, 3, F.rod); prick1(x - 1, y - 1, F.rod0); }
+export function lampa(x, y) { fyll(x - 2, y - 3, 5, 7, F.kant); fyll(x - 3, y - 2, 7, 5, F.kant); fyll(x - 2, y - 2, 5, 5, F.rod); fyll(x - 2, y + 2, 5, 1, F.rod2); fyll(x - 1, y - 2, 2, 1, F.rod0); prick1(x - 2, y - 1, F.rod0); prick1(x - 1, y - 1, F.vit); }
+// ett träpanelstycke (toppen, mätarens list och menyraden): breda brädor med ådring, ljus överkant och skuggad fog
+export function panel(x, y, w, h, o = {}) {
+  const [m, b, l] = o.ljus ? [F.brun2, F.brun, F.brun0] : ['#3a2222', F.mork, F.mork2], bh = o.bh || 12;
+  fyll(x, y, w, h, b);
+  for (let yy = y + (o.fas || 0), r = 0; yy < y + h; yy += bh, r++) {
+    const hh = Math.min(bh, y + h - yy); fyll(x, yy, w, 1, l); if (hh > 2) fyll(x, yy + hh - 1, w, 1, m);
+    for (let i = 0; i < 5; i++) { const ax = x + ((r * 53 + i * 47) % w), ay = yy + 3 + ((r * 5 + i * 3) % Math.max(1, bh - 5)); if (ay < yy + hh - 1) { fyll(ax, ay, Math.min(9 + ((i * 7 + r) % 11), x + w - ax), 1, i % 2 ? m : l); } }
+    const sk = x + ((r * 71 + 40) % w); fyll(sk, yy + 1, 1, hh - 2, m);
+  }
+}
 
 // ---------- fingret ----------
 // Varje bildruta lämnar sina tryckytor. Ett tryck träffar den översta ytan under fingret.

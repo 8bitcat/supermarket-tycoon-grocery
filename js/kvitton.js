@@ -85,7 +85,7 @@ function rad(r, y, o) {
     rader.forEach((s, i) => skriv(s, tx, y + 2 + i * 10, { f: o.tf || F.text }));
     h = 3 + rader.length * 10;
     // ett märke («Bäst värde», «En gång · 50 h kvar») på en egen liten prislapp under titeln
-    if (o.lapp) { const lw = bredden(o.lapp) + 12; prislapp(tx, y + h, lw, 10, { farg: o.lappFarg || 'gul' }); skriv(o.lapp, tx + 8, y + h + 1, { f: o.lappFarg === 'rod' ? F.blek : F.text }); h += 13; }
+    if (o.lapp) { const lw = bredden(o.lapp) + 12; prislapp(tx, y + h, lw, 13, { farg: o.lappFarg || 'gul' }); skriv(o.lapp, tx + 8, y + h + 3, { f: o.lappFarg === 'rod' ? F.blek : F.text }); h += 16; }
     ky = y + h - 2;
   } else skriv(kapa(o.titel, tw), tx, y + 2, { f: o.tf || F.text });
   if (o.text) h += textblock(o.text, tx, y + h, tw, { f: F.text2, lh: 10 }) - 1;

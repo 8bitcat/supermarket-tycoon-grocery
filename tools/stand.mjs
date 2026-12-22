@@ -39,7 +39,7 @@ const krock = await pg.evaluate(() => {
   const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const ut = [];
   for (const [d, p] of Object.entries(L.plats)) if (d !== 'stand' && over(r, { x: p.x, y: p.y, w: p.w, h: 30 })) ut.push('hylla ' + d);
-  L.korr.forEach((k, i) => { if (over(r, { x: k - 13, y: 0, w: 26, h: 9999 })) ut.push('korridor ' + i); });
+  (L.korr || []).forEach((k, i) => { if (over(r, { x: k - 13, y: 0, w: 26, h: 9999 })) ut.push('korridor ' + i); });
   L.kassor.forEach((k, i) => { if (over(r, { x: k.banaX - 8, y: k.koY - 60, w: 16 + 3 * 3 + 2, h: 60 + k.h })) ut.push('kö/kassa ' + i); });
   if (over(r, { x: L.gava.x - 4, y: L.gava.y - 6, w: L.gava.w + 8, h: L.gava.h + 10 })) ut.push('leveransen');
   return { stand: r, b: window.__Y.b, korr: L.korr, krockar: ut };
