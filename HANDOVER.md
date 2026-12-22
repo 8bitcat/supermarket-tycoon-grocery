@@ -1,22 +1,23 @@
 # Supermarket Tycoon: Grocery – överlämning (22 dec natt)
 
 ## Läget nu
-- **1.0 är ute** (bygge 3). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
-- **1.1 bygge 5 är inskickad** (`bece9aac`, AFTER_APPROVAL) med Vinterpaketet. Bygget har gräset och parkeringen runt butiken
-  (9afad71), alla App Store-bilder är nya. Inga självuppdateringar medan 1.1 ligger i granskning.
-- **Rapport 2:** 25/26. r2-p5 (händelsen Bygg ut-veckan 6850386509, DRAFT, texter och bilder COMPLETE) väntar på att 1.1 blir
-  READY_FOR_SALE.
+- **1.1 är ute** (godkänd, READY_FOR_DISTRIBUTION). App 6849538850, `io.eightbitcat.supermarkettycoongrocery`.
+- **Självuppdatering 1.2.0 är ute** (22 dec): omritningen med Opus 5.6 och ingången, utgången och kassorna som flyttas.
+  Före och efter: https://kingensdator.taildec823.ts.net/rapport/supermarket-tycoon-grocery-omritning/
+- **Version 1.2** har den nya appikonen och nya App Store-bilder på 15 språk. SLAPP12
+- **Händelsen Bygg ut-veckan** (6850386509) är inskickad (`b1068c84`). Rapport 2: 26/26.
 
 ## Nästa steg
-1. När 1.1 är READY_FOR_SALE: `node app/tools/asc-event.mjs skicka byggut`, sedan `framsteg.mjs --rapport supermarket-tycoon-grocery --klar r2-p5`.
-   Händelsen ska vara godkänd före 4 jan (den syns från dess, veckan är 18–24 jan).
-2. Kolla att Vinterpaketet går att köpa i TestFlight-sandlådan.
-3. Nästa självuppdatering måste vara högre än 1.1.1 (`js/config.js`).
+1. När 1.2 är godkänd går den ut själv (AFTER_APPROVAL). Under granskningen går ingen självuppdatering ut.
+2. Nästa självuppdatering måste vara högre än 1.2.0 (`js/config.js`).
+3. Kolla att Vinterpaketet går att köpa i TestFlight-sandlådan.
 4. Vid avslag: läs D:\GamesProjects\APPLE-FEL.md och skicka om med `asc-app.mjs skicka`.
 
 ## Prov
 - `node tools/utsida.mjs [bredd höjd]` och `node tools/utsida-steg.mjs`: gräset och parkeringen. `node tools/bygg.mjs`: hela byggläget.
-- Kör inte två Playwright-prov samtidigt: då faller ordna- och smitarproven fast inget är fel.
+- `node tools/bygg-alla.mjs`: hela byggprovet i 16 delar på drygt 2 min. Ordna-, känslo- och smitarproven körs ensamma sist, annars faller de fast inget är fel.
+- `node tools/omritning.mjs efter [scener]` (MATT, SPRAK, UT): 28 skärmar på 13 s. Kör aldrig `fore` igen, då försvinner bilderna av den gamla grafiken.
+- `node tools/prover.mjs folk ting ikoner`: provark över figurer, möbler och ikoner.
 
 ## Öppna frågor
 - AI-ljud (Stable Audio/ACE-Step) bara om Carl säger ja.

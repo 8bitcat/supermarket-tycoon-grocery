@@ -159,3 +159,7 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - **Inskick `bece9aac`:** 1.1 bygge 5 + `vinter`, AFTER_APPROVAL. Likhetskoll före: högst 3 % (`shots/likhet5.txt`).
 - **r2-p5 väntar:** App Store-läget: händelsen skickas bara in om innehållet finns i appen som är ute. Dubbel erfarenhet kom först i 1.1, så `asc-event.mjs skicka byggut` körs när 1.1 är READY_FOR_SALE (`framsteg --vantar r2-p5`). Händelsen syns från 4 jan; ett godkännande före dess räcker.
 - **22 dec – startprovet:** `asc-app.mjs skicka` stoppar nu om det kopplade bygget har kraschrapporter i TestFlight (från mobilfabriken 2bc103a, efter Nap Maximizer). `asc-app.mjs krascher` läser dem. Bygge 5 (i granskning): 0 rapporter, hela appen 0.
+- **22 dec – omritningen (Opus 5.6):** all grafik är omritad i spelets egen stil (Pixelcity, 1 bildpunkt = 2 × 2): folk, varor, hyllor, kassor, golv, väggar, fasad, gräs, träd, bilar, ikoner, menyrad, rutor och appikonen. Konturen är nu en mörkare ton av grannfärgen i stället för svart. 29 vyer före och efter på tornsidan.
+- **22 dec – ute som 1.2.0:** 1.1 var godkänd när omritningen var klar, så den gick ut som självuppdatering. Val: ny appversion 1.2 direkt, eftersom ikonen och App Store-bilderna visade den gamla grafiken.
+- **22 dec – ingång och utgång:** dörrarna och kassorna går att flytta, och kassorna och larmbågen stoppar smitare (Carls önskan). Ingår i 1.2.0.
+- **22 dec – Bygg ut-veckan** inskickad för sig (`b1068c84`) när 1.1 var ute.
