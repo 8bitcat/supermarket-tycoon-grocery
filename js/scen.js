@@ -47,7 +47,9 @@ function kassorska(namn) { return kassorFigurer[namn] || (kassorFigurer[namn] = 
 export function klockslag() { const m = Math.floor(8 * 60 + (SIM.tid / DAG_SEK) * 12 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
 
 // s9: väggarnas färg vid sidorna (samma ton som bakväggens panel)
-const SIDFARG = [['#3e2e28', '#5a463a', '#241a18'], ['#e8e0c8', '#cfc6ae', '#8a8478'], ['#d8dce2', '#9aa0aa', '#3e444c'], ['#eef4ec', '#b8c0bc', '#3e444c']];
+const SIDFARG = [['#4a322a', '#6c4c3a', '#2c1c1a'], ['#fffaea', '#ecd8b0', '#a88a64'], ['#fffaea', '#ecdfc2', '#9a8672'], ['#fffaea', '#ecdfc2', '#9a8672']];
+// där butiken står eller kan växa: där ritas inga träd och buskar (x räknas på skärmen, y från butiksbildens topp)
+const friRuta = () => { const n = nastaYta(), q = n ? ytaRekt(ytaNr() + 1) : null; return q ? [rx(q.c0) - SIDA, rx(q.c1 + 1) + SIDA, ry(q.r0) - GLIPA - VAGG_H - L.top] : [L.sx, L.sx + L.sw, L.wy - L.top]; };
 // lapparna (antal på hyllorna, ståndet) ritas efter alla figurer, så att de alltid syns (s9: hyllorna är små)
 let lappar = [];
 export function ritaButik(t, H) {
@@ -55,7 +57,7 @@ export function ritaButik(t, H) {
   if (!ordnad()) ordna();
   lappar = [];
   // utanför butiken: gräset runt om och parkeringen framför (21 dec), och butikens skugga på gräset till höger
-  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett(), L.ut.x), 0, L.top);
+  c.drawImage(utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett(), L.ut.x, friRuta()), 0, L.top);
   fyll(L.sx + L.sw, L.wy + 3, 3, L.dorrY + DORR_H - L.wy - 3, 'rgba(16,24,8,0.3)');
   if (!utb) ritaUtbyggnad(t, H); else namnSkylt(L.wy - 6, H);   // r2-a1: skylten för nästa utbyggnad kommer när den här är klar
   // bakgrunden: en färdig bild, eller två under lyftet med randen emellan
@@ -209,7 +211,7 @@ export function ritaUtbyggAnim(t) {
   const { a, e0, e, x0, x1, wy, bot } = u;
   if (e0 >= 1 && a > UTB_VAGG + 0.25) return;
   // 2) fasaden utanför väggarna som inte har nått ut än
-  const ut = utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett(), L.ut.x);
+  const ut = utsida(L.w, L.h, L.dorrY + DORR_H - L.top, stegSett(), L.ut.x, friRuta());
   const klipp = (x, y, w, h) => { if (w > 0 && h > 0) c.drawImage(ut, x, y - L.top, w, h, x, y, w, h); };
   if (e < 1) {
     klipp(L.sx, L.wy, x0 - L.sx, bot - L.wy); klipp(x1, L.wy, L.sx + L.sw - x1, bot - L.wy); klipp(x0, L.wy, x1 - x0, wy - L.wy);
