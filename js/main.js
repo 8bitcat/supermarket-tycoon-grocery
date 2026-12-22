@@ -4,7 +4,7 @@
 // Skärmen uppifrån: prislapparna (mynt, nivå, gem, meny) · butiken · mätaren mot nästa avdelning · kassatangenterna.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
 import { T, mynt as tal, langTid, valjSprak, SPRAK } from './oversatt.js';
-import { F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
+import { panel, finger, F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
 import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, STAND, HANDELSER, HANDELSE_ORDNING, DAG_SEK } from './data.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
@@ -798,13 +798,27 @@ function avstava(ord, max) {
   return ut;
 }
 const navH = () => (navRader().some((r) => r.length > 1) ? 48 : 40);
+// markisen under hyllan: röda och gräddvita flikar, 5 bildpunkter ner, med skugga på gräset
+let markisBild = null;
+function ritaMarkis(y) {
+  if (!markisBild || markisBild.width !== Y.b) {
+    markisBild = Object.assign(document.createElement('canvas'), { width: Y.b, height: 8 }); const g = markisBild.getContext('2d');
+    for (let x = 0; x < Y.b; x++) {
+      const k = x % 10, rod = Math.floor(x / 10) % 2 === 0, d = k === 0 || k === 9 ? 3 : k === 1 || k === 8 ? 4 : 5, [l, b, m] = rod ? [F.rod0, F.rod, F.rod2] : [F.vit, F.papp, F.papp2];
+      g.fillStyle = 'rgba(30,16,20,0.28)'; g.fillRect(x, d + 1, 1, 2); g.fillStyle = b; g.fillRect(x, 0, 1, d); g.fillStyle = l; g.fillRect(x, 1, 1, 1); g.fillStyle = m; g.fillRect(x, d - 1, 1, 1); if (k === 9) g.fillRect(x, 1, 1, d - 1); g.fillStyle = F.kant; g.fillRect(x, 0, 1, 1); g.fillRect(x, d, 1, 1);
+    }
+  }
+  rita(markisBild, 0, y);
+}
 function ritaHud(t) {
   const y = Y.ovan;
-  fyll(0, 0, Y.b, y + HUD_H, F.mork); fyll(0, y + HUD_H - 1, Y.b, 1, F.kant);
+  // butikens trähylla upptill, och en randig markis som hänger ner över himlen
+  panel(0, 0, Y.b, y + HUD_H, { fas: (y + HUD_H) % 12 - 12 });
+  ritaMarkis(y + HUD_H - 1);
   // mynten på en gul prislapp
   const st = t - G.studs < 0.14 ? 1 : 0, ms = tal(visatSaldo()), mw = Math.max(58, bredden(ms) + 30);
   prislapp(4, y + 3 - st, mw, 18, { farg: 'gul' });
-  rita(R.ikon('mynt'), 13, y + 6 - st);
+  rita(R.ikon('mynt'), 12, y + 6 - st);
   skriv(ms, 27, y + 8 - st, { f: st ? F.blek : F.text });
   yta('hud_mynt', 2, y + 1, mw + 4, 22, () => visa('kop', { plats: 'mynt' }));
   // nivån: stjärna och mätare
@@ -813,7 +827,7 @@ function ritaHud(t) {
   G.nivaX = nx;
   // a6: siffran visar den gamla nivån tills stjärnan är framme, och hoppar sedan till och lyser vitt en kort stund
   const nStuds = t - (G.nivaStuds ?? -9) < 0.25 ? 1 : 0, nVis = G.fest && !G.fest.framme ? G.fest.niva - G.fest.upp : B().niva;
-  rita(R.ikon('stjarna'), nx, y + 3 - nStuds);
+  rita(R.ikon('stjarna'), nx, y + 2 - nStuds);
   skriv(String(nVis), nx + 15, y + 5 - nStuds, { f: nStuds ? F.vit : F.gul0 });
   // r2-p5: under Bygg ut-veckan står ×2 efter nivån
   if (xpF() > 1) skriv('×' + xpF(), nx + 15 + bredden(String(nVis)) + 4, y + 5, { f: F.gron0 });
@@ -824,14 +838,14 @@ function ritaHud(t) {
   const gs = tal(Math.max(0, S.gem - G.gemLuften)), gst = t - (G.gemStuds ?? -9) < 0.14 ? 1 : 0;
   G.gemX = mx;
   prislapp(mx, y + 3 - gst, 46, 18, { farg: 'bla' });
-  rita(R.ikon('gem'), mx + 8, y + 6 - gst);
+  rita(R.ikon('gem'), mx + 7, y + 6 - gst);
   skriv(kapa(gs, 18), mx + 22, y + 8 - gst, { f: gst ? F.blek : F.text });
   yta('hud_gem', mx - 2, y + 1, 50, 22, () => visa('kop', { plats: 'gem' }));
   tangent('hud_meny', Y.b - 26, y + 3, 22, 18, '', () => visa('meny'), { farg: 'mork', ikon: R.ikon('meny') });
 }
 // mätaren mot nästa avdelning, med stamkunden som vill ha den
 function ritaMatare(t, y) {
-  fyll(0, y, Y.b, MAT_H, F.mork2); fyll(0, y, Y.b, 1, F.brun);
+  panel(0, y, Y.b, MAT_H, { ljus: true, bh: MAT_H }); fyll(0, y, Y.b, 1, F.kant); fyll(0, y + 1, Y.b, 1, F.brun0);
   const d = nastaAvd(), b = B();
   let s, andel, lamp = false, gor = () => visa('bygg', { flik: 0 }), pu = null, fm = null;
   const iKo = SIM.ko[0].length;
@@ -863,22 +877,23 @@ function ritaMatare(t, y) {
   if (pu) { rita(pu, x, y + Math.round((MAT_H - pu.height) / 2)); x += pu.width + 3; }
   const w = Y.b - x - 4;
   matare(x, y + 4, w, 11, andel, fm || (lamp ? F.gul : F.gron), F.mork);
-  skriv(kapa(s, w - 6), x + 4, y + 6, { f: F.blek, sk: F.kant });
+  // mörk text på den gula mätaren (den ljusa gick knappt att läsa), annars ljus text med mörk kant
+  if (lamp) skriv(kapa(s, w - 6), x + 4, y + 6, { f: F.text }); else skriv(kapa(s, w - 6), x + 4, y + 6, { f: F.blek, ram: F.kant });
   if (lamp) lampa(Y.b - 6, y + 4);
   yta('matare', 0, y, Y.b, MAT_H, gor);
 }
 function ritaNav(t, y) {
-  fyll(0, y, Y.b, Y.h - y, F.mork); fyll(0, y, Y.b, 2, F.brun2);
+  panel(0, y, Y.b, Y.h - y, { bh: 14 }); fyll(0, y, Y.b, 1, F.kant); fyll(0, y + 1, Y.b, 1, F.brun0);
   // kassaapparatens tangentbord: fem tangenter på en metallplåt
   const bw = navBredd(), alla = navRader(), tva = navH() > 40;
   NAV.forEach(([id, ik], i) => {
     const x = 4 + i * bw, farg = id === 'kop' ? 'bla' : id === 'bygg' ? 'gul' : 'gradde';
     const gor = { lager: () => visa('lager'), folk: () => visa('folk'), bygg: () => visa('bygg', { flik: 0 }), mal: () => visa('mal'), kop: () => visa('kop', { plats: 'nav' }) }[id];
     tangent('nav_' + id, x + 1, y + 5, bw - 2, navH() - 8, '', gor, { farg });
-    const ic = R.ikon(ik);
-    rita(ic, x + Math.floor((bw - ic.width) / 2), y + 7);
+    const nere = finger.ner && finger.yta?.id === 'nav_' + id ? 2 : 0, ic = R.navIkon(id);
+    rita(ic, x + Math.floor((bw - ic.width) / 2), y + 6 + nere);
     const rader = alla[i], ty = y + 21 + (tva && rader.length === 1 ? 4 : 0);
-    rader.forEach((s, j) => skriv(s, x + bw / 2, ty + j * 9, { mitt: true, f: farg === 'bla' ? F.blek : F.text }));
+    rader.forEach((s, j) => skriv(s, x + bw / 2, ty + nere + j * 9, { mitt: true, f: farg === 'bla' ? F.blek : F.text }));
     const har = { lager: oppnaAvd().some((d) => B().avd[d].lager === 0), folk: Object.keys(FOLK).some((f) => kanAnstalla(f)), bygg: !B().bygge && kanBygga(nastaAvd()) || Object.keys(FORB).some((k) => forbKost(k) != null && S.mynt >= forbKost(k) * 1.0 && B().niva >= 2), mal: uppdragAttHamta() > 0 || standAttHamta() || snattAttHamta(), kop: startKvar() > 0 && !ager('startkorg') }[id];
     if (har) lampa(x + bw - 6, y + 7);
   });
