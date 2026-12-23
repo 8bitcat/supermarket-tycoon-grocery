@@ -9,13 +9,13 @@ export const AVD = {
   frukt:   { namn: ['Fruit & Veg', 'Frukt & grönt'], pris: 6, farsk: 75, niva: 1, kost: 0, tid: 0, typ: 'lador', stam: 0 },
   brod:    { namn: ['Bakery', 'Bageri'], pris: 10, farsk: 60, niva: 1, kost: 120, tid: 8, typ: 'brodhylla', stam: 0 },
   mejeri:  { namn: ['Dairy', 'Mejeri'], pris: 16, farsk: 95, niva: 3, kost: 900, tid: 45, typ: 'kyl', stam: 3 },
-  frys:    { namn: ['Freezer', 'Frysgång'], pris: 28, farsk: 0, niva: 5, kost: 4500, tid: 180, typ: 'frysbox', stam: 2 },
-  kott:    { namn: ['Butcher', 'Charkdisk'], pris: 48, farsk: 85, niva: 7, kost: 16000, tid: 600, typ: 'disk', stam: 4 },
-  godis:   { namn: ['Sweets', 'Godis'], pris: 80, farsk: 0, niva: 9, kost: 55000, tid: 1800, typ: 'burkar', stam: 5 },
-  blommor: { namn: ['Flowers', 'Blommor'], pris: 140, farsk: 110, niva: 11, kost: 170000, tid: 3600, typ: 'hinkar', stam: 1 },
-  kaffe:   { namn: ['Coffee Bar', 'Kaffebar'], pris: 240, farsk: 0, niva: 13, kost: 520000, tid: 7200, typ: 'bar', stam: 6 },
-  halsa:   { namn: ['Health Food', 'Hälsokost'], pris: 420, farsk: 0, niva: 15, kost: 1600000, tid: 14400, typ: 'hylla', stam: 7 },
-  deli:    { namn: ['Delicatessen', 'Delikatess'], pris: 700, farsk: 130, niva: 17, kost: 5000000, tid: 28800, typ: 'deli', stam: 3 },
+  frys:    { namn: ['Freezer', 'Frysgång'], pris: 28, farsk: 0, niva: 5, kost: 2600, tid: 180, typ: 'frysbox', stam: 2 },
+  kott:    { namn: ['Butcher', 'Charkdisk'], pris: 48, farsk: 85, niva: 7, kost: 8000, tid: 600, typ: 'disk', stam: 4 },
+  godis:   { namn: ['Sweets', 'Godis'], pris: 80, farsk: 0, niva: 9, kost: 20000, tid: 1800, typ: 'burkar', stam: 5 },
+  blommor: { namn: ['Flowers', 'Blommor'], pris: 140, farsk: 110, niva: 11, kost: 40000, tid: 3600, typ: 'hinkar', stam: 1 },
+  kaffe:   { namn: ['Coffee Bar', 'Kaffebar'], pris: 240, farsk: 0, niva: 13, kost: 85000, tid: 7200, typ: 'bar', stam: 6 },
+  halsa:   { namn: ['Health Food', 'Hälsokost'], pris: 420, farsk: 0, niva: 15, kost: 160000, tid: 14400, typ: 'hylla', stam: 7 },
+  deli:    { namn: ['Delicatessen', 'Delikatess'], pris: 700, farsk: 130, niva: 17, kost: 320000, tid: 28800, typ: 'deli', stam: 3 },
 };
 export const AVD_ORDNING = ['frukt', 'brod', 'mejeri', 'frys', 'kott', 'godis', 'blommor', 'kaffe', 'halsa', 'deli'];
 export const INKOP = 0.35;            // en påfyllning kostar 35 % av försäljningspriset
@@ -25,20 +25,26 @@ export const HYLLA_BAS = 6;           // varor på en hylla från början
 // ---------- butikerna (Plumbrook och tre stadsdelar till) ----------
 export const BUTIKER = [
   { namn: ['Hilda\'s Corner Shop', 'Hildas hörnbutik'], del: ['Old Town', 'Gamla stan'], f: 1, kost: 0, golv: 0 },
-  { namn: ['Harbour Market', 'Hamnens livs'], del: ['The Harbour', 'Hamnen'], f: 5, kost: 25000000, golv: 1 },
-  { namn: ['Square Food Hall', 'Torgets saluhall'], del: ['Market Square', 'Torget'], f: 25, kost: 600000000, golv: 2 },
-  { namn: ['Station Superstore', 'Stationens stormarknad'], del: ['Station Hill', 'Stationsbacken'], f: 125, kost: 15000000000, golv: 3 },
+  { namn: ['Harbour Market', 'Hamnens livs'], del: ['The Harbour', 'Hamnen'], f: 5, kost: 1300000, golv: 1 },
+  { namn: ['Square Food Hall', 'Torgets saluhall'], del: ['Market Square', 'Torget'], f: 25, kost: 6500000, golv: 2 },
+  { namn: ['Station Superstore', 'Stationens stormarknad'], del: ['Station Hill', 'Stationsbacken'], f: 125, kost: 32500000, golv: 3 },
 ];
+// 23 dec: nästa butik köps i fyra delar (andel av kost, avd = så många avdelningar som krävs). Varje del som är betald ger 10 % fler kunder tills butiken öppnar.
+export const BUTIK_DELAR = [
+  { namn: ['Blueprint', 'Ritning'], andel: 0.07, avd: 8 }, { namn: ['Plot', 'Tomt'], andel: 0.13, avd: 9 },
+  { namn: ['Building', 'Byggnad'], andel: 0.3, avd: 10 }, { namn: ['Interior', 'Inredning'], andel: 0.5, avd: 10 },
+];
+export const DEL_KUNDER = 0.1;
 export const KEDJA_PER_MIN = 2;       // en tidigare butik tjänar (summan av avdelningarnas priser) × detta × butikens f per minut
 
 // ---------- förbättringar av butiken ----------
 export const FORB = {
-  skylt:  { namn: ['Shop Window', 'Skyltfönster'], text: ['+15% customers', '+15 % kunder'], kost: [300, 1500, 8000, 40000, 200000], ikon: 'skylt' },
-  vagn:   { namn: ['Shopping Carts', 'Kundvagnar'], text: ['Customers push carts and buy 1 more item', 'Kunderna kör kundvagn och köper en vara till'], kost: [800, 6000, 60000, 600000], ikon: 'vagn' },
-  hylla:  { namn: ['Bigger Shelves', 'Större hyllor'], text: ['+2 items per shelf', '+2 varor per hylla'], kost: [500, 4000, 30000, 250000, 2000000], ikon: 'hylla' },
-  kyl:    { namn: ['Cool Counters', 'Kyldiskar'], text: ['Fresh goods last 40% longer', 'Färskvaror håller 40 % längre'], kost: [1200, 12000, 120000, 1200000], ikon: 'kyl' },
-  musik:  { namn: ['Shop Radio', 'Butiksradio'], text: ['Customers wait 25% longer', 'Kunderna väntar 25 % längre'], kost: [700, 9000, 90000], ikon: 'radio' },
-  pris:   { namn: ['Price Labels', 'Prislappar'], text: ['+10% on every sale', '+10 % på allt som säljs'], kost: [2000, 15000, 100000, 700000, 5000000], ikon: 'rea' },
+  skylt:  { namn: ['Shop Window', 'Skyltfönster'], text: ['+15% customers', '+15 % kunder'], kost: [300, 1500, 6000, 20000, 65000], ikon: 'skylt' },
+  vagn:   { namn: ['Shopping Carts', 'Kundvagnar'], text: ['Customers push carts and buy 1 more item', 'Kunderna kör kundvagn och köper en vara till'], kost: [800, 4500, 24000, 110000], ikon: 'vagn' },
+  hylla:  { namn: ['Bigger Shelves', 'Större hyllor'], text: ['+2 items per shelf', '+2 varor per hylla'], kost: [500, 3000, 14000, 60000, 220000], ikon: 'hylla' },
+  kyl:    { namn: ['Cool Counters', 'Kyldiskar'], text: ['Fresh goods last 40% longer', 'Färskvaror håller 40 % längre'], kost: [1200, 8000, 40000, 160000], ikon: 'kyl' },
+  musik:  { namn: ['Shop Radio', 'Butiksradio'], text: ['Customers wait 25% longer', 'Kunderna väntar 25 % längre'], kost: [700, 6000, 30000], ikon: 'radio' },
+  pris:   { namn: ['Price Labels', 'Prislappar'], text: ['+10% on every sale', '+10 % på allt som säljs'], kost: [2000, 10000, 40000, 140000, 420000], ikon: 'rea' },
 };
 export const FORB_ORDNING = ['skylt', 'hylla', 'vagn', 'larm', 'musik', 'kyl', 'pris'];
 // s9: larmbågen vid dörren tar kunder som försöker smita (nivå 1 hälften, nivå 2 alla)
@@ -53,9 +59,9 @@ export const RUTA = 16, MAX_K = 11, MAX_R = 10;
 export const YTOR = [
   { k: 7, r: 4, kost: 0, niva: 1, steg: 0 },
   { k: 8, r: 5, kost: 700, niva: 3, steg: 1 },
-  { k: 9, r: 6, kost: 7000, niva: 6, steg: 2 },
-  { k: 10, r: 8, kost: 60000, niva: 9, steg: 2 },
-  { k: 11, r: 10, kost: 600000, niva: 13, steg: 3 },
+  { k: 9, r: 6, kost: 5000, niva: 6, steg: 2 },
+  { k: 10, r: 8, kost: 22000, niva: 9, steg: 2 },
+  { k: 11, r: 10, kost: 85000, niva: 13, steg: 3 },
 ];
 // det som ställs ut: bredd × höjd i rutor. Hyllorna och diskarna har en framsida (raden under) där kunderna plockar.
 // Kassan är två rutor bred: banan till vänster (där kön står och kunden betalar) och disken till höger.
@@ -82,23 +88,27 @@ export const SNATT = { andel: 0.14, bockar: 5, gem: 10, larm: 0.5 };
 // ---------- kassorna och personalen ----------
 // kassa 0 sköter spelaren själv (eller Mira), kassa 1–2 öppnar när någon är anställd, kassa 3 är självscanningen (köp)
 export const KASSOR = [
-  { kost: 0, niva: 1 }, { kost: 2500, niva: 4 }, { kost: 90000, niva: 10 },
+  { kost: 0, niva: 1 }, { kost: 2500, niva: 4 }, { kost: 30000, niva: 10 },
 ];
 export const FOLK = {
   mira:   { namn: 'Mira', jobb: ['Cashier at till 1', 'Kassörska i kassa 1'], kost: 300, niva: 2, kassa: 0, farg: 0 },
   olle:   { namn: 'Olle', jobb: ['Restocks the shelves', 'Fyller på hyllorna'], kost: 1500, niva: 4, farg: 1 },
   tove:   { namn: 'Tove', jobb: ['Cashier at till 2', 'Kassörska i kassa 2'], kost: 3500, niva: 4, kassa: 1, farg: 2 },
-  greta:  { namn: 'Greta', jobb: ['Swaps old fresh goods', 'Byter ut gamla färskvaror'], kost: 9000, niva: 6, farg: 3 },
-  sixten: { namn: 'Sixten', jobb: ['Cashier at till 3', 'Kassör i kassa 3'], kost: 120000, niva: 10, kassa: 2, farg: 4 },
+  greta:  { namn: 'Greta', jobb: ['Swaps old fresh goods', 'Byter ut gamla färskvaror'], kost: 6000, niva: 6, farg: 3 },
+  sixten: { namn: 'Sixten', jobb: ['Cashier at till 3', 'Kassör i kassa 3'], kost: 38000, niva: 10, kassa: 2, farg: 4 },
 };
 export const FOLK_ORDNING = ['mira', 'olle', 'tove', 'greta', 'sixten'];
-export const TRANA = [600, 4000, 25000, 150000];   // nästa nivå för en anställd (nivå 1 → 5), × butikens f
+export const TRANA = [600, 3500, 13000, 45000];   // nästa nivå för en anställd (nivå 1 → 5), × butikens f
 
 // ---------- dagen och kunderna ----------
 export const DAG_SEK = 150;           // en butiksdag 08:00–20:00 tar så här många sekunder
 export const KUND_SEK = 4.2;          // sekunder mellan kunderna med en avdelning (fler avdelningar = tätare)
 export const TALAMOD = 38;            // sekunder en kund står i kön innan hon går
 export const BORTA_MAX_H = 8;         // butiken säljer högst så här länge medan spelaren är borta
+// 23 dec (balansen): tiden borta ger som BORTA_PASS sekunders spel efter 8 timmar (ungefär ett dubbelt pass), mest i
+// början. Förut gav en natt 32 gånger mer än att spela. Priserna är sänkta lika mycket, så framstegen tar inte längre tid.
+export const BORTA_PASS = 800;
+export const bortaTid = (sek) => { const m = BORTA_MAX_H * 3600, s = Math.min(m, Math.max(0, sek)); return Math.min(s, BORTA_PASS * Math.sqrt(s / m)); };
 export const SCAN_SEK = 0.85;         // sekunder per vara för en kassörska på nivå 1
 export const PLOCK_SEK = 0.7;         // så länge kunden står vid hyllan
 export const xpTill = (n) => Math.round(14 * Math.pow(n, 1.65));   // erfarenhet från nivå n till n + 1
@@ -180,7 +190,8 @@ export const LEVERANS = [
 export const GEM_SNABB = 3;           // fyll alla hyllor direkt utan att betala varorna
 export const GEM_SKYLT = 5;           // kampanjskylt: dubbelt så många kunder i 5 minuter
 export const SKYLT_SEK = 300;
-export const gemForTid = (sek) => Math.max(1, Math.ceil(sek / 240));   // hoppa över ett bygge: 1 gem per 4 minuter
+// hoppa över ett bygge: 1 gem per 4 minuter, med mängdrabatt från ungefär 2 timmar (6 h = 62 gem i stället för 90)
+export const gemForTid = (sek) => Math.max(1, Math.ceil(Math.min(sek / 240, 62 * Math.pow(Math.max(0, sek) / 21600, 0.7))));
 
 // ---------- s4: butikens utseende (Bygg → Utseende) ----------
 // Golv, väggar, kassor och kampanjskylten i andra stilar, köpta för mynt (× butikens f) eller gem. Det köpta gäller i
@@ -248,7 +259,7 @@ export const HANDELSE_ORDNING = ['spill', 'rea', 'planbok', 'tidning', 'fodelsed
 export const KOP = {
   startkorg: { namn: ['Starter Basket', 'Startkorgen'], text: ['5,000 coins, 30 gems and the Golden Cart: every customer buys one more item.', '5 000 mynt, 30 gem och guldkundvagnen: varje kund köper en vara till.'], usd: '$1.99' },
   gemficka:  { namn: ['Pocket of Gems', 'Gemficka'], text: ['25 gems', '25 gem'], usd: '$0.99', forbruk: true, gem: 25 },
-  gemsack:   { namn: ['Bag of Gems', 'Gemsäck'], text: ['120 gems to speed up building', '120 gem att snabba upp bygget med'], usd: '$2.99', forbruk: true, gem: 120, markning: ['Popular', 'Populärast'] },
+  gemsack:   { namn: ['Bag of Gems', 'Gemsäck'], text: ['120 gems to speed up building', '120 gem att snabba upp bygget med'], usd: '$2.99', forbruk: true, gem: 120 },
   extrakassa:{ namn: ['Self-Checkout', 'Självscanning'], text: ['A self-checkout till that scans on its own, in every shop, forever.', 'En självscanningskassa som scannar själv, i alla butiker, för alltid.'], usd: '$4.99' },
   dubbla:    { namn: ['Double Takings', 'Dubbla intäkter'], text: ['Every sale pays double, forever, even while you are away.', 'All försäljning ger dubbelt, för alltid, även när du är borta.'], usd: '$7.99' },
   chef:      { namn: ['Store Manager Pack', 'Butikschefspaketet'], text: ['Double Takings, Self-Checkout, 300 gems and the Coffee Bar right away.', 'Dubbla intäkter, självscanning, 300 gem och kaffebaren direkt.'], usd: '$11.99', markning: ['Best value', 'Bäst värde'] },

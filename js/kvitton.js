@@ -4,9 +4,9 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger, stjarnor, STJ_W } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING, SNATT } from './data.js';
+  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING, SNATT, BUTIK_DELAR } from './data.js';
 import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
-  kanAnstalla, tranaKost, ager, uppdragIdag, svitNu, gavaKlar, xpNasta, nastaButik, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta, snattAktiv, snattLage, snattAttHamta,
+  kanAnstalla, tranaKost, ager, uppdragIdag, levNr, gavaKlar, xpNasta, nastaButik, nastaDel, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta, snattAktiv, snattLage, snattAttHamta,
   utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg, kopSynliga, vinterNu } from './spar.js';
 import { utsePrev } from './miljo.js';
 import * as R from './ritverk.js';
@@ -75,7 +75,7 @@ function rullande(r, t, f) {
 const tm = (k) => KOP[k] ? `${T(KOP[k].namn)} · ${H.pris?.(k) || KOP[k].usd}` : '';
 // en rad med ikon, rubrik, undertext och en knapp till höger
 function rad(r, y, o) {
-  const kw = o.knapp ? Math.min(86, Math.max(44, bredden(o.knapp) + (o.kikon ? 18 : 10))) : 0;
+  const kw = o.knapp ? Math.min(86, Math.max(44, bredden(o.knapp) + (o.kikon ? o.kikon.width + 11 : 10))) : 0;
   if (o.ikon) rita(o.ikon, r.ix, y + (o.ikonY ?? 2));
   const tx = r.ix + (o.ikon ? o.ikon.width + 4 : 0), tw = r.iw - (tx - r.ix) - kw - 4;
   let h = 13, ky = y + 1;
@@ -121,8 +121,9 @@ function nastaMal() {
   }
   const n = nastaButik();
   if (!n) return null;
-  if (kanNyButik()) return T(['{0} can now be built!', '{0} kan byggas nu!'], T(n.namn));
-  return T(['Next goal: {0} for {1} coins. You have {2}.', 'Nästa mål: {0} för {1} mynt. Du har {2}.'], T(n.namn), tal(n.kost), tal(S.mynt));
+  const nd = nastaDel(), namn = `${T(n.namn)}, ${T(nd.namn)}`;
+  if (kanNyButik()) return T(['{0} can now be built!', '{0} kan byggas nu!'], namn);
+  return T(['Next goal: {0} for {1} coins. You have {2}.', 'Nästa mål: {0} för {1} mynt. Du har {2}.'], namn, tal(nd.kost), tal(S.mynt));
 }
 // innehållet i ett paket som brickor bredvid varandra: [ikon, värde, etikett], och en rad under → höjden
 function brickor(r, y, lista, under) {
@@ -358,10 +359,10 @@ const RUTOR = {
         }
       } else {
         BUTIKER.forEach((bu, i) => {
-          const har = i < S.b.length, nu = i === S.butik, nasta = i === S.b.length;
-          const txt = har ? (nu ? T(['You are here.', 'Du är här.']) : T(['Earns money for you all the time.', 'Tjänar pengar åt dig hela tiden.'])) : nasta ? T(['Build all ten departments, then open: prices ×{0}.', 'Bygg alla tio avdelningar och öppna sedan: priser ×{0}.'], bu.f) : T(['Later', 'Senare']);
+          const har = i < S.b.length, nu = i === S.butik, nasta = i === S.b.length, nd = nasta ? nastaDel() : null, antal = AVD_ORDNING.filter((d) => S.b[S.b.length - 1].avd[d]).length;
+          const txt = har ? (nu ? T(['You are here.', 'Du är här.']) : T(['Earns money for you all the time.', 'Tjänar pengar åt dig hela tiden.'])) : nasta ? (antal < nd.avd ? T(['Prices ×{0}. The {1} needs {2} departments here.', 'Priser ×{0}. {1} kräver {2} avdelningar här.'], bu.f, T(nd.namn), nd.avd) : T(['Prices ×{0}. Part {1} of {2}: {3}. Each part brings 10% more customers until it opens.', 'Priser ×{0}. Del {1} av {2}: {3}. Varje del ger 10 % fler kunder tills butiken öppnar.'], bu.f, nd.i + 1, BUTIK_DELAR.length, T(nd.namn))) : T(['Later', 'Senare']);
           y += rad(r, y, { ikon: R.ikon(har ? 'hem' : 'las'), titel: T(bu.namn), titelBred: bredden(T(bu.namn)) > r.iw - 80, text: `${T(bu.del)} · ${txt}`,   // r2-u7: stadsdelen på raden under namnet, så att namnet inte klipps
-           id: 'butik_' + i, knapp: nu ? '✓' : har ? T(['Go', 'Åk dit']) : tal(bu.kost), kikon: !har ? R.ikon('mynt') : null, av: nu || (!har && !kanNyButik()) || (!har && !nasta), ocksaAv: true, farg: har ? 'gul' : 'gron', gor: () => (har ? H.bytButik(i) : H.nyButik()) });
+           id: 'butik_' + i, knapp: nu ? '✓' : har ? T(['Go', 'Åk dit']) : tal(nd ? nd.kost : bu.kost), kikon: !har ? R.ikon('mynt') : null, av: nu || (!har && !kanNyButik()) || (!har && !nasta), ocksaAv: true, farg: har ? 'gul' : 'gron', gor: () => (har ? H.bytButik(i) : H.nyButik()), lampa: nasta && kanNyButik() });
         });
         const k = kedjaPerMin();
         if (k) y += textblock(T(['Your other shops earn {0} coins a minute.', 'Dina andra butiker tjänar {0} mynt i minuten.'], tal(k)), r.ix, y + 2, r.iw, { f: F.gron3, lh: 10 }) + 4;
@@ -417,8 +418,7 @@ const RUTOR = {
         y += rad(r, y, { ikon: pu, titel: vad, titelBred: true, text: `${tal(u.har)}/${tal(u.n)} · ${T(['reward {0} gems + {1} coins', 'belöning {0} gem + {1} mynt'], u.gem, tal(u.mynt))}`, matare: u.har / u.n,
           id: 'uppdrag_' + i, knapp: u.hamtad ? '✓' : T(['Collect', 'Hämta']), av: !klar || u.hamtad, ocksaAv: true, farg: 'gul', gor: () => H.hamtaUppdrag(i), lampa: klar && !u.hamtad });
       });
-      const sv = svitNu();
-      y += textblock(T(['Delivery streak: {0} days. A missed day is forgiven.', 'Leveranser i rad: {0} dagar. En missad dag förlåts.'], sv), r.ix, y + 2, r.iw, { f: F.text2, lh: 10 }) + 4;
+      y += textblock(T(['Deliveries collected: {0}. A missed day costs nothing.', 'Hämtade leveranser: {0}. En missad dag kostar ingenting.'], levNr()), r.ix, y + 2, r.iw, { f: F.text2, lh: 10 }) + 4;
       return y - y0;
     });
   },
@@ -427,10 +427,10 @@ const RUTOR = {
     rullande(r, t, (y) => {
       const y0 = y;
       for (const k of kopSynliga()) {
-        // hela namnet som titel, märket på en egen lapp; Startkorgen får röd lapp och röd knapp så länge erbjudandet gäller
+        // hela namnet som titel, märket på en egen lapp; Startkorgen får röd knapp de första dagarna
         const p = KOP[k], har = ager(k), start = k === 'startkorg' && !har && H.startKvar?.() > 0;
-        const lapp = start ? T(['One-time · {0} left', 'En gång · {0} kvar'], langTid(H.startKvar() / 1000)) : p.markning && !har ? T(p.markning) : null;
-        y += rad(r, y, { ikon: R.ikon(k === 'vinter' ? 'kyl' : p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'guldvagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: start ? 'rod' : 'gul', text: T(p.text), id: 'kop_' + k,
+        const lapp = p.markning && !har ? T(p.markning) : null;
+        y += rad(r, y, { ikon: R.ikon(k === 'vinter' ? 'kyl' : p.gem ? 'gem' : k === 'extrakassa' ? 'kassa' : k === 'dubbla' ? 'mynt' : k === 'startkorg' ? 'guldvagn' : 'stjarna'), titel: T(p.namn), titelBred: true, lapp, lappFarg: 'gul', text: T(p.text), id: 'kop_' + k,
           knapp: har ? '✓' : H.pris?.(k) || p.usd, av: har, farg: start ? 'rod' : 'bla', gor: () => H.kop(k) });
       }
       tangent('aterstall', r.ix, y + 2, r.iw, 18, T(['Restore purchases', 'Återställ köp']), () => H.aterstall(), { farg: 'gradde' }); y += 24;
@@ -543,9 +543,9 @@ const RUTOR = {
   gava(t) {
     const r = ram(T(['Today\'s delivery', 'Dagens leverans']), t);
     rullande(r, t, (y) => {
-      const y0 = y, sv = svitNu(), w = Math.floor((r.iw - 12) / 7);
-      y += textblock(T(['The truck brings a crate every day. Days in a row give bigger crates, and one missed day is forgiven.', 'Lastbilen kommer med en låda varje dag. Dagar i rad ger större lådor, och en missad dag förlåts.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 6;
-      const idagNr = gavaKlar() ? sv % 7 : (sv - 1) % 7;
+      const y0 = y, sv = levNr(), w = Math.floor((r.iw - 12) / 7);
+      y += textblock(T(['The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.', 'Lastbilen kommer med en låda varje dag, större och större till den sjunde. Missar du en dag väntar samma låda på dig.']), r.ix, y, r.iw, { f: F.text2, lh: 10 }) + 6;
+      const idagNr = gavaKlar() ? sv % 7 : (sv + 6) % 7;
       LEVERANS.forEach((l, i) => {
         const x = r.ix + i * (w + 2), klar = i < idagNr || (!gavaKlar() && i === idagNr), nu = gavaKlar() && i === idagNr;
         fyll(x, y, w, 34, F.kant); fyll(x + 1, y + 1, w - 2, 32, nu ? F.gul : klar ? F.gron0 : F.papp1);
@@ -676,7 +676,6 @@ const RUTOR = {
         ['mynt', tal(Math.round(5000 * BUTIKER[S.butik].f)), T(['coins', 'mynt'])], ['gem', '30', T(['gems', 'gem'])], ['guldvagn', '+1', T(['item per customer', 'vara per kund'])],
       ], T(['Golden Cart: forever, in every shop.', 'Guldkundvagnen: för alltid, i alla butiker.']));
       else y += textblock(T(p.text), r.ix, y, r.iw, { f: F.text, lh: 10 }) + 4;
-      if (D.data.kvar) { const kv = D.data.kvar(); if (kv > 0) { skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], langTid(kv / 1000)), r.ix, y + 2, { f: F.text2 }); y += 14; } }
       tangent('erbj_kop', r.ix, y + 2, r.iw, 22, H.pris?.(k) || p.usd, () => H.kop(k), { farg: 'rod' }); y += 28;
       tangent('erbj_nej', r.ix, y, r.iw, 18, T(['No thanks', 'Nej tack']), () => stang(), { farg: 'gradde' }); y += 22;
       return y - y0;

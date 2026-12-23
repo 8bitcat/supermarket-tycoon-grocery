@@ -2,7 +2,7 @@
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
   KOP, KOP_ORDNING, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
-  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT, BYGGUT } from './data.js';
+  DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT, BYGGUT, BUTIK_DELAR, DEL_KUNDER, bortaTid } from './data.js';
 
 const NYCKEL = 'grocery.spar';
 // s9: en ny butik är tom. Frukt-och-grönt-disken och första kassan finns i förrådet och ställs ut av spelaren
@@ -53,14 +53,18 @@ export function veckaForra() { const d = new Date(veckaNu() + 'T12:00'); d.setDa
 export function veckaNu(t = Date.now()) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return idag(d.getTime()); }
 // svit: en missad dag förlåts (förlåtande streak)
 export function svitNu() { if (!S.svit.sista) return 0; return dagNr(idag()) - dagNr(S.svit.sista) <= 2 ? S.svit.n : 0; }
+// 23 dec: så många leveranser spelaren har hämtat. En missad dag kostar ingenting: nästa låda är den som stod på tur.
+// S.svit.n är fortfarande dagarna i rad (kompislistan). En sparfil från förr börjar där sviten var, även om den var bruten.
+export const levNr = () => S.svit.lev ?? S.svit.n;
 export const gavaKlar = () => S.gava.sista !== idag();
 export function hamtaGava() {
   if (!gavaKlar()) return null;
   const glapp = S.svit.sista ? dagNr(idag()) - dagNr(S.svit.sista) : 99;
   S.svit.n = glapp <= 2 ? S.svit.n + 1 : 1; S.svit.sista = idag(); S.gava.sista = idag();
-  const l = LEVERANS[(S.svit.n - 1) % LEVERANS.length], m = Math.round(l.mynt * butikF() * (1 + (B().niva - 1) * 0.25));
+  S.svit.lev = levNr() + 1;
+  const l = LEVERANS[(S.svit.lev - 1) % LEVERANS.length], m = Math.round(l.mynt * butikF() * (1 + (B().niva - 1) * 0.25));
   S.mynt += m; S.gem += l.gem; spara(true);
-  return { mynt: m, gem: l.gem, dag: S.svit.n };
+  return { mynt: m, gem: l.gem, dag: S.svit.lev };
 }
 
 // ---------- köpen ----------
@@ -270,8 +274,17 @@ export function geXp(n) {
 
 // ---------- flera butiker ----------
 export const nastaButik = () => BUTIKER[S.b.length] || null;
-export const kanNyButik = () => { const n = nastaButik(); return !!n && AVD_ORDNING.every((d) => B().avd[d]) && S.butik === S.b.length - 1 && S.mynt >= n.kost; };
-export function oppnaButik() { const n = nastaButik(); if (!kanNyButik()) return false; S.mynt -= n.kost; S.b.push(nyButik()); S.butik = S.b.length - 1; layAndrad(); return true; }
+// 23 dec: butiken köps i delar (BUTIK_DELAR). S.nyDel = antalet betalda delar av nästa butik. → { i, namn, kost, avd } eller null
+export function nastaDel() { const n = nastaButik(), i = S.nyDel || 0, d = BUTIK_DELAR[i]; return n && d ? { i, namn: d.namn, kost: Math.round(n.kost * d.andel), avd: d.avd } : null; }
+export const kanNyButik = () => { const n = nastaDel(); return !!n && AVD_ORDNING.filter((d) => B().avd[d]).length >= n.avd && S.butik === S.b.length - 1 && S.mynt >= n.kost; };
+// betalar nästa del → 'del' (en del är betald), 'butik' (sista delen: butiken öppnar) eller false
+export function oppnaButik() {
+  if (!kanNyButik()) return false;
+  S.mynt -= nastaDel().kost; S.nyDel = (S.nyDel || 0) + 1;
+  if (S.nyDel < BUTIK_DELAR.length) { spara(true); return 'del'; }
+  S.nyDel = 0; S.b.push(nyButik()); S.butik = S.b.length - 1; layAndrad(); return 'butik';
+}
+export const delKunder = () => (S.butik === S.b.length - 1 ? (S.nyDel || 0) * DEL_KUNDER : 0);
 export function bytButik(i) { if (i < 0 || i >= S.b.length || i === S.butik) return false; S.butik = i; layAndrad(); return true; }
 // de andra butikerna tjänar pengar hela tiden (kedjan)
 export function kedjaPerMin() {
@@ -279,6 +292,9 @@ export function kedjaPerMin() {
   S.b.forEach((b, i) => { if (i === S.butik) return; s += AVD_ORDNING.filter((d) => b.avd[d]).reduce((a, d) => a + AVD[d].pris, 0) * BUTIKER[i].f * KEDJA_PER_MIN; });
   return s * intaktF();
 }
+
+// 23 dec: kedjan tjänar också medan spelaren är här (förut bara när spelet var stängt, fast Stan säger «hela tiden»)
+export function kedjaSteg(sek) { const n = Math.round(kedjaPerMin() * sek / 60); if (n > 0) { S.mynt += n; spara(); } return n; }
 
 // ---------- veckans kunder (topplistan) ----------
 export function raknaKund(varor) {
@@ -338,9 +354,12 @@ export const uppdragAttHamta = () => uppdragIdag().filter((u) => u.har >= u.n &&
 
 // ---------- medan spelaren var borta ----------
 // butiken säljer bara om någon sköter kassan; utan Olle säljs bara det som stod på hyllorna
+// spelaren går: bortaV 2 = räknas med bortaTid. En sparfil som lämnades i en äldre version räknas en sista gång som förut.
+export function gaBort(nu = Date.now()) { S.borta = nu; S.bortaV = 2; }
 export function bortaRakna(nu = Date.now()) {
   if (!S.borta) return null;
   const sek = Math.min(BORTA_MAX_H * 3600, Math.max(0, (nu - S.borta) / 1000));
+  const ny = S.bortaV === 2, raknad = ny ? bortaTid(sek) : sek;
   S.borta = 0;
   if (sek < 30) return null;
   const b = B(), oppna = oppnaAvd(), kassor = kassorna().filter(Boolean).length;
@@ -348,14 +367,14 @@ export function bortaRakna(nu = Date.now()) {
   const snitt = oppna.reduce((a, d) => a + pris(d), 0) / Math.max(1, oppna.length);
   if (kassor) {
     const takt = Math.max(b.takt || 0, snitt * 0.25);   // mynt per sekund, från hur butiken gick senast
-    if (harFolk('olle')) { summa = takt * sek * 0.5 * Math.min(1, kassor / 2 + 0.5); varor = Math.round(summa / snitt); }
+    if (harFolk('olle')) { summa = takt * raknad * (ny ? 1 : 0.5); varor = Math.round(summa / snitt); }
     else {
       for (const d of oppna) { const h = b.avd[d]; varor += h.lager; summa += h.lager * pris(d); h.lager = 0; }
-      summa = Math.min(summa, takt * sek);
+      summa = Math.min(summa, takt * raknad);
     }
   }
   summa = Math.round(summa * intaktF());
-  const kedja = Math.round(kedjaPerMin() * sek / 60);
+  const kedja = Math.round(kedjaPerMin() * raknad / 60);
   if (summa + kedja > 0) { S.mynt += summa + kedja; b.intjant += summa; }
   spara(true);
   return { sek, summa, kedja, varor, kassor, olle: harFolk('olle') };

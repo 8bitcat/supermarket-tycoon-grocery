@@ -164,3 +164,14 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - **22 dec – ingång och utgång:** dörrarna och kassorna går att flytta, och kassorna och larmbågen stoppar smitare (Carls önskan). Ingår i 1.2.0.
 - **22 dec – Bygg ut-veckan** inskickad för sig (`b1068c84`) när 1.1 var ute.
 - **22 dec – inskick `3e2bc4c9`:** 1.2 bygge 6 med ny ikon och 270 nya App Store-bilder, AFTER_APPROVAL. App Store Connects timkvot (3 600 anrop, delas av alla sessioner) tog slut mitt i uppladdningen. Bygget hade ändå gått fram, så kolla alltid med `asc-testflight.mjs` innan en uppladdning görs om.
+
+## 23 dec – balansen (grenen `balans`, inte släppt)
+- **Tiden borta:** 8 timmar ger som 800 sekunders spel (`bortaTid` i data.js), förut hälften av takten hela tiden (32 gånger spelandet). Priserna är sänkta lika mycket (avdelningar, utbyggnader, förbättringar, personal, butik 2–4). Inget pris är höjt.
+- **Kedjan** tjänar också medan spelaren är i butiken (förut bara när spelet var stängt, fast texten sa «hela tiden»).
+- **Nästa butik i fyra delar:** ritning (8 avdelningar), tomt (9), byggnad och inredning (10). Varje del ger 10 % fler kunder tills butiken öppnar.
+- **Gem för byggtid:** billigare från ungefär 2 timmar (6 h = 62 i stället för 90). Aldrig dyrare.
+- **Erbjudanden:** högst ett per pass (nytt pass efter 30 min borta). 72-timmarstexten och nedräkningen är borta, eftersom Startkorgen går att köpa även sedan. Märket «Populärast» är borta (ingen siffra bakom).
+- **Dagens leverans** börjar aldrig om. En missad dag kostar ingenting (`S.svit.lev`).
+- **Guiden:** 50 av de 150 startmynten kommer när disken är utställd.
+- **Gamla sparfiler:** första återkomsten efter uppdateringen räknas med de gamla reglerna (`S.bortaV`), så ingen får mindre än spelet lovade.
+- Mätpunkter: `js/balans8.js` (nivå 105 = butik 2, nivå 5).

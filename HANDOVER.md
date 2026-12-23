@@ -7,6 +7,8 @@
 - **Version 1.2** har den nya appikonen och nya App Store-bilder på 15 språk. Bygge 6 är VALID och IN_BETA_TESTING, Carl INSTALLED. **Inskickad 22 dec** (`3e2bc4c9`, AFTER_APPROVAL).
 - **Händelsen Bygg ut-veckan** (6850386509) är inskickad (`b1068c84`). Rapport 2: 26/26.
 
+- **Balansen (23 dec)** ligger klar på grenen `balans`, inte släppt. Den går ut som självuppdatering 1.2.1 när 1.2 är godkänd. Se BESLUT.md.
+
 ## Nästa steg
 1. När 1.2 är godkänd går den ut själv (AFTER_APPROVAL). Under granskningen går ingen självuppdatering ut.
 2. Nästa självuppdatering måste vara högre än 1.2.0 (`js/config.js`).
@@ -14,6 +16,8 @@
 4. Vid avslag: läs D:\GamesProjects\APPLE-FEL.md och skicka om med `asc-app.mjs skicka`.
 
 ## Prov
+- `node tools/balans.mjs butik [språk]` (nästa butik i delar), `spar <mapp>` (gamla sparfiler), `start [minuter]` (ny spelare med riktiga tryck).
+- `kopprov.mjs lapp` söker en knapp som inte finns längre (`bygg_frys`) och ger fel även i 1.2.0.
 - `node tools/utsida.mjs [bredd höjd]` och `node tools/utsida-steg.mjs`: gräset och parkeringen. `node tools/bygg.mjs`: hela byggläget.
 - `node tools/bygg-alla.mjs`: hela byggprovet i 16 delar på drygt 2 min. Ordna-, känslo- och smitarproven körs ensamma sist, annars faller de fast inget är fel.
 - `node tools/omritning.mjs efter [scener]` (MATT, SPRAK, UT): 28 skärmar på 13 s. Kör aldrig `fore` igen, då försvinner bilderna av den gamla grafiken.

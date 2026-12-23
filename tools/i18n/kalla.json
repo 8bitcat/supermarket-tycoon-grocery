@@ -76,6 +76,22 @@
   "sv": "Stationsbacken"
  },
  {
+  "en": "Blueprint",
+  "sv": "Ritning"
+ },
+ {
+  "en": "Plot",
+  "sv": "Tomt"
+ },
+ {
+  "en": "Building",
+  "sv": "Byggnad"
+ },
+ {
+  "en": "Interior",
+  "sv": "Inredning"
+ },
+ {
   "en": "Shop Window",
   "sv": "Skyltfönster"
  },
@@ -588,10 +604,6 @@
   "sv": "120 gem att snabba upp bygget med"
  },
  {
-  "en": "Popular",
-  "sv": "Populärast"
- },
- {
   "en": "Self-Checkout",
   "sv": "Självscanning"
  },
@@ -1000,8 +1012,12 @@
   "sv": "Tjänar pengar åt dig hela tiden."
  },
  {
-  "en": "Build all ten departments, then open: prices ×{0}.",
-  "sv": "Bygg alla tio avdelningar och öppna sedan: priser ×{0}."
+  "en": "Prices ×{0}. The {1} needs {2} departments here.",
+  "sv": "Priser ×{0}. {1} kräver {2} avdelningar här."
+ },
+ {
+  "en": "Prices ×{0}. Part {1} of {2}: {3}. Each part brings 10% more customers until it opens.",
+  "sv": "Priser ×{0}. Del {1} av {2}: {3}. Varje del ger 10 % fler kunder tills butiken öppnar."
  },
  {
   "en": "Later",
@@ -1080,16 +1096,12 @@
   "sv": "belöning {0} gem + {1} mynt"
  },
  {
-  "en": "Delivery streak: {0} days. A missed day is forgiven.",
-  "sv": "Leveranser i rad: {0} dagar. En missad dag förlåts."
+  "en": "Deliveries collected: {0}. A missed day costs nothing.",
+  "sv": "Hämtade leveranser: {0}. En missad dag kostar ingenting."
  },
  {
   "en": "Shop",
   "sv": "Köp"
- },
- {
-  "en": "One-time · {0} left",
-  "sv": "En gång · {0} kvar"
  },
  {
   "en": "Restore purchases",
@@ -1240,8 +1252,8 @@
   "sv": "Dagens leverans"
  },
  {
-  "en": "The truck brings a crate every day. Days in a row give bigger crates, and one missed day is forgiven.",
-  "sv": "Lastbilen kommer med en låda varje dag. Dagar i rad ger större lådor, och en missad dag förlåts."
+  "en": "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.",
+  "sv": "Lastbilen kommer med en låda varje dag, större och större till den sjunde. Missar du en dag väntar samma låda på dig."
  },
  {
   "en": "Unpack the crate",
@@ -1390,10 +1402,6 @@
  {
   "en": "Golden Cart: forever, in every shop.",
   "sv": "Guldkundvagnen: för alltid, i alla butiker."
- },
- {
-  "en": "Offer ends in {0}",
-  "sv": "Erbjudandet slutar om {0}"
  },
  {
   "en": "No thanks",
@@ -1624,8 +1632,8 @@
   "sv": "Nu är det ordnat! Ångra ger tillbaka ditt eget upplägg."
  },
  {
-  "en": "A one-time offer for new shopkeepers!",
-  "sv": "Ett engångserbjudande för nya butiksägare!"
+  "en": "A good start for new shopkeepers!",
+  "sv": "En bra start för nya butiksägare!"
  },
  {
   "en": "Bertil dreams of a coffee bar. The Store Manager Pack opens it right away.",
@@ -1682,6 +1690,10 @@
  {
   "en": "{0} improved!",
   "sv": "{0} förbättrad!"
+ },
+ {
+  "en": "{0}: done! Curious customers come: +10%.",
+  "sv": "{0}: klart! Nyfikna kunder kommer: +10 %."
  },
  {
   "en": "Welcome to {0}!",
