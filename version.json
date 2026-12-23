@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "title": "All-new art, move the entrance and exit, tills and the alarm stop shoplifters. / Helt omritad grafik, ingång och utgång som flyttas, kassorna och larmet stoppar smitare.",
-  "zip": "app-paket/grocery-1.2.0.zip",
-  "sha256": "cc30f6006d9b832bebc39ef0ce23c791bdd32b45bf73aebbf7a2fb1234467620"
+  "version": "1.2.1",
+  "title": "Better balance: playing pays more, lower prices, and the next shop is built in four parts.",
+  "zip": "app-paket/grocery-1.2.1.zip",
+  "sha256": "7d86d46e681b08dfcf3a7414e05fdadf77f5e608266c650b1c31859dc8630021"
 }
