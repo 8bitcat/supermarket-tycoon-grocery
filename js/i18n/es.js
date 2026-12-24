@@ -557,4 +557,7 @@ export default {
   "A good start for new shopkeepers!": "¡Un buen comienzo para nuevos tenderos!",
   "Deliveries collected: {0}. A missed day costs nothing.": "Entregas recogidas: {0}. Un día perdido no cuesta nada.",
   "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "El camión trae una caja cada día, cada vez más grande hasta la séptima. Si te pierdes un día, la misma caja te espera.",
+  "Grand opening": "Inauguración",
+  "Aquarium": "Acuario",
+  "Gumball machine": "Máquina de chicles",
 };

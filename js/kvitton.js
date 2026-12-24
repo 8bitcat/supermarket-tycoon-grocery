@@ -4,8 +4,8 @@
 import { F, Y, c, fyll, rita, genom, skriv, bredden, kapa, textblock, radbryt, kvitto, streck, prislapp, tangent, matare, lampa, yta, klipp, antalYtor, finger, stjarnor, STJ_W } from './yta.js';
 import { T, mynt as tal, langTid, SPRAK, SPRAK_VAL, sprakets } from './oversatt.js';
 import { AVD, AVD_ORDNING, FORB, FORB_ORDNING, FOLK, FOLK_ORDNING, KASSOR, BUTIKER, KOP, KOP_ORDNING, STAM, ONSKAN, LEVERANS,
-  GEM_SNABB, GEM_SKYLT, gemForTid, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING, SNATT, BUTIK_DELAR } from './data.js';
-import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
+  GEM_SNABB, GEM_SKYLT, BORTA_MAX_H, STAND, UTSEENDE, UTSEENDE_DELAR, HANDELSER, YTOR, DEKOR, DEKOR_ORDNING, SNATT, BUTIK_DELAR } from './data.js';
+import { S, B, speldagar, avdOppen, avdKost, nastaAvd, byggKvar, hoppKost, dekorKost, kap, gammal, fyllKost, forb, forbKost, kassaKost, harFolk, folkNiva, folkKost,
   kanAnstalla, tranaKost, ager, uppdragIdag, levNr, gavaKlar, xpNasta, nastaButik, nastaDel, kanNyButik, kampanj, pris, inkop, farskTid, kedjaPerMin, standOppen, standLage, standAttHamta, snattAktiv, snattLage, snattAttHamta,
   utseNu, utseAger, utseKost, stegSett, iForradet, agerSak, staller, lay, sakTyp, sakArg, stationKost, nastaYta, ytaKost, ytaRekt, kanKopaKassa, betyg, kopSynliga, vinterNu } from './spar.js';
 import { utsePrev } from './miljo.js';
@@ -73,6 +73,9 @@ function rullande(r, t, f) {
   if (max > 0) { const sh = Math.max(12, Math.round((r.ih * r.ih) / D.hojd)), sy = y0 + Math.round(((r.ih - sh) * D.rull) / max); fyll(r.x + r.w - 4, sy, 2, sh, F.papp3); }
 }
 const tm = (k) => KOP[k] ? `${T(KOP[k].namn)} · ${H.pris?.(k) || KOP[k].usd}` : '';
+// 24 dec: vad gemen motsvarar i pengar («≈ 3,80 kr»). En egen rad under en gemknapp (→ höjden), eller sist i en text
+function krRad(r, y, gem) { const s = H.kr?.(gem); if (!s) return 0; skriv(s, r.ix + r.iw / 2, y, { mitt: true, f: F.text2 }); return 11; }
+const medKr = (text, gem) => { const s = H.kr?.(gem); return s ? `${text} ${s}` : text; };
 // en rad med ikon, rubrik, undertext och en knapp till höger
 function rad(r, y, o) {
   const kw = o.knapp ? Math.min(86, Math.max(44, bredden(o.knapp) + (o.kikon ? o.kikon.width + 11 : 10))) : 0;
@@ -215,7 +218,7 @@ function utseLista(r, y) {
           knapp: H.pris?.(k.kop) || KOP[k.kop].usd, farg: 'bla', gor: () => H.utse(del, s.id) });
         continue;
       }
-      const text = vald ? T(['In use', 'Används nu']) : !s.id ? T(['The shop\'s own', 'Butikens eget']) : har ? T(['Yours', 'Ditt']) : k.mynt != null ? T(['{0} coins', '{0} mynt'], tal(k.mynt)) : T(['{0} gems', '{0} gem'], k.gem);
+      const text = vald ? T(['In use', 'Används nu']) : !s.id ? T(['The shop\'s own', 'Butikens eget']) : har ? T(['Yours', 'Ditt']) : k.mynt != null ? T(['{0} coins', '{0} mynt'], tal(k.mynt)) : medKr(T(['{0} gems', '{0} gem'], k.gem), k.gem);
       y += rad(r, y, { ikon: utsePrev(del, s.id, steg, S.butik), titel: T(s.namn), titelBred: true, text, id: `utse_${del}_${s.id || 'standard'}`,
         knapp: vald ? '✓' : har ? T(['Use', 'Välj']) : k.mynt != null ? tal(k.mynt) : String(k.gem), kikon: vald || har ? null : R.ikon(k.mynt != null ? 'mynt' : 'gem'),
         av: vald, farg: har ? 'gul' : k?.mynt != null ? 'gron' : 'bla', gor: () => H.utse(del, s.id) });
@@ -275,10 +278,10 @@ function stallLista(r, y) {
   if (dekor.length) {
     skriv(T(['Decor', 'Inredning']), r.ix, y + 2, { f: F.rod2 }); y += 14;
     for (const x of dekor) {
-      const d = DEKOR[x], kan = b.niva >= d.niva, gem = !!d.gem;
-      y += rad(r, y, { ikon: R.dekor(x), ikonY: -4, titel: T(d.namn), text: kan ? T(d.text) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], d.niva),
-        id: 'stall_dekor:' + x, knapp: kan ? (gem ? String(d.gem) : tal(d.mynt)) : T(['Lv {0}', 'Nv {0}'], d.niva), kikon: kan ? R.ikon(gem ? 'gem' : 'mynt') : null, farg: gem ? 'bla' : undefined, av: !kan, ocksaAv: true, gor: () => H.stall('dekor:' + x),
-        lampa: kan && !gem && S.mynt >= d.mynt * 2 });
+      const d = DEKOR[x], kan = b.niva >= d.niva, gem = !!d.gem, mynt = dekorKost(x).mynt;
+      y += rad(r, y, { ikon: R.dekor(x), ikonY: -4, titel: T(d.namn), text: kan ? (gem ? medKr(T(d.text), d.gem) : T(d.text)) : T(['Opens at level {0}', 'Öppnar på nivå {0}'], d.niva),
+        id: 'stall_dekor:' + x, knapp: kan ? (gem ? String(d.gem) : tal(mynt)) : T(['Lv {0}', 'Nv {0}'], d.niva), kikon: kan ? R.ikon(gem ? 'gem' : 'mynt') : null, farg: gem ? 'bla' : undefined, av: !kan, ocksaAv: true, gor: () => H.stall('dekor:' + x),
+        lampa: kan && !gem && S.mynt >= mynt * 2 });
     }
   }
   // utbyggnaden
@@ -306,7 +309,7 @@ const RUTOR = {
       y += Math.max(th, 18) + 4;
       // reaskylten överst, där den syns utan att rulla
       const aktiv = S.skylt > Date.now();
-      tangent('skylt', r.ix, y, r.iw, 20, aktiv ? T(['Sale sign up: {0}', 'Reaskylten sitter uppe: {0}'], langTid((S.skylt - Date.now()) / 1000)) : T(['Sale sign: 2× customers 5 min · {0}', 'Reaskylt: 2× kunder i 5 min · {0}'], GEM_SKYLT), () => H.skylt(), { farg: 'gul', ikon: R.ikon('gem'), av: aktiv, ocksaAv: true }); y += 26;
+      tangent('skylt', r.ix, y, r.iw, 20, aktiv ? T(['Sale sign up: {0}', 'Reaskylten sitter uppe: {0}'], langTid((S.skylt - Date.now()) / 1000)) : T(['Sale sign: 2× customers 5 min · {0}', 'Reaskylt: 2× kunder i 5 min · {0}'], GEM_SKYLT), () => H.skylt(), { farg: 'gul', ikon: R.ikon('gem'), av: aktiv, ocksaAv: true }); y += 22 + (aktiv ? 0 : krRad(r, y + 22, GEM_SKYLT)) + 4;
       let alla = 0;
       for (const d of AVD_ORDNING) {
         if (!avdOppen(d)) continue;
@@ -318,7 +321,7 @@ const RUTOR = {
       y += 2;
       tangent('fyll_alla', r.ix, y, r.iw, 20, T(['Fill all shelves · {0}', 'Fyll alla hyllor · {0}'], tal(alla)), () => H.fyllAlla(), { farg: 'gron', av: !alla, ocksaAv: true }); y += 24;
       // expressleveransen kostar gem, så den säger inte «gratis»
-      tangent('snabb', r.ix, y, r.iw, 20, T(['Fill all now · {0}', 'Fyll alla direkt · {0}'], GEM_SNABB), () => H.snabb(), { farg: 'bla', ikon: R.ikon('gem') }); y += 24;
+      tangent('snabb', r.ix, y, r.iw, 20, T(['Fill all now · {0}', 'Fyll alla direkt · {0}'], GEM_SNABB), () => H.snabb(), { farg: 'bla', ikon: R.ikon('gem') }); y += 22 + krRad(r, y + 22, GEM_SNABB) + 2;
       return y - y0;
     });
   },
@@ -562,11 +565,11 @@ const RUTOR = {
   bygget(t) {
     const d = D.data.avd, r = ram(T(AVD[d].namn), t);
     rullande(r, t, (y) => {
-      const y0 = y, kvar = byggKvar(), gem = gemForTid(kvar);
+      const y0 = y, kvar = byggKvar(), gem = hoppKost();
       if (!B().bygge) { stang(); return 10; }
       y += textblock(T(['The builders are working. Ready in {0}.', 'Byggarna jobbar. Klart om {0}.'], langTid(kvar)), r.ix, y, r.iw, { f: F.text, lh: 10 }) + 4;
       matare(r.ix, y, r.iw, 8, 1 - kvar / B().bygge.tid, F.gul2, F.papp2); y += 14;
-      tangent('bygg_nu', r.ix, y, r.iw, 22, T(['Finish now · {0}', 'Bli klar nu · {0}'], gem), () => H.byggNu(gem), { farg: 'bla', ikon: R.ikon('gem') }); y += 26;
+      tangent('bygg_nu', r.ix, y, r.iw, 22, T(['Finish now · {0}', 'Bli klar nu · {0}'], gem || T(['Free', 'Gratis'])), () => H.byggNu(gem), { farg: 'bla', ikon: R.ikon('gem') }); y += 24 + krRad(r, y + 24, gem) + 2;
       if (S.gem < gem) { tangent('bygg_gem', r.ix, y, r.iw, 20, tm('gemsack'), () => H.kop('gemsack', 'bygget'), { farg: 'rod' }); y += 24; }
       return y - y0;
     });

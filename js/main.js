@@ -5,10 +5,10 @@
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP, NAMN } from './config.js';
 import { T, mynt as tal, langTid, valjSprak, SPRAK } from './oversatt.js';
 import { panel, finger, F, Y, c, storlek, fyll, rita, genom, skriv, bredden, kapa, radbryt, prislapp, tangent, matare, lampa, yta, ytorKlara, lyssna, skakaTangent, senasteYta, ytaMed } from './yta.js';
-import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, gemForTid, BUTIKER, BUTIK_DELAR, STAND, HANDELSER, HANDELSE_ORDNING, DAG_SEK } from './data.js';
+import { AVD, AVD_ORDNING, STAM, SKVALLER, ONSKAN, ONSKA, KOP, FOLK, FORB, GEM_SNABB, GEM_SKYLT, SKYLT_SEK, BUTIKER, BUTIK_DELAR, STAND, HANDELSER, HANDELSE_ORDNING, DAG_SEK } from './data.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, veckaNu, veckaForra, svitNu, gavaKlar, hamtaGava, ager, B, butikF, avdOppen, nastaAvd, avdKost,
   kanBygga, byggAvd, byggKoll, byggNu, byggKvar, fyllHylla, fyllKost, kopForb, byggKassa, anstall, trana, geXp, geMynt, uppdragSteg, hamtaUppdrag,
-  uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, nastaDel, kedjaSteg, gaBort, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
+  dekorKost, uppdragAttHamta, raknaKund, bortaRakna, oppnaButik, bytButik, kanNyButik, nastaButik, nastaDel, kedjaSteg, gaBort, kampanj, oppnaAvd, harFolk, kanAnstalla, forbKost,
   xpNasta, kassorna, intaktF, standSalt, standAttHamta, hamtaStand, utseAger, utseVal, utseKop, utseStil, stegNytt, stegKlart,
   staller, agerSak, iForradet, stallUt, taBort, sakTyp, sakArg, stationKost, kopStation, kanKopaKassa, kassaKost, ytaRekt, nastaYta, ytaKost, kanByggaUt, byggUt, lay, grannPar, pris as varaPris, kopDekor, betyg, betygNyDag, ytaNr, stegSett, snattAktiv, snattFangad, hamtaSnatt, snattAttHamta, xpF } from './spar.js';
 import { SIM, simHandelser, uppdatera, nyKund, tryckKassa, kundVidKassa, flygLada, nyDag, dagOppen, nollstall as tomButik, fanga, omdirigera } from './butik.js';
@@ -23,7 +23,7 @@ import { ritaNivaFest, NIVA_FLYG, ritaLada, LADA_OPPNA, storText, konfetti } fro
 import { startPacka, ritaPacka, packaAktiv, packaHandelser } from './packa.js';
 import { portratt, utseende } from './folk.js';
 import * as ljud from './ljud.js';
-import { startShop, buy, restore, priceText, butikVisad } from './shop.js';
+import { startShop, buy, restore, priceText, pengar, butikVisad } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
 import { bjudIn } from './share.js';
@@ -233,7 +233,7 @@ function sakKost(id) {
   if (t === 'avd') return avdKost(a);
   if (t === 'kassa') return +a === B().kassor && kanKopaKassa() ? kassaKost(+a) : null;
   if (t === 'station') return stationKost();
-  if (t === 'dekor') return DEKOR[a]?.mynt || 0;   // r2-s2: gem-inredningen kostar gem (G.bygg.gem)
+  if (t === 'dekor') return DEKOR[a] ? dekorKost(a).mynt : 0;   // r2-s2: gem-inredningen kostar gem (G.bygg.gem)
   return null;
 }
 function startStall(id) {
@@ -456,7 +456,7 @@ kvittoHandelser({
   anstall: (n) => { if (anstall(n)) { ljud.spela('hurra'); st8('anstalld_' + n); lapp(T(['{0} is hired!', '{0} är anställd!'], FOLK[n].namn), F.gul0); } else saknas(); },
   trana: (n) => { if (trana(n)) { ljud.spela('niva'); st8('tranad_' + n); lapp(T(['{0} got faster!', '{0} blev snabbare!'], FOLK[n].namn), F.gul0); } else saknas(); },
   bygg: (d) => startStall('avd:' + d),
-  byggNu: (gem) => { if (byggNu(gem)) { st8('gem_bygg'); stang(); } else { b8('valutaSlut'); visa('kop', { ersatt: true, plats: 'bygget' }); } },
+  byggNu: (gem) => { if (byggNu(gem)) { st8(gem ? 'gem_bygg' : 'gem_bygg_gratis'); stang(); } else { b8('valutaSlut'); visa('kop', { ersatt: true, plats: 'bygget' }); } },
   forb: (k) => { if (kopForb(k)) { ljud.spela('bygg'); st8(`forb_${k}_${B().forb[k]}`); lapp(T(['{0} improved!', '{0} förbättrad!'], T(FORB[k].namn)), F.gul0); } else saknas(); },
   bytButik: (i) => { if (bytButik(i)) { tomButik(); R.rensa(); ordna(); G.bygg = null; stang(); musikNu(); lapp(T(BUTIKER[i].namn), F.gul0); } },
   nyButik: () => {
@@ -554,7 +554,7 @@ kvittoHandelser({
   topp: () => G.topp,
   flerLista: () => G.fler, oppnaApp: (a) => { st8('fler_spel_tryck'); oppnaUrl(a.url); },
   notisJa: () => askOnce(), notisNej: () => declineAsk(),
-  pris: (k) => priceText(k), kop, startKvar,
+  pris: (k) => priceText(k), kr: (gem) => pengar(gem), kop, startKvar,
 });
 // en ny avdelning öppnar. a5: först avtäckningen i butiken (avspärrningen faller, damm och glitter, varorna ställs
 // fram, scen.js), och först när den är klar efter 1,25 s kommer rutan «… har öppnat!»

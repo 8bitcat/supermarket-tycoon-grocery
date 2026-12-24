@@ -557,4 +557,7 @@ export default {
   "A good start for new shopkeepers!": "Een goede start voor nieuwe winkeliers!",
   "Deliveries collected: {0}. A missed day costs nothing.": "Opgehaalde leveringen: {0}. Een gemiste dag kost niets.",
   "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "De vrachtwagen brengt elke dag een krat, steeds groter tot de zevende. Mis je een dag, dan wacht dezelfde krat op je.",
+  "Grand opening": "Opening",
+  "Aquarium": "Aquarium",
+  "Gumball machine": "Kauwgomballenautomaat",
 };

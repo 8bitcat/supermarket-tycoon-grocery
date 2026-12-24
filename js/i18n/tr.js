@@ -557,4 +557,7 @@ export default {
   "A good start for new shopkeepers!": "Yeni dükkân sahipleri için iyi bir başlangıç!",
   "Deliveries collected: {0}. A missed day costs nothing.": "Alınan teslimatlar: {0}. Kaçırılan gün hiçbir şey kaybettirmez.",
   "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "Kamyon her gün bir kasa getirir, yedinciye kadar gittikçe büyür. Bir gün kaçırırsan aynı kasa seni bekler.",
+  "Grand opening": "Açılış",
+  "Aquarium": "Akvaryum",
+  "Gumball machine": "Sakız makinesi",
 };

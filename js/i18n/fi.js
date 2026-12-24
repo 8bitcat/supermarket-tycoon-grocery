@@ -557,4 +557,7 @@ export default {
   "A good start for new shopkeepers!": "Hyvä alku uusille kauppiaille!",
   "Deliveries collected: {0}. A missed day costs nothing.": "Haetut toimitukset: {0}. Väliin jäänyt päivä ei maksa mitään.",
   "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "Auto tuo laatikon joka päivä, yhä suuremman seitsemänteen asti. Jos päivä jää väliin, sama laatikko odottaa sinua.",
+  "Grand opening": "Avajaiset",
+  "Aquarium": "Akvaario",
+  "Gumball machine": "Purukumiautomaatti",
 };

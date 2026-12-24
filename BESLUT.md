@@ -175,3 +175,10 @@ Rekommenderade val som jag tog själv (Carls regel: fråga inte, ta det rekommen
 - **Guiden:** 50 av de 150 startmynten kommer när disken är utställd.
 - **Gamla sparfiler:** första återkomsten efter uppdateringen räknas med de gamla reglerna (`S.bortaV`), så ingen får mindre än spelet lovade.
 - Mätpunkter: `js/balans8.js` (nivå 105 = butik 2, nivå 5).
+- 2026-12-24 Balansrundan (ovanpå 1.2.2). Rekommenderade val:
+  - Köpglappet var 5,1 min (målet är högst 5). Nästa butik köps i fem delar (Ritning 7, Tomt 13, Byggnad 20, Inredning 30, Invigning 30 %) och Byggnad kräver nio avdelningar. Butikerna, kaffebaren, hälsokosten, delikatessen, den sista utbyggnaden och de dyraste förbättringarna är billigare. Personalen kan tränas till nivå 7, radion till 5 och kyldiskarna till 5.
+  - Något nytt varje dag: akvariet (nivå 19) och tuggummiautomaten (nivå 22), ritade i kod i spelets stil.
+  - Gem: det första hoppet över ett bygge är gratis för alla. Vid allt som kostar gem står «≈ pris» i spelarens valuta, räknat på Gemfickan.
+  - Bara nya sparfiler (`S.gemNy`): 10 min kostar 6 gem och 45 min 15, och dagens uppdrag ger 1, 2 och 2 gem i stället för 3, 4 och 5. Gratisspelaren tjänade nästan alla gem som behövdes. Den som redan spelar behåller 3 och 12 gem och de gamla belöningarna.
+  - Den som redan betalat Byggnad (30 %) betalar Inredning och Invigning med 25 % var, alltså aldrig mer än de 50 % som var kvar (`S.delGammal`).
+  - Inga priser i riktiga pengar är ändrade.

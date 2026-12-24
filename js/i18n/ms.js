@@ -557,4 +557,7 @@ export default {
   "A good start for new shopkeepers!": "Permulaan yang baik untuk pemilik kedai baharu!",
   "Deliveries collected: {0}. A missed day costs nothing.": "Penghantaran dikutip: {0}. Hari yang terlepas tidak merugikan.",
   "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "Lori membawa peti setiap hari, makin besar hingga yang ketujuh. Jika terlepas sehari, peti yang sama menunggu anda.",
+  "Grand opening": "Pembukaan",
+  "Aquarium": "Akuarium",
+  "Gumball machine": "Mesin gula-gula getah",
 };

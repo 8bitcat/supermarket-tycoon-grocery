@@ -555,5 +555,8 @@
  "Prices ×{0}. Part {1} of {2}: {3}. Each part brings 10% more customers until it opens.": "Priser ×{0}. Del {1} av {2}: {3}. Hver del gir 10 % flere kunder til butikken åpner.",
  "A good start for new shopkeepers!": "En god start for nye butikkeiere!",
  "Deliveries collected: {0}. A missed day costs nothing.": "Hentede leveranser: {0}. En tapt dag koster ingenting.",
- "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "Lastebilen kommer med en kasse hver dag, større og større til den sjuende. Går du glipp av en dag, venter den samme kassen på deg."
+ "The truck brings a crate every day, bigger and bigger up to the seventh. If you miss a day, the same crate waits for you.": "Lastebilen kommer med en kasse hver dag, større og større til den sjuende. Går du glipp av en dag, venter den samme kassen på deg.",
+ "Grand opening": "Åpning",
+ "Aquarium": "Akvarium",
+ "Gumball machine": "Tyggegummiautomat"
 }

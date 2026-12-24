@@ -3,6 +3,7 @@
 // Fyra engångsköp (går att återställa) och två förbrukningsköp med glimmer (G3: prisstegen). Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { finns as known } from './typsnitt.js';
 import { S, spara, geProdukt } from './spar.js';
+import { SPRAK } from './oversatt.js';
 import { KOP } from './data.js';
 
 const PFX = 'io.eightbitcat.supermarkettycoongrocery.';
@@ -23,6 +24,12 @@ export const butikVisad = (plats) => s8('butik', plats || 'okand');
 const s8Kop = (k, plats) => s8('kop', PFX + k, belopp[k] ?? KOP[k].usd, valuta[k] || (belopp[k] == null ? 'USD' : undefined), plats);
 let kopPagar = false;
 export const priceText = (k) => prices[k] || (plug() ? '...' : KOP[k].usd);   // kopkollen: inget pris förrän App Store har svarat
+
+// 24 dec: vad gemen motsvarar i pengar, räknat på Gemfickans pris i spelarens valuta (tomt på webben, där inget säljs)
+export function pengar(n) {
+  const c = belopp.gemficka ?? (TEST ? 0.99 : 0); if (!c || !(n > 0)) return '';
+  try { const s = '≈ ' + new Intl.NumberFormat(SPRAK, { style: 'currency', currency: valuta.gemficka || 'USD' }).format(n / KOP.gemficka.gem * c).replace(/[\u00a0\u202f\u2009]/g, ' '); return known(s) ? s : ''; } catch { return ''; }
+}
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');

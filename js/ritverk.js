@@ -839,6 +839,26 @@ export function dekor(x) {
       P.rect(7, b - 18, 2, 2, hy[0]); P.px(7, b - 16, 0xfffaea); P.px(8, b - 16, 0xfffaea);
       P.rect(6, b - 22, 4, 4, hy[1]); P.vl(6, b - 22, 4, hy[2]); P.vl(9, b - 22, 4, hy[0]);
       P.rect(3, b - 22, 10, 1, 0xf0c878); P.hl(3, b - 22, 5, 0xffe9a8); P.rect(5, b - 24, 6, 2, 0xf0c878); P.hl(5, b - 24, 4, 0xffe9a8); P.hl(5, b - 23, 6, r[2]);
+    } else if (x === 'akvarium') {
+      // akvarium på ett träskåp: glasruta med ljus kant uppe till vänster, sand, sjögräs och två fiskar
+      const v = [0x1e5c94, 0x2e7cc0, 0x4aa0dc, 0x9adcf4], w = WOOD;
+      P.rect(1, b - 9, 14, 9, w[2]); P.hl(1, b - 9, 14, w[4]); P.vl(1, b - 8, 8, w[3]); P.vl(14, b - 8, 8, w[1]); P.hl(1, b - 1, 14, w[0]); P.vl(8, b - 7, 6, w[1]); P.px(6, b - 5, 0xf0c878); P.px(10, b - 5, 0xf0c878);
+      P.rect(0, b - 21, 16, 12, v[1]); P.rect(1, b - 19, 14, 4, v[2]); P.rect(1, b - 12, 14, 2, 0xe8cc8c); P.hl(1, b - 11, 14, 0xc49c5c);
+      P.rect(0, b - 22, 16, 2, 0x54464e); P.hl(0, b - 22, 16, 0x867680); P.hl(0, b - 10, 16, 0x54464e); P.vl(0, b - 20, 10, 0x867680); P.vl(15, b - 20, 10, 0x33282e);
+      P.vl(3, b - 17, 5, 0x42964a); P.px(2, b - 16, 0x6cbc58); P.px(4, b - 14, 0x6cbc58); P.vl(13, b - 15, 3, 0x42964a); P.px(12, b - 14, 0x6cbc58);
+      P.rect(6, b - 18, 4, 2, 0xf08838); P.hl(6, b - 18, 3, 0xffc070); P.px(5, b - 18, 0xf08838); P.px(5, b - 16, 0xf08838); P.px(9, b - 18, 0x33282e);
+      P.rect(8, b - 14, 3, 2, 0xf0d048); P.px(11, b - 15, 0xf0d048); P.px(11, b - 13, 0xf0d048); P.px(8, b - 14, 0x33282e);
+      P.px(11, b - 18, 0xd8f4ff); P.px(12, b - 19, 0xd8f4ff); P.vl(1, b - 19, 3, v[3]); P.px(2, b - 19, v[3]);
+    } else if (x === 'automat') {
+      // tuggummiautomat: röd fot och lock, glaskula full av kulor, myntlucka i mässing
+      const r = rampOf(0xdc443a), m = rampOf(0xc4943c), kulor = [0xf0d048, 0x4aa0dc, 0xf08838, 0x6cbc58, 0xf0f0e8, 0xe86c9c];
+      P.rect(4, b - 2, 8, 2, r[1]); P.hl(4, b - 2, 8, r[3]); P.rect(6, b - 5, 4, 3, r[2]); P.vl(6, b - 5, 3, r[4]); P.vl(9, b - 5, 3, r[1]);
+      P.rect(4, b - 11, 8, 6, r[2]); P.hl(4, b - 11, 8, r[4]); P.vl(4, b - 10, 5, r[3]); P.vl(11, b - 10, 5, r[1]); P.hl(4, b - 6, 8, r[1]);
+      P.rect(6, b - 10, 4, 3, m[2]); P.hl(6, b - 10, 4, m[4]); P.px(9, b - 8, m[1]); P.hl(7, b - 9, 2, m[0]);
+      P.ellips(8, b - 16, 6, 5, 0x9adcf4); P.ellips(8, b - 15, 5, 4, 0x6ab4dc);
+      for (const [cx, cy, k] of [[4, 14, 0], [6, 13, 1], [8, 13, 2], [10, 13, 3], [12, 14, 5], [5, 16, 5], [7, 15, 4], [9, 15, 0], [11, 16, 1], [6, 17, 3], [10, 17, 2]]) { P.px(cx, b - cy, kulor[k]); P.px(cx, b - cy + 1, kulor[k]); P.px(cx + 1, b - cy, kulor[k]); }
+      P.px(4, b - 19, 0xffffff); P.px(5, b - 20, 0xffffff); P.px(4, b - 18, 0xe8f8ff);
+      P.rect(5, b - 23, 6, 2, r[2]); P.hl(5, b - 23, 6, r[4]); P.px(10, b - 22, r[1]); P.hl(7, b - 24, 2, r[3]);
     } else {
       // fontän i varm sandsten: bassäng med ornament, pelare och en liten skål överst (vattnet ritas i scen.js)
       const s = [0x7a6458, 0xa88e78, 0xcdb698, 0xe8d6b6, 0xfff4da], v = [0x2e7cc0, 0x4aa0dc, 0x9adcf4];

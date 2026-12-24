@@ -1,6 +1,6 @@
 // Prov av balansen (23 dec): node tools/balans.mjs spar <mapp med sparfiler från 1.2.0> | butik [språk] | start [minuter]
 // spar  = gamla sparfiler laddas: inget försvinner, första återkomsten räknas som förut, nästa med bortaTid
-// butik = nästa butik köps i fyra delar med riktiga tryck, kedjan tjänar under spelet, högst ett erbjudande per pass
+// butik = nästa butik köps i fem delar med riktiga tryck, kedjan tjänar under spelet, högst ett erbjudande per pass
 // start = en ny spelare i 390×844: guiden med riktiga tryck och sedan spel; skriver tiderna för mynt och köp
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,15 +55,15 @@ if (VAD === 'butik') {
   await p.evaluate(async () => { const m = await import('/js/spar.js'), R = await import('/js/rutnat.js'); R.ordnaAt(); for (const id of m.iForradet()) { const q = R.hittaPlats(id); if (q) m.stallUt(id, q.c, q.r); } }); await vanta(p, 2500);
   await stangAllt(p);
   const k0 = await p.evaluate(() => window.__S.mynt); await vanta(p, 3000); console.log('kedjan på 3 s:', await p.evaluate(() => window.__S.mynt) - k0);
-  for (let i = 0; i < 4; i++) {
-    if (i === 2) { await p.evaluate(async () => { const m = await import('/js/spar.js'); m.B().avd.deli = { lager: 5, alder: 0 }; }); }
+  for (let i = 0; i < 5; i++) {
+    if (i === 3) { await p.evaluate(async () => { const m = await import('/js/spar.js'); m.B().avd.deli = { lager: 5, alder: 0 }; }); }
     await p.evaluate(() => window.__visa('bygg', { flik: 2 })); await vanta(p, 1100); await p.screenshot({ path: `shots/balans-stan-${lang}-${i}.png` });
     const fore = await p.evaluate(() => [window.__S.nyDel || 0, window.__S.b.length, window.__S.mynt]);
     if (!(await tryck(p, 'butik_2*')) && !(await tryck(p, 'butik_2'))) fel.push('butik_2 saknas'); await vanta(p, 700);
     const efter = await p.evaluate(() => [window.__S.nyDel || 0, window.__S.b.length, window.__S.mynt]); console.log('del', i + 1, fore, efter);
-    if (i < 3 ? efter[0] !== i + 1 : efter[1] !== 3) fel.push('del ' + (i + 1) + ' köptes inte');
-    if (i === 1) { await vanta(p, 300); await tryck(p, 'butik_2*') || await tryck(p, 'butik_2'); await vanta(p, 400); if (await p.evaluate(() => window.__S.nyDel) !== 2) fel.push('byggnaden gick att köpa utan tio avdelningar'); }
-    await p.evaluate(() => window.__stang()); await vanta(p, 500); if (i === 2) await p.screenshot({ path: `shots/balans-matare-${lang}.png` });
+    if (i < 4 ? efter[0] !== i + 1 : efter[1] !== 3) fel.push('del ' + (i + 1) + ' köptes inte');
+    if (i === 2) { await vanta(p, 300); await tryck(p, 'butik_2*') || await tryck(p, 'butik_2'); await vanta(p, 400); if (await p.evaluate(() => window.__S.nyDel) !== 3) fel.push('inredningen gick att köpa utan tio avdelningar'); }
+    await p.evaluate(() => window.__stang()); await vanta(p, 500); if (i === 3) await p.screenshot({ path: `shots/balans-matare-${lang}.png` });
     await p.evaluate(() => { for (let j = 0; j < 3; j++) window.__stang(); }); await vanta(p, 400);
   }
   const erb2 = await p.evaluate(() => window.__D.namn); console.log('ruta efter allt:', erb2);

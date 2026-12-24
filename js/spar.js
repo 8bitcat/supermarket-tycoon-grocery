@@ -1,7 +1,7 @@
 // Supermarket Tycoon – sparfilen och reglerna runt den: mynt, gem, butikerna, avdelningarna, personalen och uppdragen.
 // Allt ligger i localStorage under «grocery.spar». Ritar ingenting.
 import { AVD, AVD_ORDNING, BUTIKER, FORB, KASSOR, FOLK, TRANA, HYLLA_BAS, KAMPANJER, JUL, KAMPANJ_F, KEDJA_PER_MIN, xpTill,
-  KOP, KOP_ORDNING, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
+  KOP, KOP_ORDNING, LEVERANS, UPPDRAG_TYPER, UPPDRAG_GEM, UPPDRAG_GEM_NY, gemForTid, STAM, BORTA_MAX_H, INKOP, STAND, UTSEENDE, YTOR, MAX_K, MAX_R, STATION_KOST, GRANNAR, GRANN_F,
   DEKOR, DEKOR_ORDNING, DEKOR_NARA, DEKOR_KUNDER, SNATT, BYGGUT, BUTIK_DELAR, DEL_KUNDER, bortaTid } from './data.js';
 
 const NYCKEL = 'grocery.spar';
@@ -26,6 +26,11 @@ try { last = JSON.parse(localStorage.getItem(NYCKEL) || 'null'); } catch { last 
 if (/[?&]ny\b/.test(location.search)) last = null;
 export const nySpelare = !last;
 export const S = Object.assign(ny(), last || {});
+// 24 dec: nya sparfiler får de nya gemsiffrorna (hoppkostnaden och uppdragen). Den som redan spelar behåller sina.
+S.gemNy = last ? !!last.gemNy : true;
+// 24 dec: nästa butik har fem delar. Den som redan betalat Byggnad (30 % då, 20 % nu) betalar aldrig mer än de 50 % som var kvar.
+if (last && last.delV !== 2 && S.nyDel === 3) S.delGammal = true;
+S.delV = 2;
 S.sessioner++;
 if (!S.b.length) S.b.push(nyButik());
 
@@ -122,7 +127,9 @@ export function byggKoll() {
   B().avd[g.avd] = { lager: kap(), alder: 0 }; B().bygge = null; spara(true);
   return g.avd;
 }
-export function byggNu(gem) { if (!B().bygge || S.gem < gem) return false; S.gem -= gem; B().bygge.klart = Date.now(); spara(true); return true; }
+// 24 dec: vad det kostar att bli klar nu. Det första hoppet är gratis (byggen på minst en minut), så att spelaren ser vad gemen gör.
+export const hoppKost = () => (!S.hoppat && B().bygge?.tid >= 60 ? 0 : gemForTid(byggKvar(), S.gemNy));
+export function byggNu(gem) { if (!B().bygge || S.gem < gem) return false; S.gem -= gem; if (!gem) S.hoppat = true; B().bygge.klart = Date.now(); spara(true); return true; }
 
 // ---------- priser, hyllor, färskvaror ----------
 // veckans kampanj gäller en avdelning som butiken har (Frukt & grönt finns alltid). Julbordet kommer i december
@@ -275,14 +282,14 @@ export function geXp(n) {
 // ---------- flera butiker ----------
 export const nastaButik = () => BUTIKER[S.b.length] || null;
 // 23 dec: butiken köps i delar (BUTIK_DELAR). S.nyDel = antalet betalda delar av nästa butik. → { i, namn, kost, avd } eller null
-export function nastaDel() { const n = nastaButik(), i = S.nyDel || 0, d = BUTIK_DELAR[i]; return n && d ? { i, namn: d.namn, kost: Math.round(n.kost * d.andel), avd: d.avd } : null; }
+export function nastaDel() { const n = nastaButik(), i = S.nyDel || 0, d = BUTIK_DELAR[i]; return n && d ? { i, namn: d.namn, kost: Math.round(n.kost * (S.delGammal && d.gammal || d.andel)), avd: d.avd } : null; }
 export const kanNyButik = () => { const n = nastaDel(); return !!n && AVD_ORDNING.filter((d) => B().avd[d]).length >= n.avd && S.butik === S.b.length - 1 && S.mynt >= n.kost; };
 // betalar nästa del → 'del' (en del är betald), 'butik' (sista delen: butiken öppnar) eller false
 export function oppnaButik() {
   if (!kanNyButik()) return false;
   S.mynt -= nastaDel().kost; S.nyDel = (S.nyDel || 0) + 1;
   if (S.nyDel < BUTIK_DELAR.length) { spara(true); return 'del'; }
-  S.nyDel = 0; S.b.push(nyButik()); S.butik = S.b.length - 1; layAndrad(); return 'butik';
+  S.nyDel = 0; S.delGammal = false; S.b.push(nyButik()); S.butik = S.b.length - 1; layAndrad(); return 'butik';
 }
 export const delKunder = () => (S.butik === S.b.length - 1 ? (S.nyDel || 0) * DEL_KUNDER : 0);
 export function bytButik(i) { if (i < 0 || i >= S.b.length || i === S.butik) return false; S.butik = i; layAndrad(); return true; }
@@ -327,7 +334,7 @@ export function uppdragIdag() {
   const typer = UPPDRAG_TYPER.filter((t) => t !== 'salj' || oppna.length).sort(() => r() - 0.5).slice(0, 3);
   const nv = B().niva, f = butikF();
   typer.forEach((typ, i) => {
-    const stam = Math.floor(r() * STAM.length), gem = UPPDRAG_GEM[i];
+    const stam = Math.floor(r() * STAM.length), gem = (S.gemNy ? UPPDRAG_GEM_NY : UPPDRAG_GEM)[i];
     let u;
     if (typ === 'salj') { const avd = oppna[Math.floor(r() * oppna.length)]; u = { typ, avd, n: 12 + nv * 3 }; }
     else if (typ === 'kunder') u = { typ, n: 20 + nv * 4 };
@@ -413,7 +420,7 @@ export function stallUt(id, c, r) { const s = staller(id); if (s) { s.c = c; s.r
 export function taBort(id) { const b = B(); b.lay = lay().filter((s) => s.id !== id); layAndrad(); }
 export const stationKost = () => Math.round(STATION_KOST * butikF());
 // ---------- r2-s2: inredningen ----------
-export const dekorKost = (x) => ({ mynt: DEKOR[x].mynt || 0, gem: DEKOR[x].gem || 0 });
+export const dekorKost = (x) => ({ mynt: Math.round((DEKOR[x].mynt || 0) * (DEKOR[x].skala ? butikF() : 1)), gem: DEKOR[x].gem || 0 });
 export function kopDekor(x) {
   const d = DEKOR[x], k = dekorKost(x), b = B();
   if (!d || b.dekor?.includes(x) || b.niva < d.niva || S.mynt < k.mynt || S.gem < k.gem) return false;
